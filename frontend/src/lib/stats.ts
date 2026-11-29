@@ -1,3 +1,4 @@
+import { promiseVerdictKey } from '../api/verdicts'
 import { verdictKeys, type VerdictKey } from '../constants/verdicts'
 import type { PromiseListItem, SubjectStats } from '../types/promise'
 
@@ -12,7 +13,8 @@ export function statsBySubject(promises: PromiseListItem[]): SubjectStats[] {
     const name = promise.subject.name
     const stats = bySubject.get(name) ?? { subject: name, total: 0, ...emptyCounts() }
     stats.total += 1
-    if (promise.verdict) stats[promise.verdict.value] += 1
+    const key = promiseVerdictKey(promise)
+    if (key) stats[key] += 1
     bySubject.set(name, stats)
   }
   return [...bySubject.values()].sort((a, b) => a.subject.localeCompare(b.subject, 'sk'))
