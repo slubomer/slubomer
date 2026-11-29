@@ -3,6 +3,7 @@ export { buildUrl, createApiClient, type ApiClient, type ApiClientOptions, type 
 export { API_BASE_URL, API_PREFIX, DEFAULT_TIMEOUT_MS, resolveApiBaseUrl } from './config'
 export { ApiError, errorMessages, httpErrorMessage, isAbortError, isApiError, type ApiErrorKind } from './errors'
 export {
+  LEGACY_VERDICT_KEYS,
   normalizeVerdictCounts,
   overviewFromApi,
   promiseVerdictKey,

@@ -11,8 +11,9 @@ import type { VerdictKey } from '../constants/verdicts'
  * Every value the backend may send for a verdict.
  * - VerdictKey: the 4 public statuses (`splnene`, `ciastocne`, `porusene`, `nesplnene`)
  * - `nedostatok_informacii`: AI-only, never meant for the public web
+ * - legacy keys: older backend (3 statuses) – see LEGACY_VERDICT_KEYS in ./verdicts.ts
  */
-export type ApiVerdictValue = VerdictKey | 'nedostatok_informacii'
+export type ApiVerdictValue = VerdictKey | 'nedostatok_informacii' | 'splneny' | 'nesplneny' | 'v_procese'
 
 export type PromiseType = 'konkretny' | 'zakon' | 'stavba' | 'vagny'
 

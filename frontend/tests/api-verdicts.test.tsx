@@ -20,6 +20,12 @@ test('values that must not be shown map to null', () => {
   assert.equal(publicVerdict({ value: 'nedostatok_informacii', explanation: '', published_at: null }), null)
 })
 
+test('the older 3-status backend is still understood', () => {
+  assert.equal(toVerdictKey('splneny'), 'splnene')
+  assert.equal(toVerdictKey('nesplneny'), 'nesplnene')
+  assert.equal(toVerdictKey('v_procese'), 'ciastocne')
+})
+
 test('publicVerdict keeps the API fields and adds the config key', () => {
   const verdict = publicVerdict({ value: 'porusene', explanation: 'Poslanci strany hlasovali proti.', published_at: '2026-11-01T10:00:00Z', ai_generated: true, verified: false })
   assert.equal(verdict?.key, 'porusene')
@@ -29,8 +35,8 @@ test('publicVerdict keeps the API fields and adds the config key', () => {
 
 test('verdict counts are normalized to exactly the 4 public keys', () => {
   assert.deepEqual(normalizeVerdictCounts({ splnene: 2, ciastocne: 1, porusene: 0, nesplnene: 7 }), { splnene: 2, ciastocne: 1, porusene: 0, nesplnene: 7 })
-  // internal values are dropped
-  assert.deepEqual(normalizeVerdictCounts({ splnene: 1, nedostatok_informacii: 9 }), { splnene: 1, ciastocne: 0, porusene: 0, nesplnene: 0 })
+  // old backend keys are merged in, internal values dropped
+  assert.deepEqual(normalizeVerdictCounts({ splneny: 1, nesplneny: 2, v_procese: 3, nedostatok_informacii: 9 }), { splnene: 1, ciastocne: 3, porusene: 0, nesplnene: 2 })
   assert.deepEqual(normalizeVerdictCounts(undefined), { splnene: 0, ciastocne: 0, porusene: 0, nesplnene: 0 })
 })
 

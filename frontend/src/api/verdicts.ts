@@ -7,12 +7,23 @@ import type { SubjectStats } from '../types/promise'
 import type { ApiVerdictValue, OverviewStats, PromiseListItem, SubjectStatsOut, VerdictCounts, VerdictShort } from './types'
 
 /**
+ * Older backend (3 statuses, still on `main` before the 4-status backend is merged).
+ * TODO: remove once every backend returns the 4 statuses.
+ */
+export const LEGACY_VERDICT_KEYS: Partial<Record<string, VerdictKey>> = {
+  splneny: 'splnene',
+  nesplneny: 'nesplnene',
+  v_procese: 'ciastocne',
+}
+
+/**
  * Public verdict key for an API value, or `null` when it must not be shown:
  * no verdict yet, the AI-only `nedostatok_informacii`, or an unknown value.
  */
 export function toVerdictKey(value: ApiVerdictValue | string | null | undefined): VerdictKey | null {
   if (!value) return null
-  return isVerdictKey(value) ? value : null
+  if (isVerdictKey(value)) return value
+  return LEGACY_VERDICT_KEYS[value] ?? null
 }
 
 /** Public verdict key of a promise (`null` = not rated / not public). */
@@ -26,7 +37,7 @@ export function publicVerdict(verdict: VerdictShort | null | undefined): (Verdic
   return verdict && key ? { ...verdict, key } : null
 }
 
-/** Normalizes `by_verdict` to exactly the 4 public keys (other values dropped). */
+/** Normalizes `by_verdict` to exactly the 4 public keys (legacy keys merged, others dropped). */
 export function normalizeVerdictCounts(counts: VerdictCounts | null | undefined): Record<VerdictKey, number> {
   const result = Object.fromEntries(verdictKeys.map(key => [key, 0])) as Record<VerdictKey, number>
   for (const [value, count] of Object.entries(counts ?? {})) {
