@@ -21,6 +21,20 @@ Po prvom `npm install` (ktorý vytvorí `package-lock.json`) používame `npm ci
 docker run --rm -it -v "${PWD}:/app" -w /app node:22 sh -c "npm ci && npm run lint && npm run test && npm run build"
 ```
 
+## UI komponenty
+
+Spoločné komponenty sú v `src/components/ui/` (Button, Input, SearchInput, PromiseCard, VerdictBadge,
+LoadingState, EmptyState, ErrorState, Logo…) a grafy (MUI X Charts) v `src/components/charts/`.
+Verdikty (kľúče, texty, farby, ikony) sú definované len na jednom mieste: `src/constants/verdicts.ts`.
+Farby, písma a tiene sú tokeny v `src/index.css` (`@theme`) podľa Figma návrhu.
+
+Dočasný náhľad všetkých komponentov na porovnanie s Figmou: po `npm run dev` otvor
+http://localhost:3000/preview.html (nie je súčasťou produkčného buildu).
+
+Ukážkové dáta (`src/mocks/promises.ts`) slúžia len na prezentáciu, kým nie je napojené API.
+
+Testy používajú `node:test`; testy klávesnice bežia v `jsdom` s React Testing Library (`tests/dom.ts`).
+
 ## Spustenie bez Dockeru
 
 Node.js 22.12+ (odporúčaný aktuálny Node 22 LTS). V priečinku `frontend/` spusti `npm ci` (pri prvom vytvorení lockfile `npm install`) a `npm run dev`.
