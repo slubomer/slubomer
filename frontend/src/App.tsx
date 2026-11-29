@@ -1,12 +1,32 @@
+import { useSyncExternalStore } from 'react'
+import { Layout } from './components/Layout'
+import { pageFromHash, pageLabel, type Page } from './nav'
+
+function subscribe(onChange: () => void) {
+    window.addEventListener('hashchange', onChange)
+    return () => window.removeEventListener('hashchange', onChange)
+}
+
+function getPage(): Page {
+    return pageFromHash(window.location.hash)
+}
+
+function getServerPage(): Page {
+    return 'home'
+}
+
+export function PageView({ page }: { page: Page }) {
+    return (
+        <Layout current={page}>
+            <section className="rounded-2xl border border-line bg-white p-6 lg:p-8">
+                <h1 className="text-2xl font-bold text-ink lg:text-3xl">{pageLabel(page)}</h1>
+                <p className="mt-3 text-muted">Obsah tejto stránky bude doplnený v ďalšej etape vývoja.</p>
+            </section>
+        </Layout>
+    )
+}
+
 export default function App() {
-  return (
-    <main className="grid min-h-screen place-items-center bg-paper p-6 text-ink">
-      <section className="w-full max-w-md rounded-2xl border border-line bg-white p-8 text-center">
-        <img src="/assets/logo-mark.svg" alt="" className="mx-auto mb-4 h-12 w-12" />
-        <h1 className="text-3xl font-bold text-brand">Sľubomer</h1>
-        <p className="mt-3">Overovanie politických sľubov.</p>
-        <p className="mt-5 text-sm text-muted">Vývojová verzia – základ frontendu.</p>
-      </section>
-    </main>
-  )
+    const page = useSyncExternalStore(subscribe, getPage, getServerPage)
+    return <PageView page={page} />
 }
