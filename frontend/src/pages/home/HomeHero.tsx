@@ -1,5 +1,12 @@
 import { useId, useState, type FormEvent } from 'react'
 import { ArrowRightIcon, MagnifyingGlassIcon } from '@heroicons/react/20/solid'
+import { useTypingText } from '../../hooks/useTypingText'
+
+/** Topics typed into the search placeholder, one after another. */
+export const placeholderTopics = ['Zdravotníctvo', 'Školstvo', 'Doprava', 'Verejná správa'] as const
+
+/** Shown without animation (reduced motion, server render) and as the starting text. */
+export const staticPlaceholder = 'Hľadaj sľub alebo tému'
 
 /** Figma Home: hero with the main question and a promise search. */
 export function HomeHero({ onSearch }: { onSearch: (query: string) => void }) {
@@ -7,6 +14,9 @@ export function HomeHero({ onSearch }: { onSearch: (query: string) => void }) {
   const inputId = useId()
   // The arrow button is available only once there is something to search for.
   const canSearch = query.trim().length > 0
+  // The placeholder is only visible while the field is empty, so animate only then.
+  const typed = useTypingText(placeholderTopics, query === '')
+  const placeholder = typed === null ? staticPlaceholder : `${typed}|`
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -43,7 +53,7 @@ export function HomeHero({ onSearch }: { onSearch: (query: string) => void }) {
               type="search"
               value={query}
               onChange={event => setQuery(event.target.value)}
-              placeholder={"Hľadaj sľub alebo tému"}
+              placeholder={placeholder}
               className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:appearance-none"
             />
             <button
