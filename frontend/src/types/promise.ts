@@ -11,6 +11,9 @@ export type {
 
 /** Verdict counts per political subject, used by the charts. */
 export type SubjectStats = {
+  /** Display name in charts (short name when the subject has one). */
   subject: string
+  /** Full name, for screen readers and the data table. */
+  fullName?: string
   total: number
 } & Record<VerdictKey, number>

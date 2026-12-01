@@ -27,13 +27,24 @@ const chartSx = {
   [`& .${barClasses.label}`]: { fill: 'var(--color-ink)', fontSize: 12, fontWeight: 700 },
 }
 
+/**
+ * Value axis with whole-number ticks and one step of headroom for the labels above the bars.
+ * Small counts keep one tick per promise (as in Figma); large ones get a round step (0, 500, 1000…).
+ */
+export function valueAxis(max: number): { max: number; ticks: number } {
+  if (max <= 5) return { max: max + 1, ticks: max + 1 }
+  const target = (max * 1.15) / 4
+  const magnitude = 10 ** Math.floor(Math.log10(target))
+  const step = [1, 2, 5, 10].map(m => m * magnitude).find(s => s >= target) ?? 10 * magnitude
+  const top = Math.ceil((max * 1.15) / step) * step
+  return { max: top, ticks: top / step }
+}
+
 // Figma: PartyCharts – "Splnené vs. nesplnené".
 export function VerdictBarChart({ stats, title = 'Splnené vs. nesplnené', keys = ['splnene', 'nesplnene'], className }: VerdictBarChartProps) {
   if (stats.length === 0) return <EmptyState title="Zatiaľ nemáme dáta" message="Keď pribudnú overené sľuby, zobrazíme ich tu." className={className} />
 
-  const max = Math.max(1, ...stats.flatMap(row => keys.map(key => row[key])))
-  // One step of headroom so the value labels above the tallest bar fit (as in Figma).
-  const axisMax = max + 1
+  const axis = valueAxis(Math.max(1, ...stats.flatMap(row => keys.map(key => row[key]))))
   const best = [...stats].sort((a, b) => fulfilledPercent(b) - fulfilledPercent(a))[0]
   const worst = [...stats].sort((a, b) => b.nesplnene - a.nesplnene)[0]
 
@@ -55,7 +66,7 @@ export function VerdictBarChart({ stats, title = 'Splnené vs. nesplnené', keys
               slotProps={{ tooltip: { trigger: 'none' } }}
               axisHighlight={{ x: 'none' }}
               xAxis={[{ scaleType: 'band', data: stats.map(row => row.subject), disableTicks: true, categoryGapRatio: 0.45, barGapRatio: 0.25 }]}
-              yAxis={[{ min: 0, max: axisMax, tickNumber: axisMax, width: 24, disableLine: true, disableTicks: true, valueFormatter: (value: number) => String(Math.round(value)) }]}
+              yAxis={[{ min: 0, max: axis.max, tickNumber: axis.ticks, width: 36, disableLine: true, disableTicks: true, valueFormatter: (value: number) => String(Math.round(value)) }]}
               series={keys.map(key => ({
                 id: key,
                 label: verdicts[key].label,

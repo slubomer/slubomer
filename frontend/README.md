@@ -31,7 +31,7 @@ Farby, písma a tiene sú tokeny v `src/index.css` (`@theme`) podľa Figma návr
 Dočasný náhľad všetkých komponentov na porovnanie s Figmou: po `npm run dev` otvor
 http://localhost:3000/preview.html (nie je súčasťou produkčného buildu).
 
-Ukážkové dáta (`src/mocks/promises.ts`) slúžia len na prezentáciu, kým nie je napojené API.
+Ukážkové dáta (`src/mocks/promises.ts`) používa len náhľad komponentov. Stránky zobrazujú iba dáta z API.
 
 Testy používajú `node:test`; testy klávesnice bežia v `jsdom` s React Testing Library (`tests/dom.ts`).
 
@@ -62,6 +62,19 @@ Overenie proti bežiacemu backendu (inak sa tieto testy preskočia):
 ```powershell
 $env:API_LIVE_URL='http://localhost:8000'; npm test
 ```
+
+### Ukážkové dáta z backendu (len lokálne)
+
+Kým nie sú zverejnené skutočné sľuby, úvodná stránka nemá čo zobraziť (grafy a štatistiky sa skryjú).
+Na lokálnu ukážku nahraj do backendu ukážkové dáta z prototypu (vymyslené Subjekt A/B/C, 16 sľubov):
+
+```powershell
+docker exec slubomer-backend-1 python -m app.seed
+```
+
+Príkaz sa dá spustiť opakovane (existujúce dáta preskočí). **Nikdy ho nespúšťaj na zdieľanom ani
+produkčnom serveri** – sľuby a verdikty zverejní a verdikty označí ako overené politológom.
+Odstránia sa len zmazaním lokálnej databázy (`docker compose down -v`, zmaže aj ostatné dáta).
 
 ## Spustenie bez Dockeru
 
