@@ -4,6 +4,7 @@
  */
 import { useState, type ReactNode } from 'react'
 import { ArrowRightIcon, PaperAirplaneIcon } from '@heroicons/react/20/solid'
+import { promiseVerdictKey } from '../api/verdicts'
 import { VerdictBarChart } from '../components/charts/VerdictBarChart'
 import { VerdictDonutChart } from '../components/charts/VerdictDonutChart'
 import { Button, type ButtonVariant } from '../components/ui/Button'
@@ -115,7 +116,7 @@ export function UiPreview() {
                   href={`#/sluby/${promise.slug}`}
                   title={promise.title}
                   subject={promise.subject.name}
-                  verdict={promise.verdict?.value}
+                  verdict={promiseVerdictKey(promise)}
                   category={promise.category && { label: promise.category.label, tone: mockCategoryTone(promise.category.slug) }}
                   imageUrl={mockPromiseImage(promise.slug)}
                 />
@@ -128,7 +129,7 @@ export function UiPreview() {
                   href={`#/sluby/${promise.slug}`}
                   title={promise.title}
                   subject={promise.subject.name}
-                  verdict={promise.verdict?.value}
+                  verdict={promiseVerdictKey(promise)}
                   category={promise.category && { label: promise.category.label, tone: mockCategoryTone(promise.category.slug) }}
                   imageUrl={mockPromiseImage(promise.slug)}
                 />
