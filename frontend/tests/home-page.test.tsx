@@ -7,6 +7,7 @@ import { ApiError, errorMessages } from '../src/api/errors.ts'
 import type { ApiVerdictValue, OverviewStats, Page, PromiseListItem, SubjectStatsOut } from '../src/api/types.ts'
 import { verdictList } from '../src/constants/verdicts.ts'
 import { HomePage, type HomeApi } from '../src/pages/HomePage.tsx'
+import { assertAbsent } from './assert-dom.ts'
 
 afterEach(cleanup)
 
@@ -87,7 +88,7 @@ test('compares subjects in both charts, with numbers for screen readers', async 
   const table = screen.getByRole('table', { name: 'Plnenie podľa strán' })
   assert.ok(within(table).getByRole('rowheader', { name: 'SMER – slovenská sociálna demokracia' }))
   assert.ok(within(table).getByRole('rowheader', { name: 'Kresťanskodemokratické hnutie' }))
-  assert.equal(within(table).queryByText('Nová strana'), null)
+  assertAbsent(within(table).queryByText('Nová strana'), 'A subject without public promises')
   assert.ok(screen.getByText('2 z 6 splnených'))
 })
 
@@ -112,15 +113,16 @@ test('shows no statistics and no made-up data when nothing is published yet', as
 
   // Wait until both requests are done.
   await waitFor(() => {
-    assert.equal(screen.queryByText('Načítavam štatistiky…'), null)
-    assert.equal(screen.queryByText('Načítavam sľuby…'), null)
+    // Fails (and is retried) while loading – must not print the DOM node, see assert-dom.ts.
+    assertAbsent(screen.queryByText('Načítavam štatistiky…'), 'The statistics loading state')
+    assertAbsent(screen.queryByText('Načítavam sľuby…'), 'The promises loading state')
   })
   // Only API data: no summary with zeros, no charts, no cards, no demo parties.
-  assert.equal(screen.queryByRole('link', { name: /Výsledky v skratke/ }), null)
-  assert.equal(screen.queryByRole('heading', { name: 'Kto plní sľuby?' }), null)
-  assert.equal(screen.queryByRole('heading', { name: 'Čerstvo overené' }), null)
-  assert.equal(screen.queryByText('Subjekt A'), null)
-  assert.equal(screen.queryByRole('alert'), null)
+  assertAbsent(screen.queryByRole('link', { name: /Výsledky v skratke/ }), 'The summary')
+  assertAbsent(screen.queryByRole('heading', { name: 'Kto plní sľuby?' }), 'The charts section')
+  assertAbsent(screen.queryByRole('heading', { name: 'Čerstvo overené' }), 'The latest promises section')
+  assertAbsent(screen.queryByText('Subjekt A'), 'Demo data')
+  assertAbsent(screen.queryByRole('alert'), 'An error message')
   // The static parts of the page stay.
   assert.ok(screen.getByRole('heading', { level: 1, name: /Čo politici sľúbili\?/ }))
   assert.ok(screen.getByRole('heading', { name: 'Ako na to?' }))
@@ -144,7 +146,7 @@ test('error state with "Skúsiť znova" that reloads the statistics', async () =
   await userEvent.setup().click(within(alert).getByRole('button', { name: 'Skúsiť znova' }))
 
   assert.ok(await screen.findByRole('link', { name: /Výsledky v skratke/ }))
-  assert.equal(screen.queryByRole('alert'), null)
+  assertAbsent(screen.queryByRole('alert'), 'An error message')
   assert.equal(api.calls.subjects, 2)
 })
 
@@ -153,7 +155,7 @@ test('errors that a retry cannot fix get no retry button', async () => {
 
   const alert = await screen.findByRole('alert')
   assert.match(alert.textContent ?? '', /Požiadavka nie je platná\./)
-  assert.equal(within(alert).queryByRole('button'), null)
+  assertAbsent(within(alert).queryByRole('button'), 'A retry button')
 })
 
 test('a failing promise list does not hide the statistics', async () => {
