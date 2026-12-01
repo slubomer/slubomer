@@ -1,16 +1,18 @@
 """Editorial work on promises and their evidence.
 
-The editor (redaktor) makes changes, the verifier (overovatel) may only read.
+The editor (redaktor) makes changes, the verifier (overovatel) may only read,
+except for comments: those are written by the verifier (political scientist).
 """
 
 from typing import Annotated
 
 from fastapi import APIRouter, Query, status
 
-from app.api.deps import EditorialUser, EditorUser
+from app.api.deps import EditorialUser, EditorUser, VerifierUser
 from app.core.db import DbSession
 from app.models.enums import PromiseState
 from app.schemas.admin import (
+    CommentWrite,
     EvidenceCreate,
     PromiseAdminDetail,
     PromiseAdminItem,
@@ -19,7 +21,10 @@ from app.schemas.admin import (
     RejectRequest,
 )
 from app.schemas.common import Page
+from app.schemas.promise_import import ImportResultOut, PromiseImportFile
+from app.services import comment_service
 from app.services import promise_admin_service as service
+from app.services.promise_import_service import import_file
 
 router = APIRouter(prefix="/admin/promises", tags=["admin: promises"])
 
@@ -59,6 +64,17 @@ def get_promise(promise_id: int, user: EditorialUser, db: DbSession) -> PromiseA
 def create_promise(body: PromiseCreate, user: EditorUser, db: DbSession) -> PromiseAdminDetail:
     """New promise as a draft (navrh). It is public only after approval."""
     return service.create(db, user, body.model_dump())
+
+
+@router.post("/import")
+def import_promises(body: PromiseImportFile, user: EditorUser, db: DbSession) -> ImportResultOut:
+    """Upload the promise JSON file (format of data/sluby.json) as the request body.
+
+    Promises come in as drafts, "stav" as a verdict draft for the verifier.
+    An invalid file returns 422 with every wrong field and nothing is saved.
+    Importing the same file again creates no duplicates.
+    """
+    return import_file(db, body, actor=user, source="api")
 
 
 @router.patch("/{promise_id}")
@@ -101,3 +117,33 @@ def delete_evidence(
     reason: Annotated[str, Query(min_length=3, max_length=1000, description="Prečo sa maže")],
 ) -> PromiseAdminDetail:
     return service.delete_evidence(db, user, promise_id, evidence_id, reason)
+
+
+# --- Comments by the political scientist ---
+
+
+@router.post("/{promise_id}/comments", status_code=status.HTTP_201_CREATED)
+def add_comment(
+    promise_id: int, body: CommentWrite, user: VerifierUser, db: DbSession
+) -> PromiseAdminDetail:
+    """A promise may have many comments, all of them are public (role only, no name).
+
+    A comment makes the promise "dovysvetlený", it does not approve the verdict.
+    """
+    return comment_service.create(db, user, promise_id, body.text)
+
+
+@router.patch("/{promise_id}/comments/{comment_id}")
+def update_comment(
+    promise_id: int, comment_id: int, body: CommentWrite, user: VerifierUser, db: DbSession
+) -> PromiseAdminDetail:
+    """Only the author (or an admin) may change a comment."""
+    return comment_service.update(db, user, promise_id, comment_id, body.text)
+
+
+@router.delete("/{promise_id}/comments/{comment_id}")
+def delete_comment(
+    promise_id: int, comment_id: int, user: VerifierUser, db: DbSession
+) -> PromiseAdminDetail:
+    """Only the author (or an admin) may delete a comment."""
+    return comment_service.delete(db, user, promise_id, comment_id)
