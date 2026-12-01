@@ -1,18 +1,114 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/dm-sans/opsz.css';
+@import '@fontsource/momo-trust-display/latin-ext-400.css';
+@import '@fontsource/momo-trust-display/latin-400.css';
 
+/*
+ * Design tokens from the Sľubomer Figma files (logo file + Make prototype).
+ * Components use only these tokens – no hex values outside this file.
+ */
 @theme {
+  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Only for the "Sľubomer" wordmark in the logo. */
+  --font-logo: 'Momo Trust Display', ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand – logo file palette (#F6F8F7, #176F6B, #202020) */
   --color-brand: #176f6b;
-  --color-paper: #f7f8f4;
-  --color-line: #dce7e4;
-  --color-ink: #243831;
-  --color-muted: #596b63;
+  --color-brand-deep: #0e4b48;
+  --color-paper: #f6f8f7;
+  --color-ink: #202020;
+
+  /* Surfaces & text – Make prototype */
   --color-mint: #e4f0e9;
   --color-sage: #e9eee7;
+  --color-line: #dce7e4;
+  --color-muted: #596b63;
+  --color-track: #edf2ef;
+
+  /* Accents – Make prototype */
+  --color-coral: #ff6b57;
+  --color-coral-soft: #ffe6e1;
+  --color-sun: #ffbe3d;
+  --color-sun-soft: #fff1d6;
+  --color-sky: #3d8bff;
+  --color-sky-soft: #e3eeff;
+  --color-lilac: #8b5cf6;
+  --color-lilac-soft: #efe8ff;
+  --color-leaf: #1f9d6b;
+  --color-leaf-soft: #daf4e7;
+
+  /*
+   * Text shades on the *-soft backgrounds. Figma's text colors there are below
+   * WCAG AA (2.8–3.7:1), so these are darkened to reach ≥ 4.5:1.
+   */
+  --color-leaf-ink: #11704b;
+  --color-sky-ink: #1f5fd1;
+  --color-coral-ink: #b8321f;
+  --color-sun-ink: #b26a00; /* icons on sun-soft (≥ 3:1) */
+  --color-sun-deep: #8a5a00; /* text on sun-soft (Figma glossary link, ≥ 4.5:1) */
+
+  /* Chart gradients – Make prototype (PartyCharts) */
+  --color-leaf-from: #64d6a2;
+  --color-leaf-to: #16875b;
+  --color-sky-from: #80b8ff;
+  --color-sky-to: #246fe5;
+  --color-sun-from: #ffd57a; /* derived from --color-sun for the 4th status */
+  --color-sun-to: #f0a30a;
+  --color-coral-from: #ff9f91;
+  --color-coral-to: #f14f3b;
+
+  /* Shadows – Make prototype */
+  --shadow-brand: 0 8px 20px -8px rgb(23 111 107 / 0.7);
+  --shadow-header: 0 8px 30px -24px rgb(20 48 40 / 0.4);
+  --shadow-tabbar: 0 12px 32px -12px rgb(36 56 49 / 0.35);
+  --shadow-app: 0 0 60px -20px rgb(36 56 49 / 0.25);
+  --shadow-panel: 0 20px 60px -45px rgb(20 48 40 / 0.5);
+  --shadow-lift: 0 18px 40px -24px rgb(20 48 40 / 0.35);
+  --shadow-donut: 0 8px 24px -14px rgb(20 48 40 / 0.5);
+  --drop-shadow-donut: 0 10px 16px rgb(23 111 107 / 0.12);
+
+  --animate-grow-up: grow-up 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes grow-up {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
 }
 
 @layer base {
-  a:focus-visible {
-    outline: 3px solid #176f6b;
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-variation-settings: 'opsz' 14;
+    color: var(--color-ink);
+    background: var(--color-sage);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* One shared, clearly visible keyboard focus style. */
+  a:focus-visible,
+  button:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 3px solid var(--color-brand);
     outline-offset: 3px;
+  }
+}
+
+/* Content width used by the Figma desktop layout. */
+@utility desktop-container {
+  @media (width >= 64rem) {
+    width: min(1264px, calc(100% - 48px));
+    margin-inline: auto;
   }
 }
