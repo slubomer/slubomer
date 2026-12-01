@@ -7,8 +7,6 @@ import { ErrorState } from '../components/ui/ErrorState'
 import { LoadingState } from '../components/ui/LoadingState'
 import { SectionTitle } from '../components/ui/SectionTitle'
 import { useApiResource } from '../hooks/useApiResource'
-import { statsBySubject } from '../lib/stats'
-import { mockPromises } from '../mocks/promises'
 import { pageHref, promisesHref } from '../nav'
 import { HomeHero } from './home/HomeHero'
 import { HowItWorksSteps } from './home/HowItWorksSteps'
@@ -40,9 +38,6 @@ function SeeAll({ href, children = 'Všetky' }: { href: string; children?: strin
 
 const section = 'desktop-container mt-8 px-5 lg:mt-12 lg:px-0'
 
-/** Showcase data for the charts (fictional "Subjekt A/B/C" from src/mocks). */
-const demoSubjectStats = statsBySubject(mockPromises)
-
 /** F-05: home page per the Figma prototype, with statistics from /api/v1/stats/*. */
 export function HomePage({ api = defaultApi, onSearch = goToSearch }: HomePageProps) {
   // Overview and per-subject numbers belong together: one loading / error / empty state for both.
@@ -59,16 +54,11 @@ export function HomePage({ api = defaultApi, onSearch = goToSearch }: HomePagePr
   )
   const latest = useApiResource(signal => api.listPromises({ page: 1, page_size: LATEST_COUNT }, { signal }), [api])
 
-  // Until the API has public promises, the charts show demo data (fictional Subjekt A/B/C) to show the page works.
-  const realSubjects = stats.status === 'success' ? stats.data.subjects : []
-  const chartsUseDemo = stats.status === 'success' && realSubjects.length === 0
-  const chartStats = chartsUseDemo ? demoSubjectStats : realSubjects
-
   return (
     <>
       <HomeHero onSearch={onSearch} />
 
-      {/* Nothing here while no promise is public yet – the charts below then show the demo data. */}
+      {/* Only data from the API: nothing is shown here while no promise is public yet. */}
       {(stats.status !== 'success' || stats.data.overview.total > 0) && (
         <section aria-label="Štatistiky plnenia sľubov" className="desktop-container mt-6 px-5 lg:mt-10 lg:px-0">
           {stats.status === 'loading' && <LoadingState title="Načítavam štatistiky…" />}
@@ -84,12 +74,12 @@ export function HomePage({ api = defaultApi, onSearch = goToSearch }: HomePagePr
         </section>
       )}
 
-      {stats.status === 'success' && (
+      {stats.status === 'success' && stats.data.subjects.length > 0 && (
         <section className={section}>
           <SectionTitle action={<SeeAll href={promisesHref()} />}>Kto plní sľuby?</SectionTitle>
           <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-6">
-            <VerdictDonutChart stats={chartStats} />
-            <VerdictBarChart stats={chartStats} />
+            <VerdictDonutChart stats={stats.data.subjects} />
+            <VerdictBarChart stats={stats.data.subjects} />
           </div>
         </section>
       )}

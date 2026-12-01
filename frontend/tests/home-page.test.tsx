@@ -102,7 +102,7 @@ test('shows the latest promises with their verdict as text and links to the deta
   assert.equal(screen.getByRole('link', { name: 'Pozrieť všetky sľuby' }).getAttribute('href'), '#/sluby')
 })
 
-test('demo charts when nothing is published yet', async () => {
+test('shows no statistics and no made-up data when nothing is published yet', async () => {
   const api = fakeApi({
     getOverviewStats: async () => ({ total: 0, unrated: 0, by_verdict: { splnene: 0, ciastocne: 0, porusene: 0, nesplnene: 0 } }),
     getSubjectStats: async () => subjects.map(row => ({ ...row, total: 0, by_verdict: {} })),
@@ -110,16 +110,17 @@ test('demo charts when nothing is published yet', async () => {
   })
   render(<HomePage api={api} />)
 
-  // The charts show demo data (fictional Subjekt A/B/C) instead, to show the page works.
-  assert.ok(await screen.findByRole('heading', { name: 'Kto plní sľuby?' }))
-  await waitFor(() => assert.equal(screen.queryByText('Načítavam sľuby…'), null))
-  assert.equal(screen.queryByRole('heading', { name: 'Čerstvo overené' }), null)
-  // No empty card and no summary with zeros.
-  assert.equal(screen.queryByText('Zatiaľ tu nie sú žiadne sľuby'), null)
+  // Wait until both requests are done.
+  await waitFor(() => {
+    assert.equal(screen.queryByText('Načítavam štatistiky…'), null)
+    assert.equal(screen.queryByText('Načítavam sľuby…'), null)
+  })
+  // Only API data: no summary with zeros, no charts, no cards, no demo parties.
   assert.equal(screen.queryByRole('link', { name: /Výsledky v skratke/ }), null)
-  const table = screen.getByRole('table', { name: 'Plnenie podľa strán' })
-  assert.ok(within(table).getByRole('rowheader', { name: 'Subjekt A' }))
-  assert.equal(within(table).queryByText('SMER – slovenská sociálna demokracia'), null)
+  assert.equal(screen.queryByRole('heading', { name: 'Kto plní sľuby?' }), null)
+  assert.equal(screen.queryByRole('heading', { name: 'Čerstvo overené' }), null)
+  assert.equal(screen.queryByText('Subjekt A'), null)
+  assert.equal(screen.queryByRole('alert'), null)
   // The static parts of the page stay.
   assert.ok(screen.getByRole('heading', { level: 1, name: /Čo politici sľúbili\?/ }))
   assert.ok(screen.getByRole('heading', { name: 'Ako na to?' }))
