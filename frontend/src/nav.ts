@@ -63,3 +63,24 @@ export function navigate(href: string, { replace = false }: { replace?: boolean 
 export function promiseHref(slug: string): string {
   return `${pageHref('promises')}/${encodeURIComponent(slug)}`
 }
+
+/** What the Sľuby tab shows for a hash: the list, a promise detail or its feedback form. */
+export type PromisesRoute = { view: 'list' } | { view: 'detail'; slug: string } | { view: 'feedback'; slug: string }
+
+export function promisesRoute(hash: string): PromisesRoute {
+  const [, section, slug, sub] = hashPath(hash).split('/')
+  if (section !== 'sluby' || !slug) return { view: 'list' }
+  const decoded = decodeURIComponent(slug)
+  return sub === 'namietka' ? { view: 'feedback', slug: decoded } : { view: 'detail', slug: decoded }
+}
+
+// The last list URL (with its filters), so "Späť" from a detail returns to the same list.
+let lastListHref: string | null = null
+
+export function rememberListLocation(hash: string): void {
+  if (promisesRoute(hash).view === 'list') lastListHref = hash || pageHref('promises')
+}
+
+export function listLocation(): string {
+  return lastListHref ?? pageHref('promises')
+}

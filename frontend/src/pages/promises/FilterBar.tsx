@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { ChevronDownIcon } from '@heroicons/react/20/solid'
+import { ChevronDownIcon, XMarkIcon } from '@heroicons/react/20/solid'
 import { FilterOptions, type FilterOption } from '../../components/ui/FilterOptions'
 import { Sheet } from '../../components/ui/Sheet'
 import { DESKTOP_QUERY, useMediaQuery } from '../../hooks/useMediaQuery'
@@ -23,10 +23,13 @@ export type FilterBarProps = {
   filters: FilterDefinition[]
   values: Record<PromiseFilterKey, string | null>
   onChange: (key: PromiseFilterKey, value: string | null) => void
+  /** "Zrušiť filtre" at the end of the row; disabled while nothing is filtered. */
+  onReset: () => void
+  canReset: boolean
 }
 
 /** Figma Sľuby: four filter chips; dropdown on desktop, bottom sheet on phones. */
-export function FilterBar({ filters, values, onChange }: FilterBarProps) {
+export function FilterBar({ filters, values, onChange, onReset, canReset }: FilterBarProps) {
   const [open, setOpen] = useState<PromiseFilterKey | null>(null)
   const desktop = useMediaQuery(DESKTOP_QUERY)
   const barRef = useRef<HTMLDivElement>(null)
@@ -69,7 +72,7 @@ export function FilterBar({ filters, values, onChange }: FilterBarProps) {
   return (
     <div
       ref={barRef}
-      className="desktop-container -mt-1 flex gap-2 overflow-x-auto px-5 pb-3 [scrollbar-width:none] lg:mt-0 lg:grid lg:grid-cols-4 lg:gap-3 lg:overflow-visible lg:px-0 lg:pt-7 lg:pb-5"
+      className="desktop-container -mt-1 flex gap-2 overflow-x-auto px-5 pb-3 [scrollbar-width:none] lg:mt-0 lg:grid lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:gap-3 lg:overflow-visible lg:px-0 lg:pt-7 lg:pb-5"
     >
       {filters.map(filter => {
         const value = values[filter.key]
@@ -109,6 +112,16 @@ export function FilterBar({ filters, values, onChange }: FilterBarProps) {
           </div>
         )
       })}
+
+      <button
+        type="button"
+        onClick={onReset}
+        disabled={!canReset}
+        className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-brand ring-1 ring-line transition enabled:hover:bg-mint disabled:cursor-not-allowed disabled:text-muted disabled:opacity-50 lg:h-12 lg:rounded-xl lg:text-[15px]"
+      >
+        <XMarkIcon aria-hidden="true" className="size-4" />
+        Zrušiť filtre
+      </button>
 
       {!desktop && (
         <Sheet open={current !== undefined} onClose={() => setOpen(null)} title={current?.title ?? ''}>

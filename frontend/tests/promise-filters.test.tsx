@@ -6,8 +6,11 @@ import { hashQuery, promisesHref } from '../src/nav.ts'
 
 test('filters are read from the URL; invalid values are ignored', () => {
   assert.deepEqual(parsePromiseFilters(hashQuery('#/sluby?q=%20dane%20&subject=smer&category=doprava&verdict=porusene&type=zakon&page=3')), {
-    q: 'dane', subject: 'smer', category: 'doprava', verdict: 'porusene', type: 'zakon', page: 3,
+    q: 'dane', subject: 'smer', category: 'doprava', verdict: 'porusene', type: 'zakon', size: 10, page: 3,
   })
+  assert.equal(parsePromiseFilters(hashQuery('#/sluby?size=50')).size, 50)
+  // Only the offered page sizes; anything else falls back to 10.
+  assert.equal(parsePromiseFilters(hashQuery('#/sluby?size=1000')).size, 10)
   assert.deepEqual(parsePromiseFilters(hashQuery('#/sluby?verdict=v_procese&type=nieco&page=-2')), emptyPromiseFilters)
   assert.deepEqual(parsePromiseFilters(hashQuery('#/sluby')), emptyPromiseFilters)
 })
@@ -17,6 +20,8 @@ test('links keep a stable parameter order and leave out defaults', () => {
   assert.equal(promisesHref({ page: 1, q: '  ' }), '#/sluby')
   assert.equal(promisesHref({ verdict: 'porusene', q: 'dane', page: 2, subject: 'smer' }), '#/sluby?q=dane&subject=smer&verdict=porusene&page=2')
   assert.equal(promiseFiltersToParams({ type: 'stavba' }).toString(), 'type=stavba')
+  assert.equal(promisesHref({ q: 'dane', size: 20, page: 2 }), '#/sluby?q=dane&size=20&page=2')
+  assert.equal(promisesHref({ size: 10 }), '#/sluby')
 })
 
 test('active filters and API params', () => {

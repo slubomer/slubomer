@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api as defaultApi, type SlubomerApi } from '../api/endpoints'
 import { promiseVerdictKey } from '../api/verdicts'
-import { Button } from '../components/ui/Button'
+
 import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorState } from '../components/ui/ErrorState'
 import type { FilterOption } from '../components/ui/FilterOptions'
@@ -14,10 +14,13 @@ import { promiseTypeList } from '../constants/promiseTypes'
 import { verdictList } from '../constants/verdicts'
 import { useApiResource } from '../hooks/useApiResource'
 import { useLocationHash } from '../hooks/useLocationHash'
+import { categoryImageUrl } from '../lib/categoryImage'
 import { cx } from '../lib/cx'
 import { totalPages as countPages } from '../lib/pagination'
 import {
+  DEFAULT_PAGE_SIZE,
   emptyPromiseFilters,
+  PAGE_SIZES,
   hasActivePromiseFilters,
   parsePromiseFilters,
   promiseFiltersToParams,
@@ -26,7 +29,7 @@ import {
   type PromiseFilters,
 } from '../lib/promiseFilters'
 import { pluralPromises } from '../lib/stats'
-import { hashQuery, navigate, promiseHref, promisesHref } from '../nav'
+import { hashQuery, navigate, promiseHref, promisesHref, rememberListLocation } from '../nav'
 import { FilterBar, type FilterDefinition } from './promises/FilterBar'
 
 /** The API calls the list needs (a fake can be passed in tests). */
@@ -38,7 +41,8 @@ export type PromisesPageProps = {
   searchDelayMs?: number
 }
 
-export const PAGE_SIZE = 10
+/** Default results per page (the user can pick 10, 20 or 50). */
+export const PAGE_SIZE = DEFAULT_PAGE_SIZE
 
 const loadingNote = 'Načítavam možnosti…'
 const errorNote = 'Možnosti sa nepodarilo načítať.'
@@ -48,8 +52,10 @@ export function PromisesPage({ api = defaultApi, searchDelayMs = 300 }: Promises
   const hash = useLocationHash()
   const filters = useMemo(() => parsePromiseFilters(hashQuery(hash)), [hash])
   const filtersKey = promiseFiltersToParams(filters).toString()
+  // So "Späť" from a promise detail comes back to this exact list (search, filters, page).
+  useEffect(() => rememberListLocation(hash), [hash])
 
-  const results = useApiResource(signal => api.listPromises(toPromiseListParams(filters, PAGE_SIZE), { signal }), [api, filtersKey], { keepPreviousData: true })
+  const results = useApiResource(signal => api.listPromises(toPromiseListParams(filters), { signal }), [api, filtersKey], { keepPreviousData: true })
   const subjects = useApiResource(signal => api.listSubjects({ signal }), [api])
   const categories = useApiResource(signal => api.listCategories({ signal }), [api])
 
@@ -73,7 +79,7 @@ export function PromisesPage({ api = defaultApi, searchDelayMs = 300 }: Promises
 
   // A page past the end (e.g. after narrowing the filters in another tab) goes to the last page.
   const data = results.data
-  const pages = data ? countPages(data.total, PAGE_SIZE) : 1
+  const pages = data ? countPages(data.total, filters.size) : 1
   useEffect(() => {
     if (results.status === 'success' && data && data.total > 0 && filters.page > pages) navigate(promisesHref({ ...filters, page: pages }), { replace: true })
   }, [results.status, data, filters, pages])
@@ -83,14 +89,15 @@ export function PromisesPage({ api = defaultApi, searchDelayMs = 300 }: Promises
     navigate(promisesHref({ ...filters, page }))
     listTop.current?.scrollIntoView?.({ block: 'start' })
   }
+  /** Clears search and filters; the chosen page size stays. */
   const clearAll = () => {
     setQuery('')
-    navigate(promisesHref(emptyPromiseFilters))
+    navigate(promisesHref({ ...emptyPromiseFilters, size: filters.size }))
   }
 
   const definitions = useFilterDefinitions(subjects, categories)
   const active = hasActivePromiseFilters(filters)
-  const first = (filters.page - 1) * PAGE_SIZE + 1
+  const first = (filters.page - 1) * filters.size + 1
 
   return (
     <>
@@ -108,6 +115,8 @@ export function PromisesPage({ api = defaultApi, searchDelayMs = 300 }: Promises
           filters={definitions}
           values={{ subject: filters.subject, category: filters.category, verdict: filters.verdict, type: filters.type }}
           onChange={(key: PromiseFilterKey, value) => update({ [key]: value })}
+          onReset={clearAll}
+          canReset={active}
         />
       </div>
 
@@ -121,11 +130,20 @@ export function PromisesPage({ api = defaultApi, searchDelayMs = 300 }: Promises
               </>
             )}
           </p>
-          {active && (
-            <Button variant="ghost" size="sm" onClick={clearAll}>
-              Zrušiť filtre
-            </Button>
-          )}
+          <label className="flex shrink-0 items-center gap-2 text-sm text-muted">
+            Na stránke
+            <select
+              value={filters.size}
+              onChange={event => update({ size: Number(event.target.value) })}
+              className="h-10 cursor-pointer rounded-xl bg-white pl-3 pr-8 text-sm font-semibold text-ink ring-1 ring-line focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
+              {PAGE_SIZES.map(size => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
 
         {results.status === 'error' && (
@@ -153,6 +171,7 @@ export function PromisesPage({ api = defaultApi, searchDelayMs = 300 }: Promises
                     subject={promise.subject.short_name ?? promise.subject.name}
                     verdict={promiseVerdictKey(promise)}
                     category={promise.category && { label: promise.category.label }}
+                    imageUrl={categoryImageUrl(promise.category?.slug)}
                     headingLevel="h2"
                   />
                 </li>

@@ -1,11 +1,12 @@
 import './dom.ts'
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, test } from 'node:test'
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError, errorMessages } from '../src/api/errors.ts'
 import type { CategoryWithCount, Page, PromiseListItem, PromiseListParams, SubjectWithCount } from '../src/api/types.ts'
 import type { VerdictKey } from '../src/constants/verdicts.ts'
+import { PromiseCard } from '../src/components/ui/PromiseCard.tsx'
 import { PAGE_SIZE, PromisesPage, type PromisesApi } from '../src/pages/PromisesPage.tsx'
 import { assertAbsent, assertFocused } from './assert-dom.ts'
 
@@ -146,7 +147,31 @@ test('"Zrušiť filtre" clears the search and every filter', async () => {
   await waitFor(() => assert.equal(window.location.hash, '#/sluby'))
   assert.equal((screen.getByRole('searchbox') as HTMLInputElement).value, '')
   await waitFor(() => assert.equal(statusLine(), '23 sľubov · strana 1 z 3'))
-  assertAbsent(screen.queryByRole('button', { name: 'Zrušiť filtre' }), 'The clear button')
+  // The button stays in the filter row, disabled while there is nothing to clear.
+  assert.equal((screen.getByRole('button', { name: 'Zrušiť filtre' }) as HTMLButtonElement).disabled, true)
+})
+
+test('"Na stránke" changes the page size, keeps it in the URL and survives "Zrušiť filtre"', async () => {
+  setHash('#/sluby?type=zakon&page=2')
+  const { api, requests } = fakeApi()
+  render(<PromisesPage api={api} />)
+  await waitFor(() => assert.equal(lastRequest(requests).type, 'zakon'))
+  const user = userEvent.setup()
+
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Na stránke' }), '20')
+  await waitFor(() => assert.equal(window.location.hash, '#/sluby?type=zakon&size=20'))
+  await waitFor(() => assert.equal(lastRequest(requests).page_size, 20))
+  assert.equal(lastRequest(requests).page, 1) // a new size starts from page 1
+
+  await user.click(screen.getByRole('button', { name: 'Zrušiť filtre' }))
+  await waitFor(() => assert.equal(window.location.hash, '#/sluby?size=20'))
+  assert.equal((screen.getByRole('combobox', { name: 'Na stránke' }) as HTMLSelectElement).value, '20')
+})
+
+test('cards show the photo of their category', async () => {
+  render(<PromisesPage api={fakeApi().api} />)
+  const card = (await screen.findByRole('link', { name: 'Dane – sľub 1' })).closest('article')!
+  assert.equal(card.querySelector('img')?.getAttribute('src'), '/assets/skolstvo.jpg')
 })
 
 test('pagination moves between pages and adds history entries', async () => {
@@ -200,7 +225,8 @@ test('empty results: with filters offer to clear them, without filters say nothi
   setHash('')
   render(<PromisesPage api={fakeApi({ listPromises: async () => ({ items: [], total: 0, page: 1, page_size: 10 }) }).api} />)
   assert.ok(await screen.findByText('Zatiaľ tu nie sú zverejnené žiadne sľuby.'))
-  assertAbsent(screen.queryByRole('button', { name: 'Zrušiť filtre' }), 'A clear button without filters')
+  const noResults = screen.getByText('Zatiaľ tu nie sú zverejnené žiadne sľuby.').closest('[role=status]')!
+  assertAbsent(within(noResults as HTMLElement).queryByRole('button'), 'A clear button without filters')
 })
 
 test('error state with "Skúsiť znova"', async () => {
@@ -257,4 +283,12 @@ test('desktop: dropdown instead of a sheet, chosen with the keyboard', async () 
   await user.click(screen.getByRole('button', { name: 'Typ sľubu: Vágny' }))
   await user.keyboard('{Escape}')
   assertAbsent(screen.queryByRole('radiogroup'), 'The dropdown')
+})
+
+test('PromiseCard falls back to the placeholder when the category photo is missing', async () => {
+  const { container } = render(<PromiseCard title="Sľub" subject="A" imageUrl="/assets/neexistuje.jpg" />)
+  const image = container.querySelector('img')!
+  assert.equal(image.getAttribute('src'), '/assets/neexistuje.jpg')
+  fireEvent.error(image)
+  await waitFor(() => assert.equal(container.querySelector('img'), null))
 })

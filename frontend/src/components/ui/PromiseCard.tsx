@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ChevronRightIcon } from '@heroicons/react/20/solid'
 import { categoryTones, type CategoryTone } from '../../constants/categories'
 import type { VerdictKey } from '../../constants/verdicts'
@@ -29,6 +30,9 @@ export function PromiseCard({
   headingLevel: Heading = 'h3',
   className,
 }: PromiseCardProps) {
+  // A missing photo (e.g. no file for a category) falls back to the plain placeholder.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const showImage = imageUrl && failedUrl !== imageUrl
   return (
     <article
       className={cx(
@@ -38,12 +42,14 @@ export function PromiseCard({
       )}
     >
       <div className="relative h-[104px] w-[88px] shrink-0 overflow-hidden rounded-2xl bg-sage lg:h-auto lg:w-[150px]">
-        {imageUrl && (
+        {showImage && (
           <img
             src={imageUrl}
             alt=""
             loading="lazy"
-            className="size-full object-cover transition duration-500 group-hover:scale-105"
+            decoding="async"
+            onError={() => setFailedUrl(imageUrl)}
+            className="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-105"
           />
         )}
         {category && (
