@@ -7,6 +7,7 @@ import { ApiError, errorMessages } from '../src/api/errors.ts'
 import type { CategoryWithCount, Page, PromiseListItem, PromiseListParams, SubjectWithCount } from '../src/api/types.ts'
 import type { VerdictKey } from '../src/constants/verdicts.ts'
 import { PromiseCard } from '../src/components/ui/PromiseCard.tsx'
+import { categoryImageUrl } from '../src/lib/categoryImage.ts'
 import { PAGE_SIZE, PromisesPage, type PromisesApi } from '../src/pages/PromisesPage.tsx'
 import { assertAbsent, assertFocused } from './assert-dom.ts'
 
@@ -147,8 +148,8 @@ test('"Zrušiť filtre" clears the search and every filter', async () => {
   await waitFor(() => assert.equal(window.location.hash, '#/sluby'))
   assert.equal((screen.getByRole('searchbox') as HTMLInputElement).value, '')
   await waitFor(() => assert.equal(statusLine(), '23 sľubov · strana 1 z 3'))
-  // The button stays in the filter row, disabled while there is nothing to clear.
-  assert.equal((screen.getByRole('button', { name: 'Zrušiť filtre' }) as HTMLButtonElement).disabled, true)
+  // The button is shown only while something is filtered.
+  assertAbsent(screen.queryByRole('button', { name: 'Zrušiť filtre' }), 'The clear button without filters')
 })
 
 test('"Na stránke" changes the page size, keeps it in the URL and survives "Zrušiť filtre"', async () => {
@@ -166,6 +167,24 @@ test('"Na stránke" changes the page size, keeps it in the URL and survives "Zru
   await user.click(screen.getByRole('button', { name: 'Zrušiť filtre' }))
   await waitFor(() => assert.equal(window.location.hash, '#/sluby?size=20'))
   assert.equal((screen.getByRole('combobox', { name: 'Na stránke' }) as HTMLSelectElement).value, '20')
+})
+
+test('"Zrušiť filtre" appears only once a filter or the search is active', async () => {
+  render(<PromisesPage api={fakeApi().api} />)
+  await screen.findByRole('link', { name: 'Dane – sľub 1' })
+  assertAbsent(screen.queryByRole('button', { name: 'Zrušiť filtre' }), 'The clear button without filters')
+
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button', { name: 'Typ sľubu' }))
+  await user.click(within(await screen.findByRole('dialog')).getByRole('radio', { name: 'Zákon' }))
+  assert.ok(await screen.findByRole('button', { name: 'Zrušiť filtre' }))
+})
+
+test('"Verejná správa" uses the Samospráva photo', () => {
+  render(<PromiseCard title="Sľub" subject="A" category={{ label: 'Verejná správa' }} imageUrl={categoryImageUrl('sprava')} />)
+  assert.equal(document.querySelector('img')?.getAttribute('src'), '/assets/samosprava.jpg')
+  cleanup()
+  assert.equal(categoryImageUrl('doprava'), '/assets/doprava.jpg')
 })
 
 test('cards show the photo of their category', async () => {

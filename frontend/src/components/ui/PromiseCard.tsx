@@ -37,7 +37,7 @@ export function PromiseCard({
     <article
       className={cx(
         'group relative flex w-full items-stretch gap-3.5 rounded-3xl bg-white p-3 text-left ring-1 ring-line transition lg:min-h-[176px] lg:rounded-2xl lg:p-4',
-        href && 'active:scale-[0.99] has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-3 has-[a:focus-visible]:outline-brand',
+        href && 'hover:ring-brand/40 active:scale-[0.99] has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-3 has-[a:focus-visible]:outline-brand',
         className,
       )}
     >

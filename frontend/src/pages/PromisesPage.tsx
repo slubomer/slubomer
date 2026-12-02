@@ -135,7 +135,7 @@ export function PromisesPage({ api = defaultApi, searchDelayMs = 300 }: Promises
             <select
               value={filters.size}
               onChange={event => update({ size: Number(event.target.value) })}
-              className="h-10 cursor-pointer rounded-xl bg-white pl-3 pr-8 text-sm font-semibold text-ink ring-1 ring-line focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              className="h-10 cursor-pointer rounded-xl bg-white pl-3 pr-10 text-sm font-semibold text-ink ring-1 ring-line transition hover:ring-brand/40 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
               {PAGE_SIZES.map(size => (
                 <option key={size} value={size}>
