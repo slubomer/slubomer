@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { ChevronDownIcon } from '@heroicons/react/20/solid'
 import { api as defaultApi, type SlubomerApi } from '../api/endpoints'
 import { promiseVerdictKey } from '../api/verdicts'
 
@@ -132,17 +133,21 @@ export function PromisesPage({ api = defaultApi, searchDelayMs = 300 }: Promises
           </p>
           <label className="flex shrink-0 items-center gap-2 text-sm text-muted">
             Na stránke
-            <select
-              value={filters.size}
-              onChange={event => update({ size: Number(event.target.value) })}
-              className="h-10 cursor-pointer rounded-xl bg-white pl-3 pr-10 text-sm font-semibold text-ink ring-1 ring-line transition hover:ring-brand/40 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            >
-              {PAGE_SIZES.map(size => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
+            {/* Own chevron instead of the browser arrow, so the spacing around it is ours. */}
+            <span className="relative inline-flex">
+              <select
+                value={filters.size}
+                onChange={event => update({ size: Number(event.target.value) })}
+                className="h-10 cursor-pointer appearance-none rounded-xl bg-white pl-3 pr-9 text-sm font-semibold text-ink ring-1 ring-line transition hover:ring-brand/40 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              >
+                {PAGE_SIZES.map(size => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
+              <ChevronDownIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink opacity-70" />
+            </span>
           </label>
         </div>
 
