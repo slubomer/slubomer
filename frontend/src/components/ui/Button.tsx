@@ -26,21 +26,22 @@ const variants: Record<ButtonVariant, string> = {
   inverse: 'bg-white text-brand',
 }
 
+// Hover = the border effect used across the app (filter chips, cards): a soft brand ring.
 // Buttons only hover when enabled; links (ButtonLink) have no disabled state.
 const buttonHover: Record<ButtonVariant, string> = {
-  primary: 'enabled:hover:bg-brand-deep',
-  secondary: 'enabled:hover:bg-line',
-  outline: 'enabled:hover:bg-paper',
+  primary: 'enabled:hover:ring-2 enabled:hover:ring-brand/40',
+  secondary: 'enabled:hover:ring-1 enabled:hover:ring-brand/40',
+  outline: 'enabled:hover:ring-brand/40',
   ghost: 'enabled:hover:underline',
-  inverse: 'enabled:hover:bg-mint',
+  inverse: 'enabled:hover:ring-2 enabled:hover:ring-white/50',
 }
 
 const linkHover: Record<ButtonVariant, string> = {
-  primary: 'hover:bg-brand-deep',
-  secondary: 'hover:bg-line',
-  outline: 'hover:bg-paper',
+  primary: 'hover:ring-2 hover:ring-brand/40',
+  secondary: 'hover:ring-1 hover:ring-brand/40',
+  outline: 'hover:ring-brand/40',
   ghost: 'hover:underline',
-  inverse: 'hover:bg-mint',
+  inverse: 'hover:ring-2 hover:ring-white/50',
 }
 
 const sizes: Record<ButtonSize, string> = {
