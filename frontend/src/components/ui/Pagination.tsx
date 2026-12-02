@@ -10,7 +10,7 @@ export type PaginationProps = {
 }
 
 const arrow =
-  'flex size-11 items-center justify-center rounded-2xl bg-white text-ink ring-1 ring-line transition enabled:hover:bg-paper enabled:active:scale-95 disabled:cursor-not-allowed disabled:opacity-35'
+  'flex size-11 items-center justify-center rounded-2xl bg-white text-ink ring-1 ring-line transition enabled:hover:ring-brand/40 enabled:active:scale-95 disabled:cursor-not-allowed disabled:opacity-35'
 
 /** Figma: Paginator on the Sľuby screen – ‹ 1 … 4 5 6 … 10 ›. */
 export function Pagination({ page, totalPages, onChange, className }: PaginationProps) {
@@ -34,8 +34,11 @@ export function Pagination({ page, totalPages, onChange, className }: Pagination
                 aria-current={item === page ? 'page' : undefined}
                 aria-label={`Strana ${item}`}
                 className={cx(
-                  'flex size-11 items-center justify-center rounded-2xl text-[15px] font-bold transition',
-                  item === page ? 'bg-brand text-white shadow-brand' : 'text-ink hover:bg-white',
+                  'flex size-11 items-center justify-center rounded-2xl text-[15px] font-bold transition active:scale-95',
+                  // Same hover border as the filter chips: active = like a selected chip, others get a white tile with a ring.
+                  item === page
+                    ? 'bg-brand text-white shadow-brand ring-offset-2 ring-offset-paper hover:ring-2 hover:ring-brand/40'
+                    : 'text-ink ring-1 ring-transparent hover:bg-white hover:ring-brand/40',
                 )}
               >
                 {item}
