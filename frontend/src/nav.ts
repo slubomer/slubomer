@@ -64,6 +64,11 @@ export function promiseHref(slug: string): string {
   return `${pageHref('promises')}/${encodeURIComponent(slug)}`
 }
 
+/** Link to the feedback form of a promise ("Našiel si chybu?"). */
+export function promiseFeedbackHref(slug: string): string {
+  return `${promiseHref(slug)}/namietka`
+}
+
 /** What the Sľuby tab shows for a hash: the list, a promise detail or its feedback form. */
 export type PromisesRoute = { view: 'list' } | { view: 'detail'; slug: string } | { view: 'feedback'; slug: string }
 
