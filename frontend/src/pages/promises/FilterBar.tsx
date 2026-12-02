@@ -23,7 +23,7 @@ export type FilterBarProps = {
   filters: FilterDefinition[]
   values: Record<PromiseFilterKey, string | null>
   onChange: (key: PromiseFilterKey, value: string | null) => void
-  /** "Zrušiť filtre" at the end of the row; disabled while nothing is filtered. */
+  /** "Zrušiť filtre" at the end of the row; shown only while something is filtered. */
   onReset: () => void
   canReset: boolean
 }
@@ -72,7 +72,11 @@ export function FilterBar({ filters, values, onChange, onReset, canReset }: Filt
   return (
     <div
       ref={barRef}
-      className="desktop-container -mt-1 flex gap-2 overflow-x-auto px-5 pb-3 [scrollbar-width:none] lg:mt-0 lg:grid lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:gap-3 lg:overflow-visible lg:px-0 lg:pt-7 lg:pb-5"
+      className={cx(
+        'desktop-container -mt-1 flex gap-2 overflow-x-auto px-5 pb-3 [scrollbar-width:none] lg:mt-0 lg:grid lg:gap-3 lg:overflow-visible lg:px-0 lg:pt-7 lg:pb-5',
+        // A fifth, narrow column only while "Zrušiť filtre" is shown.
+        canReset ? 'lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]' : 'lg:grid-cols-4',
+      )}
     >
       {filters.map(filter => {
         const value = values[filter.key]
@@ -90,7 +94,7 @@ export function FilterBar({ filters, values, onChange, onReset, canReset }: Filt
               aria-label={selectedLabel ? `${filter.chip}: ${selectedLabel}` : undefined}
               className={cx(
                 'inline-flex h-10 w-full items-center gap-1 whitespace-nowrap rounded-full pl-4 pr-3 text-sm font-semibold transition lg:h-12 lg:justify-between lg:rounded-xl lg:px-4 lg:text-[15px]',
-                selectedLabel ? 'bg-brand text-white' : 'bg-white text-ink ring-1 ring-line hover:bg-paper',
+                selectedLabel ? 'bg-brand text-white ring-offset-2 ring-offset-paper hover:ring-2 hover:ring-brand/40' : 'bg-white text-ink ring-1 ring-line hover:ring-brand/40',
               )}
             >
               <span className="truncate">{selectedLabel ?? filter.chip}</span>
@@ -113,15 +117,16 @@ export function FilterBar({ filters, values, onChange, onReset, canReset }: Filt
         )
       })}
 
-      <button
-        type="button"
-        onClick={onReset}
-        disabled={!canReset}
-        className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-brand ring-1 ring-line transition enabled:hover:bg-mint disabled:cursor-not-allowed disabled:text-muted disabled:opacity-50 lg:h-12 lg:rounded-xl lg:text-[15px]"
-      >
-        <XMarkIcon aria-hidden="true" className="size-4" />
-        Zrušiť filtre
-      </button>
+      {canReset && (
+        <button
+          type="button"
+          onClick={onReset}
+          className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 text-sm font-semibold text-brand ring-1 ring-line transition hover:ring-brand/40 lg:h-12 lg:rounded-xl lg:text-[15px]"
+        >
+          <XMarkIcon aria-hidden="true" className="size-4" />
+          Zrušiť filtre
+        </button>
+      )}
 
       {!desktop && (
         <Sheet open={current !== undefined} onClose={() => setOpen(null)} title={current?.title ?? ''}>
