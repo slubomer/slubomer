@@ -19,7 +19,7 @@ export function DetailHeader({ promise, backHref }: { promise: PromiseDetail; ba
       <div className="desktop-container relative px-5 pt-4 pb-14 lg:px-0 lg:pt-8 lg:pb-12">
         <a
           href={backHref}
-          className="inline-flex h-10 items-center gap-1 rounded-full bg-white/90 pl-2 pr-4 text-sm font-semibold text-ink shadow-sm backdrop-blur transition hover:bg-white"
+          className="inline-flex h-10 items-center gap-1 rounded-full bg-white/90 pl-2 pr-4 text-sm font-semibold text-ink shadow-sm ring-1 ring-transparent backdrop-blur transition hover:bg-white hover:ring-2 hover:ring-white/60"
         >
           <ChevronLeftIcon aria-hidden="true" className="size-5" />
           Späť na sľuby

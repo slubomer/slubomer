@@ -88,7 +88,7 @@ export function PromiseFeedbackPage({ slug, api = defaultApi }: { slug: string; 
     <>
       <header className="px-5 pt-2 pb-2 lg:bg-brand lg:px-0 lg:py-10 lg:text-white">
         <div className="desktop-container">
-          <a href={detailHref} className="inline-flex h-10 items-center gap-1 rounded-full bg-white pl-2 pr-4 text-sm font-semibold text-ink ring-1 ring-line">
+          <a href={detailHref} className="inline-flex h-10 items-center gap-1 rounded-full bg-white pl-2 pr-4 text-sm font-semibold text-ink ring-1 ring-line transition hover:ring-brand/40">
             <ChevronLeftIcon aria-hidden="true" className="size-5" />
             Späť na sľub
           </a>
