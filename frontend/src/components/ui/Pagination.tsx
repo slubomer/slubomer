@@ -35,9 +35,9 @@ export function Pagination({ page, totalPages, onChange, className }: Pagination
                 aria-label={`Strana ${item}`}
                 className={cx(
                   'flex size-11 items-center justify-center rounded-2xl text-[15px] font-bold transition active:scale-95',
-                  // Same hover border as the filter chips: active = like a selected chip, others get a white tile with a ring.
+                  // Same hover border as the filter chips: a ring right on the button (no offset), others get a white tile with a ring.
                   item === page
-                    ? 'bg-brand text-white shadow-brand ring-offset-2 ring-offset-paper hover:ring-2 hover:ring-brand/40'
+                    ? 'bg-brand text-white shadow-brand hover:ring-2 hover:ring-brand/40'
                     : 'text-ink ring-1 ring-transparent hover:bg-white hover:ring-brand/40',
                 )}
               >
