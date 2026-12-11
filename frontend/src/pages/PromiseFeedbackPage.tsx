@@ -8,6 +8,7 @@ import { Input } from '../components/ui/Input'
 import { LoadingState } from '../components/ui/LoadingState'
 import { Textarea } from '../components/ui/Textarea'
 import { VerdictBadge } from '../components/ui/VerdictBadge'
+import { verdicts, type VerdictKey } from '../constants/verdicts'
 import { useApiResource } from '../hooks/useApiResource'
 import { cx } from '../lib/cx'
 import { listLocation, promiseHref } from '../nav'
@@ -51,6 +52,21 @@ function Step({ n, title, optional, id }: { n: number; title: string; optional?:
         {title}
       </h2>
       {optional && <span className="text-[13px] text-muted">nepovinné</span>}
+    </div>
+  )
+}
+
+/** "Upozornenie k sľubu": which promise this is about, with its current verdict clearly visible. */
+function PromiseSummary({ title, verdict }: { title: string; verdict: VerdictKey | null }) {
+  return (
+    <div className="relative flex flex-col gap-3 overflow-hidden rounded-2xl bg-white py-3.5 pr-4 pl-5 ring-1 ring-line sm:flex-row sm:items-center sm:justify-between sm:gap-6 lg:mt-8">
+      {/* Accent stripe in the verdict color (the badge carries the text, so color is never the only cue). */}
+      {verdict && <span aria-hidden="true" className={cx('absolute inset-y-0 left-0 w-1.5', verdicts[verdict].solidBgClass)} />}
+      <div className="min-w-0">
+        <p className="text-xs font-semibold text-muted">Upozornenie k sľubu</p>
+        <p className="truncate text-[15px] font-bold text-ink">{title}</p>
+      </div>
+      {verdict && <VerdictBadge verdict={verdict} size="lg" className="shrink-0 self-start sm:self-center" />}
     </div>
   )
 }
@@ -100,19 +116,7 @@ export function PromiseFeedbackPage({ slug, api = defaultApi }: { slug: string; 
       <div className="mx-5 mt-4 lg:mx-auto lg:max-w-[900px]">
         {promise.status === 'loading' && <LoadingState title="Načítavam sľub…" />}
         {promise.status === 'error' && <ErrorState message={promise.error.message} onRetry={promise.error.isRetryable ? promise.reload : undefined} />}
-        {promise.status === 'success' && (
-          <div className="flex items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-line lg:mt-8">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-muted">Upozornenie k sľubu</p>
-              <p className="truncate text-sm font-semibold text-ink">{promise.data.title}</p>
-              {promiseVerdictKey(promise.data) && (
-                <div className="mt-1">
-                  <VerdictBadge verdict={promiseVerdictKey(promise.data)!} size="sm" />
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+        {promise.status === 'success' && <PromiseSummary title={promise.data.title} verdict={promiseVerdictKey(promise.data)} />}
       </div>
 
       <form noValidate onSubmit={submit} className="px-5 lg:mx-auto lg:max-w-[900px] lg:px-0">
