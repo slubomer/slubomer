@@ -20,7 +20,7 @@ test('renders the public layout with the home page (no demo data)', () => {
 test('each navigation route has a page and a valid hash link', () => {
   for (const page of [...tabs.map(tab => tab.id), 'data'] as const) {
     assert.equal(pageFromHash(pageHref(page)), page)
-    if (page === 'home') continue // the home page has the Figma hero heading instead
+    if (page === 'home' || page === 'how') continue // these pages have their own Figma headings
     const html = renderToStaticMarkup(<PageView page={page} />)
     assert.ok(html.includes(`>${pageLabel(page)}</h1>`), page)
   }
@@ -37,6 +37,8 @@ test('sub-paths and queries belong to their page', () => {
   assert.equal(promisesHref(), '#/sluby')
   assert.equal(promisesHref({ q: '  ' }), '#/sluby')
   assert.equal(promisesHref({ q: 'dane a odvody' }), '#/sluby?q=dane+a+odvody')
+  assert.equal(promisesHref({ verdict: 'porusene' }), '#/sluby?verdict=porusene')
+  assert.equal(promisesHref({ q: 'dane', verdict: 'splnene' }), '#/sluby?q=dane&verdict=splnene')
   assert.equal(promiseHref('zvýšime platy'), '#/sluby/zv%C3%BD%C5%A1ime%20platy')
 })
 
