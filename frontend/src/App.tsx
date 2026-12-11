@@ -3,7 +3,8 @@ import { Layout } from './components/Layout'
 import { PageHeader } from './components/ui/PageHeader'
 import { pageFromHash, pageLabel, type Page } from './nav'
 import { HomePage } from './pages/HomePage'
-import { PromisesPage } from './pages/PromisesPage'
+import { HowItWorksPage } from './pages/HowItWorksPage'
+import { PromisesRoutes } from './pages/PromisesRoutes'
 
 function subscribe(onChange: () => void) {
     window.addEventListener('hashchange', onChange)
@@ -24,7 +25,9 @@ export function PageView({ page }: { page: Page }) {
             {page === 'home' ? (
                 <HomePage />
             ) : page === 'promises' ? (
-                <PromisesPage />
+                <PromisesRoutes />
+            ) : page === 'how' ? (
+                <HowItWorksPage />
             ) : (
                 <>
                     <PageHeader title={pageLabel(page)} />
