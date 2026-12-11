@@ -141,12 +141,45 @@ test('5xx errors are retryable, even when the body is not JSON', async () => {
   })
 })
 
+test('401, 403 and 429 get their own Slovak messages; the backend detail stays available', async () => {
+  const cases = [
+    [401, errorMessages.unauthorized],
+    [403, errorMessages.forbidden],
+    [429, errorMessages.tooManyRequests],
+  ] as const
+  for (const [status, message] of cases) {
+    const { fetch } = fakeFetch(() => json({ detail: 'Prihlás sa' }, status))
+    await rejectsWith(createApiClient({ fetch }).get('/x'), error => {
+      assert.equal(error.status, status)
+      assert.equal(error.message, message)
+      assert.equal(error.detailText, 'Prihlás sa')
+      assert.equal(error.isUnauthorized, status === 401)
+    })
+  }
+})
+
 test('other 4xx get a generic message', async () => {
-  const { fetch } = fakeFetch(() => json({ detail: 'Forbidden' }, 403))
+  const { fetch } = fakeFetch(() => json({ detail: 'Conflict' }, 409))
   await rejectsWith(createApiClient({ fetch }).get('/x'), error => {
-    assert.equal(error.status, 403)
+    assert.equal(error.status, 409)
     assert.equal(error.message, errorMessages.other)
   })
+})
+
+test('POST sends a JSON body; the auth client sends the session cookie', async () => {
+  const { fetch, calls } = fakeFetch(() => json({ ok: true }))
+  await createApiClient({ baseUrl: '/api/v1', fetch, credentials: 'include' }).post('/auth/login', { email: 'a@b.sk' })
+  assert.equal(calls[0].url, '/api/v1/auth/login')
+  assert.equal(calls[0].init.method, 'POST')
+  assert.equal(calls[0].init.credentials, 'include')
+  assert.equal(calls[0].init.body, '{"email":"a@b.sk"}')
+  assert.equal((calls[0].init.headers as Record<string, string>)['Content-Type'], 'application/json')
+
+  // Without a body: no Content-Type, and the public client keeps cookies off.
+  await createApiClient({ baseUrl: '/api/v1', fetch }).post('/auth/logout')
+  assert.equal(calls[1].init.body, undefined)
+  assert.equal((calls[1].init.headers as Record<string, string>)['Content-Type'], undefined)
+  assert.equal(calls[1].init.credentials, 'omit')
 })
 
 // --- transport errors -----------------------------------------------------------
