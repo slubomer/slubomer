@@ -1,31 +1,37 @@
+import { useCurrentUser } from '../../../auth/AuthProvider'
 import { cx } from '../../../lib/cx'
 import { adminHref, type AdminView } from '../../../nav'
+import { sectionsFor } from '../adminSections'
 
-const items = [
-  { view: 'home', label: 'Prehľad' },
-  { view: 'account', label: 'Môj účet' },
-] as const satisfies readonly { view: AdminView; label: string }[]
-
-/** Main navigation of the admin area; the current page is marked with aria-current. */
-export function AdminNav({ current, className }: { current: AdminView; className?: string }) {
+/**
+ * Main navigation of the admin area (Figma sidebar): only the sections this account may open.
+ * The current page is marked with aria-current. `onNavigate` closes the phone menu.
+ */
+export function AdminNav({ current, onNavigate, className }: { current: AdminView; onNavigate?: () => void; className?: string }) {
+  const user = useCurrentUser()
   return (
-    <nav aria-label="Navigácia redakcie" className={cx('flex gap-1', className)}>
-      {items.map(item => {
-        const active = item.view === current
-        return (
-          <a
-            key={item.view}
-            href={adminHref(item.view)}
-            aria-current={active ? 'page' : undefined}
-            className={cx(
-              'flex h-10 items-center rounded-xl px-4 text-[15px] font-medium transition-colors',
-              active ? 'bg-mint text-brand' : 'text-muted hover:bg-paper hover:text-ink',
-            )}
-          >
-            {item.label}
-          </a>
-        )
-      })}
+    <nav aria-label="Navigácia redakcie" className={className}>
+      <ul className="flex flex-col gap-1">
+        {sectionsFor(user).map(({ view, label, icon: Icon }) => {
+          const active = view === current
+          return (
+            <li key={view}>
+              <a
+                href={adminHref(view)}
+                onClick={onNavigate}
+                aria-current={active ? 'page' : undefined}
+                className={cx(
+                  'flex h-12 items-center gap-3 rounded-2xl px-3.5 text-[15px] font-medium transition-colors',
+                  active ? 'bg-brand text-white' : 'text-ink hover:bg-mint hover:text-brand',
+                )}
+              >
+                <Icon aria-hidden="true" className={cx('size-5 shrink-0', active ? 'text-white' : 'text-muted')} />
+                {label}
+              </a>
+            </li>
+          )
+        })}
+      </ul>
     </nav>
   )
 }
