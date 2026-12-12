@@ -6,6 +6,7 @@ import { Button, ButtonLink } from '../components/ui/Button'
 import { ErrorState } from '../components/ui/ErrorState'
 import { Input } from '../components/ui/Input'
 import { LoadingState } from '../components/ui/LoadingState'
+import { StepNumber } from '../components/ui/StepNumber'
 import { Textarea } from '../components/ui/Textarea'
 import { VerdictBadge } from '../components/ui/VerdictBadge'
 import { verdicts, type VerdictKey } from '../constants/verdicts'
@@ -45,9 +46,7 @@ export function validateFeedback(form: FeedbackForm): Errors {
 function Step({ n, title, optional, id }: { n: number; title: string; optional?: boolean; id?: string }) {
   return (
     <div className="mb-3 flex items-center gap-2.5">
-      <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-[13px] font-bold text-white">
-        {n}
-      </span>
+      <StepNumber n={n} />
       <h2 id={id} className="text-[17px] font-bold text-ink">
         {title}
       </h2>

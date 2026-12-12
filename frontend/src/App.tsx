@@ -1,7 +1,7 @@
-import { useSyncExternalStore } from 'react'
+import { lazy, Suspense, useSyncExternalStore } from 'react'
 import { Layout } from './components/Layout'
 import { PageHeader } from './components/ui/PageHeader'
-import { pageFromHash, pageLabel, type Page } from './nav'
+import { isAdminHash, pageFromHash, pageLabel, type Page } from './nav'
 import { HomePage } from './pages/HomePage'
 import { HowItWorksPage } from './pages/HowItWorksPage'
 import { PromisesRoutes } from './pages/PromisesRoutes'
@@ -11,13 +11,16 @@ function subscribe(onChange: () => void) {
     return () => window.removeEventListener('hashchange', onChange)
 }
 
-function getPage(): Page {
-    return pageFromHash(window.location.hash)
+function getHash(): string {
+    return window.location.hash
 }
 
-function getServerPage(): Page {
-    return 'home'
+function getServerHash(): string {
+    return ''
 }
+
+// The editorial admin area loads only when opened, so public visitors never download it (or the QR library).
+const AdminApp = lazy(() => import('./pages/admin/AdminApp').then(module => ({ default: module.AdminApp })))
 
 export function PageView({ page }: { page: Page }) {
     return (
@@ -39,6 +42,13 @@ export function PageView({ page }: { page: Page }) {
 }
 
 export default function App() {
-    const page = useSyncExternalStore(subscribe, getPage, getServerPage)
-    return <PageView page={page} />
+    const hash = useSyncExternalStore(subscribe, getHash, getServerHash)
+    if (isAdminHash(hash)) {
+        return (
+            <Suspense fallback={<div className="min-h-dvh bg-paper" />}>
+                <AdminApp />
+            </Suspense>
+        )
+    }
+    return <PageView page={pageFromHash(hash)} />
 }

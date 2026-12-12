@@ -1,4 +1,4 @@
-import { useId, type ComponentProps } from 'react'
+import { useId, type ComponentProps, type ReactNode } from 'react'
 import { ExclamationCircleIcon } from '@heroicons/react/20/solid'
 import { cx } from '../../lib/cx'
 
@@ -14,6 +14,8 @@ export type InputProps = Omit<ComponentProps<'input'>, 'size'> & {
   error?: string
   /** Classes for the <input> itself; `className` goes to the wrapper. */
   inputClassName?: string
+  /** Element at the right end of the field, e.g. a "show password" button. */
+  trailing?: ReactNode
 }
 
 // Figma: Objection form `field`.
@@ -29,6 +31,7 @@ export function Input({
   id,
   className,
   inputClassName,
+  trailing,
   ...rest
 }: InputProps) {
   const autoId = useId()
@@ -43,13 +46,16 @@ export function Input({
         {label}
         {optional && <span className="text-[13px] font-normal text-muted">nepovinné</span>}
       </label>
-      <input
-        {...rest}
-        id={inputId}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        className={cx(fieldClass, error && 'ring-2 ring-coral-ink focus:ring-coral-ink', inputClassName)}
-      />
+      <div className={trailing !== undefined ? 'relative' : undefined}>
+        <input
+          {...rest}
+          id={inputId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          className={cx(fieldClass, trailing !== undefined && 'pr-13', error && 'ring-2 ring-coral-ink focus:ring-coral-ink', inputClassName)}
+        />
+        {trailing !== undefined && <div className="absolute inset-y-0 right-1.5 flex items-center">{trailing}</div>}
+      </div>
       {hint && (
         <p id={hintId} className="mt-2 text-[13px] text-muted">
           {hint}

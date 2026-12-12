@@ -22,11 +22,18 @@ export type ApiClientOptions = {
   timeoutMs?: number
   /** Injected in tests; defaults to the global fetch. */
   fetch?: typeof fetch
+  /**
+   * `'omit'` (default) for the public API. `'include'` sends the httpOnly session cookie –
+   * only the auth/admin client uses it (the cookie is never readable from JavaScript).
+   */
+  credentials?: RequestCredentials
 }
 
 export type ApiClient = {
   readonly baseUrl: string
   get<T>(path: string, options?: RequestOptions): Promise<T>
+  /** POST with an optional JSON body. */
+  post<T>(path: string, body?: unknown, options?: RequestOptions): Promise<T>
 }
 
 export function buildUrl(baseUrl: string, path: string, query?: Record<string, QueryValue>): string {
@@ -47,8 +54,13 @@ async function readBody(response: Response): Promise<unknown> {
   return JSON.parse(text)
 }
 
-export function createApiClient({ baseUrl = API_BASE_URL, timeoutMs = DEFAULT_TIMEOUT_MS, fetch: fetchImpl }: ApiClientOptions = {}): ApiClient {
-  async function request<T>(method: 'GET', path: string, options: RequestOptions = {}): Promise<T> {
+export function createApiClient({
+  baseUrl = API_BASE_URL,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+  fetch: fetchImpl,
+  credentials = 'omit',
+}: ApiClientOptions = {}): ApiClient {
+  async function request<T>(method: 'GET' | 'POST', path: string, options: RequestOptions = {}, body?: unknown): Promise<T> {
     const url = buildUrl(baseUrl, path, options.query)
     const doFetch = fetchImpl ?? globalThis.fetch
     if (options.signal?.aborted) throw new ApiError(errorMessages.aborted, { kind: 'aborted', url, cause: options.signal.reason })
@@ -67,9 +79,9 @@ export function createApiClient({ baseUrl = API_BASE_URL, timeoutMs = DEFAULT_TI
     try {
       response = await doFetch(url, {
         method,
-        headers: { Accept: 'application/json' },
-        // Public API: no cookies needed.
-        credentials: 'omit',
+        headers: body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        credentials,
         signal: controller.signal,
       })
     } catch (cause) {
@@ -102,5 +114,6 @@ export function createApiClient({ baseUrl = API_BASE_URL, timeoutMs = DEFAULT_TI
   return {
     baseUrl,
     get: <T>(path: string, options?: RequestOptions) => request<T>('GET', path, options),
+    post: <T>(path: string, body?: unknown, options?: RequestOptions) => request<T>('POST', path, options, body),
   }
 }

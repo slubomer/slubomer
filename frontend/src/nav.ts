@@ -89,3 +89,41 @@ export function rememberListLocation(hash: string): void {
 export function listLocation(): string {
   return lastListHref ?? pageHref('promises')
 }
+
+/*
+ * Editorial admin area (`#/admin/…`). Not in the public navigation: the team opens it directly.
+ */
+export type AdminView = 'home' | 'login' | 'account' | 'totp'
+
+const adminPaths: Record<AdminView, string> = {
+  home: '/admin',
+  login: '/admin/prihlasenie',
+  account: '/admin/ucet',
+  totp: '/admin/2fa',
+}
+
+export function isAdminHash(hash: string): boolean {
+  const path = hashPath(hash)
+  return path === '/admin' || path.startsWith('/admin/')
+}
+
+/** Admin view for a hash; unknown sub-paths fall back to the admin home. */
+export function adminView(hash: string): AdminView {
+  const path = hashPath(hash)
+  return (Object.keys(adminPaths) as AdminView[]).find(view => adminPaths[view] === path) ?? 'home'
+}
+
+/**
+ * Link to an admin view. The login page may carry `spat` – where to go after logging in
+ * (only admin paths, so the parameter can't send anyone elsewhere).
+ */
+export function adminHref(view: AdminView, returnTo?: AdminView): string {
+  const href = `#${adminPaths[view]}`
+  return view === 'login' && returnTo && returnTo !== 'login' ? `${href}?spat=${returnTo}` : href
+}
+
+/** The `spat` view of a login hash, if it names a known admin view. */
+export function adminReturnTo(hash: string): AdminView | null {
+  const value = hashQuery(hash).get('spat')
+  return value && value !== 'login' && Object.hasOwn(adminPaths, value) ? (value as AdminView) : null
+}
