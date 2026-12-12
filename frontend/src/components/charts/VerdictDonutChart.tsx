@@ -22,7 +22,7 @@ export type VerdictDonutChartProps = {
 }
 
 export function subjectSummary(row: SubjectStats): string {
-  return `${row.subject}: ${donutOrder.map(key => `${row[key]} ${verdicts[key].plural}`).join(', ')}`
+  return `${row.fullName ?? row.subject}: ${donutOrder.map(key => `${row[key]} ${verdicts[key].plural}`).join(', ')}`
 }
 
 function Donut({ row }: { row: SubjectStats }) {
@@ -82,20 +82,33 @@ export function VerdictDonutChart({ stats, title = 'Plnenie podľa strán', onSe
       <ChartDataTable caption={title} stats={stats} keys={donutOrder} />
 
       <ThemeProvider theme={chartTheme}>
-        <ul className="mt-4 grid grid-cols-3 gap-2 lg:mt-7 lg:gap-3">
+        {/*
+          Phones: one horizontally scrollable row (snaps per party; the next tile peeks in).
+          It can be focused with Tab and scrolled with the arrow keys. From sm: a 3-column grid.
+        */}
+        <div
+          role="region"
+          aria-label={`${title} – posúvajte do strany`}
+          tabIndex={0}
+          className="-mx-4 mt-4 snap-x snap-mandatory overflow-x-auto scroll-px-4 px-4 pb-2 focus-visible:outline-offset-[-3px] sm:mx-0 sm:snap-none sm:overflow-visible sm:p-0 lg:mt-7"
+        >
+        <ul className="flex gap-2 sm:grid sm:grid-cols-3 lg:gap-3">
           {stats.map(row => {
             const content = (
               <>
                 <Donut row={row} />
-                <span className="mt-2.5 text-sm font-bold leading-tight text-ink lg:mt-4 lg:text-base">{row.subject}</span>
+                <span lang="sk" title={row.fullName} className="mt-2.5 line-clamp-2 max-w-full break-words text-center text-sm font-bold leading-tight text-ink hyphens-auto lg:mt-4 lg:text-base">
+                  {row.subject}
+                </span>
                 <span className="text-center text-xs leading-snug text-muted lg:mt-1 lg:text-[13px]">
                   {row.splnene} z {row.total} splnených
                 </span>
               </>
             )
-            const tile = 'flex w-full flex-col items-center rounded-2xl px-1 py-3 lg:rounded-3xl lg:bg-linear-to-b lg:from-paper/80 lg:to-white lg:px-3 lg:py-6 lg:ring-1 lg:ring-line/80'
+            const tile = 'flex h-full w-full flex-col items-center rounded-2xl bg-linear-to-b from-paper/80 to-white px-2 py-3 ring-1 ring-line/80 lg:rounded-3xl lg:px-3 lg:py-6'
             return (
-              <li key={row.subject}>
+              <li key={row.subject} className="w-36 shrink-0 snap-start sm:w-auto">
+
                 {onSelectSubject ? (
                   <button
                     type="button"
@@ -112,6 +125,7 @@ export function VerdictDonutChart({ stats, title = 'Plnenie podľa strán', onSe
             )
           })}
         </ul>
+        </div>
       </ThemeProvider>
 
       <div className="mt-6 hidden grid-cols-[1.2fr_1fr] gap-3 lg:grid">

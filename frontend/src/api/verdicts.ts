@@ -51,6 +51,7 @@ export function normalizeVerdictCounts(counts: VerdictCounts | null | undefined)
 export function subjectStatsFromApi(rows: SubjectStatsOut[]): SubjectStats[] {
   return rows.map(row => ({
     subject: row.subject.short_name ?? row.subject.name,
+    fullName: row.subject.name,
     total: row.total,
     ...normalizeVerdictCounts(row.by_verdict),
   }))
