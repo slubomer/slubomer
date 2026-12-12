@@ -117,3 +117,12 @@ export function createApiClient({
     post: <T>(path: string, body?: unknown, options?: RequestOptions) => request<T>('POST', path, options, body),
   }
 }
+
+/**
+ * Client for requests of a logged-in team member (login, account, `/admin/…`): sends the
+ * httpOnly session cookie. A missing or expired session answers 401, a role that may not
+ * do it 403 – the admin area handles both (see `useAdminResource`).
+ */
+export function createSessionClient(options: Omit<ApiClientOptions, 'credentials'> = {}): ApiClient {
+  return createApiClient({ ...options, credentials: 'include' })
+}
