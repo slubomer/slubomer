@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, errorMessages, isAbortError, isApiError } from '../api/errors'
 
 export type ApiResource<T> =
-  | { status: 'loading'; data?: undefined; error?: undefined; reload: () => void }
+  /** `data` is the previous result while reloading with `keepPreviousData`. */
+  | { status: 'loading'; data?: T; error?: undefined; reload: () => void }
   | { status: 'success'; data: T; error?: undefined; reload: () => void }
   | { status: 'error'; data?: undefined; error: ApiError; reload: () => void }
 
@@ -12,17 +13,24 @@ export type ApiResource<T> =
  * offers `reload()` for the "Skúsiť znova" button.
  *
  *   const stats = useApiResource(signal => api.getOverviewStats({ signal }), [])
+ *
+ * With `keepPreviousData`, a reload keeps the last result in `data` (status `loading`),
+ * so a list does not flash an empty loading panel on every filter change.
  */
-export function useApiResource<T>(load: (signal: AbortSignal) => Promise<T>, deps: readonly unknown[] = []): ApiResource<T> {
+export function useApiResource<T>(
+  load: (signal: AbortSignal) => Promise<T>,
+  deps: readonly unknown[] = [],
+  { keepPreviousData = false }: { keepPreviousData?: boolean } = {},
+): ApiResource<T> {
   const [attempt, setAttempt] = useState(0)
-  const [state, setState] = useState<{ status: 'loading' } | { status: 'success'; data: T } | { status: 'error'; error: ApiError }>({ status: 'loading' })
+  const [state, setState] = useState<{ status: 'loading'; data?: T } | { status: 'success'; data: T } | { status: 'error'; error: ApiError }>({ status: 'loading' })
   // Always call the latest `load` without re-running the effect on every render.
   const loadRef = useRef(load)
   loadRef.current = load
 
   useEffect(() => {
     const controller = new AbortController()
-    setState({ status: 'loading' })
+    setState(previous => ({ status: 'loading', data: keepPreviousData && 'data' in previous ? previous.data : undefined }))
     loadRef.current(controller.signal).then(
       data => {
         if (!controller.signal.aborted) setState({ status: 'success', data })

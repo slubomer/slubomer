@@ -1,3 +1,5 @@
+import { promiseFiltersToParams, type PromiseFilters } from './lib/promiseFilters'
+
 export const tabs = [
   { id: 'home', path: '/', label: 'Prehľad' },
   { id: 'promises', path: '/sluby', label: 'Sľuby' },
@@ -30,13 +32,55 @@ export function pageLabel(page: Page): string {
   return routes.find(route => route.id === page)!.label
 }
 
-/** Link to the promise list, optionally with a search query. */
-export function promisesHref(query?: { q?: string }): string {
-  const q = query?.q?.trim()
-  return q ? `${pageHref('promises')}?${new URLSearchParams({ q })}` : pageHref('promises')
+/** Link to the promise list with optional search, filters and page (see lib/promiseFilters). */
+export function promisesHref(filters?: Partial<PromiseFilters>): string {
+  const search = promiseFiltersToParams(filters ?? {}).toString()
+  return search ? `${pageHref('promises')}?${search}` : pageHref('promises')
+}
+
+/** Query parameters of a hash like `#/sluby?q=dane` (empty when there are none). */
+export function hashQuery(hash: string): URLSearchParams {
+  const index = hash.indexOf('?')
+  return new URLSearchParams(index >= 0 ? hash.slice(index + 1) : '')
+}
+
+/**
+ * Goes to an in-app link. `replace` changes the current history entry instead of adding one
+ * (e.g. while typing in search), so Back does not step through every letter.
+ */
+export function navigate(href: string, { replace = false }: { replace?: boolean } = {}): void {
+  if (window.location.hash === href) return
+  if (replace) {
+    window.history.replaceState(window.history.state, '', href)
+    // replaceState does not fire hashchange; tell the listeners ourselves.
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+  } else {
+    window.location.hash = href
+  }
 }
 
 /** Link to a promise detail. */
 export function promiseHref(slug: string): string {
   return `${pageHref('promises')}/${encodeURIComponent(slug)}`
+}
+
+/** What the Sľuby tab shows for a hash: the list, a promise detail or its feedback form. */
+export type PromisesRoute = { view: 'list' } | { view: 'detail'; slug: string } | { view: 'feedback'; slug: string }
+
+export function promisesRoute(hash: string): PromisesRoute {
+  const [, section, slug, sub] = hashPath(hash).split('/')
+  if (section !== 'sluby' || !slug) return { view: 'list' }
+  const decoded = decodeURIComponent(slug)
+  return sub === 'namietka' ? { view: 'feedback', slug: decoded } : { view: 'detail', slug: decoded }
+}
+
+// The last list URL (with its filters), so "Späť" from a detail returns to the same list.
+let lastListHref: string | null = null
+
+export function rememberListLocation(hash: string): void {
+  if (promisesRoute(hash).view === 'list') lastListHref = hash || pageHref('promises')
+}
+
+export function listLocation(): string {
+  return lastListHref ?? pageHref('promises')
 }
