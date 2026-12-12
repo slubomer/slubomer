@@ -10,11 +10,22 @@ export function canAccess(user: AuthUser, roles: readonly UserRole[] | 'all'): b
   return roles === 'all' || user.role === 'admin' || roles.includes(user.role)
 }
 
-/** Who may open each admin view (all of them need a login). */
+/** The editorial team (`EditorialUser` in deps.py): the editor changes data, the political scientist reads and comments. */
+export const EDITORIAL_ROLES: readonly UserRole[] = ['redaktor', 'overovatel']
+
+/**
+ * Who may open each admin view (all of them need a login): the same groups the backend
+ * uses for reading the data of that section. An empty list means the admin only.
+ */
 export const adminViewRoles: Record<Exclude<AdminView, 'login'>, readonly UserRole[] | 'all'> = {
   home: 'all',
   account: 'all',
   totp: 'all',
+  promises: EDITORIAL_ROLES,
+  documents: EDITORIAL_ROLES,
+  glossary: EDITORIAL_ROLES,
+  audit: EDITORIAL_ROLES,
+  system: [],
 }
 
 /**

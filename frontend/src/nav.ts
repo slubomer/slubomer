@@ -93,13 +93,18 @@ export function listLocation(): string {
 /*
  * Editorial admin area (`#/admin/…`). Not in the public navigation: the team opens it directly.
  */
-export type AdminView = 'home' | 'login' | 'account' | 'totp'
+export type AdminView = 'home' | 'login' | 'account' | 'totp' | 'promises' | 'documents' | 'glossary' | 'audit' | 'system'
 
 const adminPaths: Record<AdminView, string> = {
   home: '/admin',
   login: '/admin/prihlasenie',
   account: '/admin/ucet',
   totp: '/admin/2fa',
+  promises: '/admin/sluby',
+  documents: '/admin/dokumenty',
+  glossary: '/admin/slovnik',
+  audit: '/admin/audit',
+  system: '/admin/sprava',
 }
 
 export function isAdminHash(hash: string): boolean {
@@ -107,10 +112,18 @@ export function isAdminHash(hash: string): boolean {
   return path === '/admin' || path.startsWith('/admin/')
 }
 
-/** Admin view for a hash; unknown sub-paths fall back to the admin home. */
+/**
+ * Admin view for a hash. Sub-paths belong to their section (`#/admin/sluby/12` → promises),
+ * unknown ones fall back to the admin home.
+ */
 export function adminView(hash: string): AdminView {
   const path = hashPath(hash)
-  return (Object.keys(adminPaths) as AdminView[]).find(view => adminPaths[view] === path) ?? 'home'
+  const views = Object.keys(adminPaths) as AdminView[]
+  return (
+    views.find(view => adminPaths[view] === path) ??
+    views.find(view => view !== 'home' && path.startsWith(`${adminPaths[view]}/`)) ??
+    'home'
+  )
 }
 
 /**
