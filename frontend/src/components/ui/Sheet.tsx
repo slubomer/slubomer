@@ -1,6 +1,8 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { XMarkIcon } from '@heroicons/react/20/solid'
+import { useModalDialog } from '../../hooks/useModalDialog'
+import { IconButton } from './IconButton'
 
 export type SheetProps = {
   open: boolean
@@ -8,8 +10,6 @@ export type SheetProps = {
   title: string
   children: ReactNode
 }
-
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
 
 /**
  * Figma: Sheet – mobile bottom sheet (modal dialog).
@@ -19,44 +19,8 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
 export function Sheet({ open, onClose, title, children }: SheetProps) {
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
-  const onCloseRef = useRef(onClose)
-  onCloseRef.current = onClose
-
-  useEffect(() => {
-    if (!open) return
-    const opener = document.activeElement as HTMLElement | null
-    const panel = panelRef.current
-    // Focus the selected option if there is one, otherwise the first focusable element.
-    const first = panel?.querySelector<HTMLElement>('[aria-checked="true"]') ?? panel?.querySelector<HTMLElement>(FOCUSABLE)
-    first?.focus()
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        onCloseRef.current()
-        return
-      }
-      if (event.key !== 'Tab' || !panel) return
-      const items = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)]
-      if (items.length === 0) return
-      const [firstItem, lastItem] = [items[0], items[items.length - 1]]
-      if (event.shiftKey && document.activeElement === firstItem) {
-        event.preventDefault()
-        lastItem.focus()
-      } else if (!event.shiftKey && document.activeElement === lastItem) {
-        event.preventDefault()
-        firstItem.focus()
-      }
-    }
-    document.addEventListener('keydown', onKeyDown)
-    const overflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      document.body.style.overflow = overflow
-      opener?.focus?.()
-    }
-  }, [open])
+  // Focus the selected option if there is one, otherwise the first focusable element.
+  useModalDialog(open, panelRef, onClose, '[aria-checked="true"]')
 
   if (!open) return null
   return createPortal(
@@ -75,9 +39,7 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
           <h2 id={titleId} className="text-xl font-bold leading-tight text-ink">
             {title}
           </h2>
-          <button type="button" aria-label="Zavrieť" onClick={onClose} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-paper text-ink">
-            <XMarkIcon className="size-5" />
-          </button>
+          <IconButton label="Zavrieť" icon={<XMarkIcon />} variant="soft" onClick={onClose} />
         </div>
         {children}
       </div>
