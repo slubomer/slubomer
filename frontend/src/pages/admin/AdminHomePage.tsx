@@ -1,4 +1,4 @@
-import { BookOpenIcon, ChatBubbleLeftEllipsisIcon, RectangleStackIcon, ShieldExclamationIcon, UserCircleIcon, UsersIcon } from '@heroicons/react/20/solid'
+import { BookOpenIcon, ChatBubbleLeftEllipsisIcon, ClockIcon, DocumentTextIcon, RectangleStackIcon, ShieldExclamationIcon, UserCircleIcon, UsersIcon } from '@heroicons/react/20/solid'
 import { roleLabels, type UserRole } from '../../api/auth'
 import { useCurrentUser } from '../../auth/AuthProvider'
 import { adminHref } from '../../nav'
@@ -9,10 +9,14 @@ import { LinkCard } from './components/LinkCard'
 
 /*
  * What each account type works on (backend/app/api/deps.py, docs/backend.md):
- * the political scientist comments on promises and edits the glossary, the admin can do everything.
+ * - redaktor: promises, evidence and source documents, the glossary, reads the audit log
+ * - overovatel (political scientist): comments on promises, the glossary, reads the audit log
+ * - admin: everything, plus user accounts
  * The screens themselves come in the next issues.
  */
 const areas: (AreaCardProps & { roles: readonly UserRole[] })[] = [
+  { title: 'Sľuby a dôkazy', text: 'Návrhy z volebných programov, ich schválenie a dôkazy.', icon: RectangleStackIcon, tone: 'bg-sky-soft text-sky-ink', roles: ['redaktor'] },
+  { title: 'Dokumenty', text: 'Volebné programy a ďalšie zdroje, z ktorých citujeme.', icon: DocumentTextIcon, tone: 'bg-leaf-soft text-leaf-ink', roles: ['redaktor'] },
   {
     title: 'Komentáre k sľubom',
     text: 'Vysvetlenie výsledku pre verejnosť – zobrazí sa pri sľube.',
@@ -21,8 +25,8 @@ const areas: (AreaCardProps & { roles: readonly UserRole[] })[] = [
     roles: ['overovatel'],
   },
   { title: 'Slovník pojmov', text: 'Pojmy, ktoré pomáhajú porozumieť sľubom.', icon: BookOpenIcon, tone: 'bg-sun-soft text-sun-ink', roles: ['overovatel', 'redaktor'] },
-  { title: 'Sľuby a dôkazy', text: 'Návrhy z volebných programov, ich schválenie a dokumenty.', icon: RectangleStackIcon, tone: 'bg-sky-soft text-sky-ink', roles: ['redaktor'] },
-  { title: 'Používatelia', text: 'Účty politológov a administrátorov, nové heslá.', icon: UsersIcon, tone: 'bg-mint text-brand', roles: [] },
+  { title: 'Auditná stopa', text: 'Kto a kedy menil sľuby, dôkazy a verdikty.', icon: ClockIcon, tone: 'bg-paper text-muted ring-1 ring-line', roles: ['overovatel', 'redaktor'] },
+  { title: 'Používatelia', text: 'Účty redaktorov, politológov a administrátorov.', icon: UsersIcon, tone: 'bg-mint text-brand', roles: [] },
 ]
 
 /** `#/admin` – the landing page after login. */

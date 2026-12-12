@@ -32,6 +32,7 @@ const politolog = (extra: Partial<Account> = {}): Account => ({
 })
 
 const admin = (extra: Partial<Account> = {}): Account => politolog({ id: 1, email: 'admin@slubomer.sk', name: 'Admin', role: 'admin', ...extra })
+const redaktor = (extra: Partial<Account> = {}): Account => politolog({ id: 3, email: 'peter@slubomer.sk', name: 'Peter', role: 'redaktor', ...extra })
 
 const httpError = (status: number, detail: string) => new ApiError(httpErrorMessage(status, detail), { kind: 'http', status, detail })
 
@@ -304,22 +305,47 @@ test('an admin without 2FA has to set it up (QR code) before anything else', asy
   assert.deepEqual(backend.calls, ['me', '2fa/setup', '2fa/confirm', '2fa/confirm'])
 })
 
-test('each account type sees its own work: the political scientist vs. the admin', async () => {
+test('each account type sees its own work: political scientist, editor and admin', async () => {
   const jana = fakeBackend(politolog({ totp_enabled: true }), { loggedIn: true })
   openAt('#/admin')
   render(<AdminApp api={jana.api} />)
   await screen.findByRole('heading', { level: 1, name: 'Vitaj, Jana' })
-  assert.ok(screen.getByText('Komentáre k sľubom'))
-  assert.ok(screen.getByText('Slovník pojmov'))
-  assertAbsent(screen.queryByText('Používatelia'), 'Users for the political scientist')
-  assertAbsent(screen.queryByText('Sľuby a dôkazy'), 'Promises for the political scientist')
+  assert.ok(screen.getAllByText('Politológ').length > 0, 'The role label')
+  for (const area of ['Komentáre k sľubom', 'Slovník pojmov', 'Auditná stopa']) assert.ok(screen.getByText(area), area)
+  for (const area of ['Sľuby a dôkazy', 'Dokumenty', 'Používatelia']) assertAbsent(screen.queryByText(area), `${area} for the political scientist`)
   assertAbsent(screen.queryByText('Zapni si dvojfázové overenie'), 'The 2FA tip when 2FA is on')
+
+  cleanup()
+  const peter = fakeBackend(redaktor({ totp_enabled: true }), { loggedIn: true })
+  render(<AdminApp api={peter.api} />)
+  await screen.findByRole('heading', { level: 1, name: 'Vitaj, Peter' })
+  assert.ok(screen.getAllByText('Redaktor').length > 0, 'The role label')
+  for (const area of ['Sľuby a dôkazy', 'Dokumenty', 'Slovník pojmov', 'Auditná stopa']) assert.ok(screen.getByText(area), area)
+  for (const area of ['Komentáre k sľubom', 'Používatelia']) assertAbsent(screen.queryByText(area), `${area} for the editor`)
 
   cleanup()
   const boss = fakeBackend(admin({ totp_enabled: true }), { loggedIn: true })
   render(<AdminApp api={boss.api} />)
   await screen.findByRole('heading', { level: 1, name: 'Vitaj, Admin' })
-  for (const area of ['Komentáre k sľubom', 'Slovník pojmov', 'Sľuby a dôkazy', 'Používatelia']) assert.ok(screen.getByText(area), area)
+  for (const area of ['Sľuby a dôkazy', 'Dokumenty', 'Komentáre k sľubom', 'Slovník pojmov', 'Auditná stopa', 'Používatelia']) assert.ok(screen.getByText(area), area)
+})
+
+test('an editor logs in without 2FA and is not forced to set it up', async () => {
+  const backend = fakeBackend(redaktor())
+  openAt('#/admin/prihlasenie')
+  render(<AdminApp api={backend.api} />)
+  const user = userEvent.setup()
+
+  await screen.findByRole('heading', { level: 1, name: 'Vitaj späť!' })
+  await user.type(screen.getByLabelText('E-mail'), 'peter@slubomer.sk')
+  await user.type(screen.getByLabelText('Heslo'), 'dlhe-tajne-heslo')
+  await user.click(screen.getByRole('button', { name: 'Prihlásiť sa' }))
+
+  await screen.findByRole('heading', { level: 1, name: 'Vitaj, Peter' })
+  await hashIs('#/admin')
+  // 2FA is recommended, not required (only admins must have it).
+  assert.ok(screen.getByRole('link', { name: /Zapni si dvojfázové overenie/ }))
+  assert.ok(screen.getByRole('navigation', { name: 'Navigácia redakcie' }))
 })
 
 // --- account ------------------------------------------------------------------------

@@ -8,7 +8,7 @@
 import { createApiClient, type ApiClient, type RequestOptions } from './client'
 import { isApiError } from './errors'
 
-/** Backend `UserRole`. In practice: `admin` and `overovatel` (the political scientist). */
+/** Backend `UserRole`: the editor (`redaktor`), the political scientist (`overovatel`) and the admin. */
 export type UserRole = 'redaktor' | 'overovatel' | 'admin'
 
 /** `UserOut` from backend/app/schemas/user.py. */
@@ -94,10 +94,7 @@ export function authErrorMessage(error: unknown): string {
   return error.message
 }
 
-/**
- * The team has two kinds of accounts: the admin and the political scientist (`overovatel`).
- * `redaktor` still exists in the backend enum, so it keeps a label in case such an account appears.
- */
+/** How each account type is called in the UI (`overovatel` is the political scientist). */
 export const roleLabels: Record<UserRole, string> = {
   admin: 'Administrátor',
   overovatel: 'Politológ',
