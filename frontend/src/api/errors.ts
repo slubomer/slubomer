@@ -45,6 +45,16 @@ export class ApiError extends Error {
     return this.kind === 'http' && this.status === 404
   }
 
+  /** 401: not logged in, the session expired, or wrong login details. */
+  get isUnauthorized(): boolean {
+    return this.kind === 'http' && this.status === 401
+  }
+
+  /** The backend's own `detail` text when it is a plain string (its service errors are Slovak). */
+  get detailText(): string | undefined {
+    return typeof this.detail === 'string' && this.detail.trim() ? this.detail : undefined
+  }
+
   /** Worth showing "Skúsiť znova": network problems, timeouts and server errors. */
   get isRetryable(): boolean {
     return this.kind === 'network' || this.kind === 'timeout' || (this.kind === 'http' && this.status >= 500)
@@ -67,6 +77,9 @@ export const errorMessages = {
   parse: 'Server vrátil neočakávanú odpoveď.',
   notFound: 'Požadované údaje sa nenašli.',
   badRequest: 'Požiadavka nie je platná.',
+  unauthorized: 'Prihlás sa, prosím.',
+  forbidden: 'Na túto akciu nemáš oprávnenie.',
+  tooManyRequests: 'Príliš veľa pokusov. Skús to o chvíľu znova.',
   server: 'Na serveri nastala chyba. Skús to o chvíľu znova.',
   unavailable: 'Služba je dočasne nedostupná. Skús to o chvíľu znova.',
   other: 'Požiadavku sa nepodarilo spracovať.',
@@ -76,6 +89,9 @@ export const errorMessages = {
 export function httpErrorMessage(status: number, detail: unknown): string {
   if (status === 404) return typeof detail === 'string' && detail.trim() ? detail : errorMessages.notFound
   if (status === 400 || status === 422) return errorMessages.badRequest
+  if (status === 401) return errorMessages.unauthorized
+  if (status === 403) return errorMessages.forbidden
+  if (status === 429) return errorMessages.tooManyRequests
   if (status === 502 || status === 503 || status === 504) return errorMessages.unavailable
   if (status >= 500) return errorMessages.server
   return errorMessages.other

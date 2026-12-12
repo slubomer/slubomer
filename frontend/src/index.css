@@ -111,6 +111,12 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Selected text is yellow everywhere (ink on sun keeps it readable, also on dark panels). */
+  ::selection {
+    background-color: var(--color-sun);
+    color: var(--color-ink);
+  }
+
   button:not(:disabled) {
     cursor: pointer;
   }
