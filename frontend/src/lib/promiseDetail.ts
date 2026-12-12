@@ -1,0 +1,42 @@
+import type { DocumentKind, GlossaryTermOut } from '../api/types'
+
+/** Slovak names of document kinds (backend `DocumentKind`). */
+export const documentKindLabels: Record<DocumentKind, string> = {
+  program: 'Volebný program',
+  zakon: 'Zákon',
+  uznesenie: 'Uznesenie vlády',
+  rozpocet: 'Štátny rozpočet',
+  zmluva: 'Zmluva',
+  hlasovanie: 'Hlasovanie v NR SR',
+  web: 'Webový zdroj',
+  ine: 'Iný dokument',
+}
+
+/** `2026-11-07T12:00:00Z` → `7. 11. 2026`; empty for missing or invalid dates. */
+export function formatDate(value: string | null | undefined): string {
+  if (!value) return ''
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('sk-SK', { day: 'numeric', month: 'numeric', year: 'numeric' })
+}
+
+/**
+ * Glossary terms that appear in the given texts, in order of first appearance.
+ * Each term's `stems` are word starts (regex sources) that also match inflected forms,
+ * as in the Figma prototype (e.g. "rozpoč" → rozpočet, rozpočte…).
+ */
+export function termsInTexts(terms: GlossaryTermOut[], ...texts: (string | null | undefined)[]): GlossaryTermOut[] {
+  const text = texts.filter(Boolean).join(' \n ')
+  const found: { term: GlossaryTermOut; index: number }[] = []
+  for (const term of terms) {
+    if (term.stems.length === 0) continue
+    let pattern: RegExp
+    try {
+      pattern = new RegExp(`(?<!\\p{L})(?:${term.stems.join('|')})\\p{L}*`, 'iu')
+    } catch {
+      continue // a broken stem from the API must not break the page
+    }
+    const match = pattern.exec(text)
+    if (match) found.push({ term, index: match.index })
+  }
+  return found.sort((a, b) => a.index - b.index).map(entry => entry.term)
+}

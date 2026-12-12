@@ -60,16 +60,17 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
 
   if (!open) return null
   return createPortal(
-    <div className="fixed inset-0 z-50 mx-auto flex max-w-[480px] flex-col justify-end">
+    // Phone: bottom sheet. Desktop: centered dialog (Figma Sheet, lg:*).
+    <div className="fixed inset-0 z-50 mx-auto flex max-w-[480px] flex-col justify-end lg:max-w-none lg:items-center lg:justify-center lg:p-6">
       <button type="button" tabIndex={-1} aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-ink/45 backdrop-blur-[2px] motion-safe:animate-fade-in" />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative max-h-[88dvh] overflow-y-auto rounded-t-[28px] bg-white px-5 pt-3 pb-[calc(24px+env(safe-area-inset-bottom))] motion-safe:animate-sheet-up"
+        className="relative max-h-[88dvh] overflow-y-auto rounded-t-[28px] bg-white px-5 pt-3 pb-[calc(24px+env(safe-area-inset-bottom))] motion-safe:animate-sheet-up lg:w-full lg:max-w-[620px] lg:rounded-3xl lg:p-7 lg:motion-safe:animate-fade-in"
       >
-        <div aria-hidden="true" className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line" />
+        <div aria-hidden="true" className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line lg:hidden" />
         <div className="mb-4 flex items-center justify-between gap-4">
           <h2 id={titleId} className="text-xl font-bold leading-tight text-ink">
             {title}
