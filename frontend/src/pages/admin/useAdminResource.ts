@@ -13,11 +13,16 @@ import { useAdminApi } from './adminApiContext'
  *   a 401 than a missing or expired session. The admin area then sends the user to the login
  *   page and back to this screen afterwards.
  * - 403 and other errors stay in `error`; show them with `<AdminRequestError>`.
+ * `keepPreviousData` keeps the last result visible while new filters load (see useApiResource).
  */
-export function useAdminResource<T>(load: (api: AdminApi, signal: AbortSignal) => Promise<T>, deps: readonly unknown[] = []): ApiResource<T> {
+export function useAdminResource<T>(
+  load: (api: AdminApi, signal: AbortSignal) => Promise<T>,
+  deps: readonly unknown[] = [],
+  options: { keepPreviousData?: boolean } = {},
+): ApiResource<T> {
   const api = useAdminApi()
   const { expireSession } = useAuth()
-  const resource = useApiResource(signal => load(api, signal), [api, ...deps])
+  const resource = useApiResource(signal => load(api, signal), [api, ...deps], options)
   const error = resource.status === 'error' ? resource.error : undefined
 
   useEffect(() => {
