@@ -93,11 +93,11 @@ test('moving between sections marks the current one; screens still to come say s
   const user = userEvent.setup()
   await screen.findByRole('heading', { level: 1, name: 'Vitaj, Peter' })
 
-  await user.click(within(screen.getByRole('navigation', { name: 'Navigácia redakcie' })).getByRole('link', { name: 'Sľuby' }))
-  await screen.findByRole('heading', { level: 1, name: 'Sľuby' })
-  await hashIs('#/admin/sluby')
+  await user.click(within(screen.getByRole('navigation', { name: 'Navigácia redakcie' })).getByRole('link', { name: 'Dokumenty' }))
+  await screen.findByRole('heading', { level: 1, name: 'Dokumenty' })
+  await hashIs('#/admin/dokumenty')
   assert.ok(screen.getByText('Pripravujeme'))
-  assert.equal(screen.getByRole('link', { name: 'Sľuby' }).getAttribute('aria-current'), 'page')
+  assert.equal(screen.getByRole('link', { name: 'Dokumenty' }).getAttribute('aria-current'), 'page')
   assert.equal(screen.getByRole('link', { name: 'Prehľad' }).getAttribute('aria-current'), null)
 
   await user.click(screen.getByRole('link', { name: 'Môj účet: Peter, Redaktor' }))
