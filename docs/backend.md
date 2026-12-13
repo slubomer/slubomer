@@ -100,6 +100,8 @@ Verejné API je bez prihlásenia. Redakčné časti (`/api/v1/admin/...`) vyžad
 | `GET /api/v1/auth/me` | prihlásený používateľ |
 | `POST /api/v1/auth/2fa/setup` a `/2fa/confirm` | zapnutie 2FA: najprv kľúč (a `otpauth_uri` pre QR kód), potom potvrdenie prvým kódom |
 | `POST /api/v1/auth/password` | zmena hesla, ostatné prihlásenia sa ukončia |
+| `POST /api/v1/auth/password/forgot` | zabudnuté heslo: telo `{"email"}`, na e-mail príde odkaz na obnovenie. Vždy 204, aj keď účet neexistuje |
+| `POST /api/v1/auth/password/reset` | nové heslo z odkazu: telo `{"token", "new_password"}`, 204. Neplatný, použitý alebo expirovaný odkaz vráti 400 |
 | `GET/POST /api/v1/admin/users`, `PATCH /api/v1/admin/users/{id}` | správa používateľov (len admin) |
 
 ### Ako to funguje
@@ -107,6 +109,8 @@ Verejné API je bez prihlásenia. Redakčné časti (`/api/v1/admin/...`) vyžad
 - **Heslá** sa ukladajú len ako argon2 hash a musia mať aspoň 12 znakov.
 - **Session** je náhodný token v httpOnly cookie `slubomer_session` (SameSite=Lax). V databáze (`user_session`) je len jeho SHA-256 hash, platí 12 hodín. Odhlásenie, deaktivácia účtu a zmena hesla session na serveri zmažú.
 - **Zablokovanie:** po 5 neúspešných pokusoch za sebou sa účet zablokuje na 15 minút.
+- **Zabudnuté heslo:** odkaz v e-maile vedie na `{FRONTEND_URL}/admin/obnovenie-hesla?token=...`. Platí 60 minút a len raz: token je podpísaný kľúčom `SECRET_KEY` a viazaný na aktuálne heslo, takže po zmene hesla prestane platiť (nič sa neukladá do databázy). Jeden účet dostane najviac jeden e-mail za 2 minúty (počíta sa v pamäti backendu). Neaktívny účet e-mail nedostane. Obnovenie ukončí všetky prihlásenia, zruší zablokovanie účtu a je v audite (`reset_password`). 2FA ostáva, po obnovení treba pri prihlásení zadať kód.
+- **E-maily** sa posielajú cez SMTP (`SMTP_*` v `.env`). Docker Compose ich posiela do Mailpitu, schránku vidíš na http://localhost:8025. Bez `SMTP_HOST` sa e-mail len vypíše do logu backendu.
 - **2FA** je TOTP (Google Authenticator, Aegis, 1Password a pod.).
 - **Tabuľka používateľov** sa volá `app_user`, lebo `user` je v PostgreSQL vyhradené slovo.
 - **Kontrola rolí v kóde:** `CurrentUser` pre akéhokoľvek prihláseného, `require_role(UserRole.OVEROVATEL)` pre konkrétnu rolu, `AdminUser` pre admina (`app/api/deps.py`).
