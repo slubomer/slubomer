@@ -20,7 +20,7 @@ export function ChartDataTable({ caption, stats, keys }: { caption: string; stat
       <tbody>
         {stats.map(row => (
           <tr key={row.subject}>
-            <th scope="row">{row.subject}</th>
+            <th scope="row">{row.fullName ?? row.subject}</th>
             {keys.map(key => (
               <td key={key}>{row[key]}</td>
             ))}

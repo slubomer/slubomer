@@ -8,6 +8,7 @@ import { Button } from '../src/components/ui/Button.tsx'
 import { ErrorState } from '../src/components/ui/ErrorState.tsx'
 import { Input } from '../src/components/ui/Input.tsx'
 import { SearchInput } from '../src/components/ui/SearchInput.tsx'
+import { assertAbsent, assertFocused } from './assert-dom.ts'
 
 afterEach(cleanup)
 
@@ -18,7 +19,7 @@ test('Button is reachable by Tab and activates with Enter and Space', async () =
   const button = screen.getByRole('button', { name: 'Pokračovať' })
 
   await user.tab()
-  assert.equal(document.activeElement, button)
+  assertFocused(button, 'The button')
   await user.keyboard('{Enter}')
   await user.keyboard(' ')
   assert.equal(clicks, 2)
@@ -35,7 +36,7 @@ test('disabled and loading buttons ignore activation and are skipped by Tab', as
     </>,
   )
   await user.tab()
-  assert.equal(document.activeElement, screen.getByRole('button', { name: 'Aktívne' }))
+  assertFocused(screen.getByRole('button', { name: 'Aktívne' }), 'The enabled button')
   await user.click(screen.getByRole('button', { name: 'Neaktívne' }))
   await user.click(screen.getByRole('button', { name: 'Odosielam' }))
   assert.equal(clicks, 0)
@@ -46,7 +47,7 @@ test('Input is focusable via its label and accepts typing', async () => {
   render(<Input label="Tvoj e-mail" type="email" />)
   await user.click(screen.getByText('Tvoj e-mail'))
   const field = screen.getByLabelText('Tvoj e-mail')
-  assert.equal(document.activeElement, field)
+  assertFocused(field, 'The field')
   await user.keyboard('ty@email.sk')
   assert.equal((field as HTMLInputElement).value, 'ty@email.sk')
 })
@@ -70,19 +71,19 @@ test('SearchInput: type, Tab to clear button, Enter clears and returns focus', a
   const field = screen.getByRole('searchbox', { name: 'Hľadať sľub' }) as HTMLInputElement
 
   await user.tab()
-  assert.equal(document.activeElement, field)
+  assertFocused(field, 'The field')
   await user.keyboard('škola')
   assert.equal(field.value, 'škola')
 
   await user.tab()
   const clear = screen.getByRole('button', { name: 'Vymazať vyhľadávanie' })
-  assert.equal(document.activeElement, clear)
+  assertFocused(clear, 'The clear button')
   await user.keyboard('{Enter}')
 
   assert.equal(field.value, '')
   assert.equal(cleared, 1)
-  assert.equal(document.activeElement, field)
-  assert.equal(screen.queryByRole('button', { name: 'Vymazať vyhľadávanie' }), null)
+  assertFocused(field, 'The field')
+  assertAbsent(screen.queryByRole('button', { name: 'Vymazať vyhľadávanie' }), 'The clear button')
 })
 
 test('SearchInput: Escape clears the query', async () => {

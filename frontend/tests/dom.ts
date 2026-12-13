@@ -21,3 +21,12 @@ Object.defineProperty(target, 'document', { configurable: true, value: dom.windo
 Object.defineProperty(target, 'navigator', { configurable: true, value: dom.window.navigator })
 
 target.IS_REACT_ACT_ENVIRONMENT = true
+
+// jsdom has no layout: MUI charts need ResizeObserver to exist (they then render at 0×0).
+if (!('ResizeObserver' in target)) {
+  target.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+}

@@ -1,4 +1,20 @@
 export { api, checkHealth, createSlubomerApi, type SlubomerApi } from './endpoints'
+export {
+  authApi,
+  authDetails,
+  authErrorMessage,
+  createAuthApi,
+  isSessionExpired,
+  isTotpRequired,
+  needsTotpSetup,
+  PASSWORD_MIN_LENGTH,
+  roleLabels,
+  type AuthApi,
+  type AuthUser,
+  type LoginInput,
+  type TotpSetup,
+  type UserRole,
+} from './auth'
 export { buildUrl, createApiClient, type ApiClient, type ApiClientOptions, type QueryValue, type RequestOptions } from './client'
 export { API_BASE_URL, API_PREFIX, DEFAULT_TIMEOUT_MS, resolveApiBaseUrl } from './config'
 export { ApiError, errorMessages, httpErrorMessage, isAbortError, isApiError, type ApiErrorKind } from './errors'

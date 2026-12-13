@@ -1,61 +1,54 @@
-import { useSyncExternalStore } from 'react'
-import { VerdictBarChart } from './components/charts/VerdictBarChart'
-import { VerdictDonutChart } from './components/charts/VerdictDonutChart'
+import { lazy, Suspense, useSyncExternalStore } from 'react'
 import { Layout } from './components/Layout'
 import { PageHeader } from './components/ui/PageHeader'
-import { SectionTitle } from './components/ui/SectionTitle'
-import { statsBySubject } from './lib/stats'
-import { mockPromises } from './mocks/promises'
-import { pageFromHash, pageLabel, type Page } from './nav'
+import { isAdminHash, pageFromHash, pageLabel, type Page } from './nav'
+import { HomePage } from './pages/HomePage'
+import { HowItWorksPage } from './pages/HowItWorksPage'
+import { PromisesRoutes } from './pages/PromisesRoutes'
 
 function subscribe(onChange: () => void) {
     window.addEventListener('hashchange', onChange)
     return () => window.removeEventListener('hashchange', onChange)
 }
 
-function getPage(): Page {
-    return pageFromHash(window.location.hash)
+function getHash(): string {
+    return window.location.hash
 }
 
-function getServerPage(): Page {
-    return 'home'
+function getServerHash(): string {
+    return ''
 }
 
-const subtitles: Partial<Record<Page, string>> = {
-    promises: 'Nájdi sľub, ktorý ťa zaujíma.',
-}
-
-/** Overview charts on imaginary data until the API is connected. */
-function HomeCharts() {
-    const stats = statsBySubject(mockPromises)
-    return (
-        <>
-            <section className="desktop-container mt-6 px-5 lg:mt-12 lg:px-0">
-                <SectionTitle>Kto plní sľuby?</SectionTitle>
-                <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-6">
-                    <VerdictDonutChart stats={stats} />
-                    <VerdictBarChart stats={stats} />
-                </div>
-            </section>
-            <p className="mt-10 px-5 text-center text-xs text-muted">Ukážkové sľuby a verdikty slúžia len na prezentáciu.</p>
-        </>
-    )
-}
+// The editorial admin area loads only when opened, so public visitors never download it (or the QR library).
+const AdminApp = lazy(() => import('./pages/admin/AdminApp').then(module => ({ default: module.AdminApp })))
 
 export function PageView({ page }: { page: Page }) {
     return (
         <Layout current={page}>
-            <PageHeader title={pageLabel(page)} subtitle={subtitles[page]} />
             {page === 'home' ? (
-                <HomeCharts />
+                <HomePage />
+            ) : page === 'promises' ? (
+                <PromisesRoutes />
+            ) : page === 'how' ? (
+                <HowItWorksPage />
             ) : (
-                <p className="desktop-container mt-6 px-5 text-muted lg:px-0">Obsah tejto stránky bude doplnený v ďalšej etape vývoja.</p>
+                <>
+                    <PageHeader title={pageLabel(page)} />
+                    <p className="desktop-container mt-6 px-5 text-muted lg:px-0">Obsah tejto stránky bude doplnený v ďalšej etape vývoja.</p>
+                </>
             )}
         </Layout>
     )
 }
 
 export default function App() {
-    const page = useSyncExternalStore(subscribe, getPage, getServerPage)
-    return <PageView page={page} />
+    const hash = useSyncExternalStore(subscribe, getHash, getServerHash)
+    if (isAdminHash(hash)) {
+        return (
+            <Suspense fallback={<div className="min-h-dvh bg-paper" />}>
+                <AdminApp />
+            </Suspense>
+        )
+    }
+    return <PageView page={pageFromHash(hash)} />
 }

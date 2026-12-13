@@ -46,8 +46,8 @@ test('stats from the API feed the charts directly', () => {
     { subject: { slug: 'kdh', name: 'Kresťanskodemokratické hnutie', short_name: null }, total: 2, by_verdict: { splnene: 2 }, unrated: 0 },
   ]
   assert.deepEqual(subjectStatsFromApi(rows), [
-    { subject: 'SMER', total: 5, splnene: 1, ciastocne: 1, porusene: 1, nesplnene: 2 },
-    { subject: 'Kresťanskodemokratické hnutie', total: 2, splnene: 2, ciastocne: 0, porusene: 0, nesplnene: 0 },
+    { subject: 'SMER', fullName: 'SMER – slovenská sociálna demokracia', total: 5, splnene: 1, ciastocne: 1, porusene: 1, nesplnene: 2 },
+    { subject: 'Kresťanskodemokratické hnutie', fullName: 'Kresťanskodemokratické hnutie', total: 2, splnene: 2, ciastocne: 0, porusene: 0, nesplnene: 0 },
   ])
   assert.deepEqual(overviewFromApi({ total: 7, unrated: 1, by_verdict: { splnene: 3 } }), {
     total: 7,
