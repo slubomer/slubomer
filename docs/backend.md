@@ -185,7 +185,7 @@ AI verdikty sú verejné hneď po importe. Politológ (overovateľ) ich potom m�
 | Endpoint | Čo robí |
 | --- | --- |
 | `GET /api/v1/admin/verdicts` | Aktuálny verdikt každého sľubu (publikovaný alebo návrh). Filtre `verified` (`false` = fronta na overenie), `value`, `state`, `subject`, `max_confidence` (len verdikty s istotou AI najviac takouto). Triedenie `sort=oldest` (predvolené) alebo `sort=confidence` (najmenej isté prvé). Smie celá redakcia |
-| `POST /api/v1/admin/verdicts/{id}/verify` | Overí verdikt. Telo `{"reason": "...", "value"?, "explanation"?}`. Dôvod je povinný, hodnotu a zdôvodnenie môže politológ zároveň opraviť. Smie **len overovateľ**, admin dostane 403 |
+| `POST /api/v1/admin/verdicts/{id}/verify` | Overí verdikt. Telo `{"reason": "...", "value"?, "explanation"?}`. Dôvod je povinný (aspoň 3 znaky, samé medzery nestačia), hodnotu a zdôvodnenie môže politológ zároveň opraviť. Prázdne zdôvodnenie vráti 422. Smie **len overovateľ**, admin dostane 403 |
 
 Pravidlá:
 
@@ -193,7 +193,7 @@ Pravidlá:
 - `verified` je `true`, len keď verziu overil politológ (`reviewer_role` je „politológ“). Admin overiť nemôže, inak by web ukázal „overený politológom“ bez politológa. Ak politológ zmení text alebo hodnotu, verzia už nie je `ai_generated` a nemá AI `confidence`.
 - Overiť sa dá len verdikt s dôkazom z **publikovaného dokumentu** (zákon, uznesenie, zmluva, hlasovanie NR SR). Článok z médií (`web`) nestačí, vtedy API vráti 422. Výnimkou je `nesplnene`, ktorý dôkaz nepotrebuje. `nedostatok_informacii` sa overiť ani publikovať nedá.
 - Už overený verdikt bez zmeny znova overiť nejde (409), rovnako nahradenú verziu.
-- Každé overenie je v audite (`action: "verify"`, `entity: "verdict"`) aj s dôvodom.
+- Každé overenie je v audite (`action: "verify"`, `entity: "verdict"`) aj s dôvodom. V `before` je celá pôvodná verzia verdiktu (aj zdôvodnenie), v `after` nová.
 
 ## Dáta
 

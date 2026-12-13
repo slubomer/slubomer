@@ -107,6 +107,31 @@ def test_verify_needs_reason(imported, verifier):
 
     assert verifier.post(f"{API}/{verdict['id']}/verify", json={}).status_code == 422
     assert verifier.post(f"{API}/{verdict['id']}/verify", json={"reason": ""}).status_code == 422
+    # Spaces alone are not a reason.
+    assert verifier.post(f"{API}/{verdict['id']}/verify", json={"reason": "   "}).status_code == 422
+
+
+def test_verify_refuses_blank_explanation(imported, verifier):
+    imported()
+    verdict = current_verdict(verifier, "lacnejsie-lieky")
+
+    body = {"reason": "Sedí to.", "explanation": "   "}
+    assert verifier.post(f"{API}/{verdict['id']}/verify", json=body).status_code == 422
+
+
+def test_verify_audit_keeps_old_explanation(imported, verifier, empty_factory):
+    imported()
+    verdict = current_verdict(verifier, "lacnejsie-lieky")
+
+    body = {"reason": "Opravujem text.", "explanation": "Nový text od politológa."}
+    assert verifier.post(f"{API}/{verdict['id']}/verify", json=body).status_code == 200
+
+    with empty_factory() as db:
+        entry = db.scalar(select(AuditLog).where(AuditLog.action == "verify"))
+        # The whole old verdict, as it was before it got replaced.
+        assert entry.before["explanation"] == verdict["explanation"]
+        assert entry.before["state"] == "publikovany"
+        assert entry.after["explanation"] == "Nový text od politológa."
 
 
 def test_news_article_is_not_enough_to_verify(imported, verifier):

@@ -1,13 +1,17 @@
 """Verdict queue and verification by a political scientist (/api/v1/admin/verdicts)."""
 
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from app.models.enums import VerdictState, VerdictValue
 from app.schemas.admin import Reason
 from app.schemas.catalog import SubjectOut
 from app.schemas.common import ApiModel
+
+# Trimmed first, so a text of spaces alone is refused (422), not silently ignored.
+Explanation = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 class PromiseRef(ApiModel):
@@ -36,4 +40,4 @@ class VerifyRequest(BaseModel):
 
     reason: Reason = Field(description="Prečo politológ verdikt potvrdzuje alebo mení")
     value: VerdictValue | None = None
-    explanation: str | None = Field(default=None, min_length=1)
+    explanation: Explanation | None = None

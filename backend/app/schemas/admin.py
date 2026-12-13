@@ -17,8 +17,8 @@ from app.schemas.catalog import CategoryOut, SubjectOut
 from app.schemas.common import ApiModel
 from app.schemas.promise import DocumentOut, VoteOut
 
-# A reason that goes to the audit log: short, but not empty.
-Reason = Annotated[str, Field(min_length=3, max_length=1000)]
+# A reason that goes to the audit log: short, but not empty (spaces alone don't count).
+Reason = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=1000)]
 Title = Annotated[str, Field(min_length=1, max_length=300)]
 Page = Annotated[int, Field(ge=1)]
 _HTTP_URL = TypeAdapter(HttpUrl)

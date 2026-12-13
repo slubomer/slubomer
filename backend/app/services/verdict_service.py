@@ -148,7 +148,7 @@ def verify(
         raise Conflict("Overiť sa dá len aktuálny verdikt (publikovaný alebo návrh)")
 
     new_value = value or current.value
-    new_text = (explanation or "").strip() or current.explanation
+    new_text = explanation or current.explanation
     changed = new_value != current.value or new_text != current.explanation
     if current.verified and not changed:
         raise Conflict("Verdikt už je overený politológom")
@@ -160,6 +160,9 @@ def verify(
     )
     if problem := verify_problem(new_value, promise.evidence):
         raise Invalid(problem)
+
+    # Taken before the state changes below, so the audit shows the verdict as it was.
+    before = audit.snapshot(current)
 
     # The previous public version and any open draft are replaced, never deleted.
     for old in db.scalars(
@@ -188,7 +191,7 @@ def verify(
         "verify",
         "verdict",
         verdict.id,
-        before={"id": current.id, "value": current.value.value, "state": current.state.value},
+        before=before,
         after=audit.snapshot(verdict),
         reason=reason,
     )
