@@ -2,13 +2,14 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request, status
 
 from app.core.db import DbSession
 from app.models.enums import PromiseType, VerdictValue
 from app.schemas.common import Page
+from app.schemas.objection import ObjectionCreate
 from app.schemas.promise import PromiseDetail, PromiseListItem
-from app.services import promise_service
+from app.services import objection_service, promise_service
 from app.services.promise_service import PromiseFilters, SortOption
 
 router = APIRouter(prefix="/promises", tags=["promises"])
@@ -43,3 +44,13 @@ def get_promise(slug: str, db: DbSession) -> PromiseDetail:
     if detail is None:
         raise HTTPException(status_code=404, detail="Sľub sa nenašiel")
     return detail
+
+
+@router.post("/{slug}/objections", status_code=status.HTTP_204_NO_CONTENT)
+def send_objection(slug: str, body: ObjectionCreate, request: Request, db: DbSession) -> None:
+    """Report a mistake in a promise, its verdict or evidence (no login).
+
+    At most 5 per IP address in an hour (then 429). The editorial team reviews each one.
+    """
+    ip = request.client.host if request.client else "unknown"
+    objection_service.create(db, slug, body, ip)

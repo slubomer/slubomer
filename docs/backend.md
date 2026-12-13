@@ -76,6 +76,7 @@ Všetko je pod `/api/v1`, popis a skúšanie na http://localhost:8000/docs.
 | `GET /api/v1/stats/overview` | počet sľubov, rozdelenie podľa verdiktu a počet nehodnotených (`unrated`) |
 | `GET /api/v1/stats/subjects` | to isté pre každý subjekt |
 | `GET /api/v1/glossary`, `GET /api/v1/glossary/{slug}` | slovník pojmov v slovenskej abecede, s `stems` na zvýraznenie v texte |
+| `POST /api/v1/promises/{slug}/objections` | jediný zápis bez prihlásenia: námietka verejnosti k sľubu, odpoveď 204 (pozri [Námietky verejnosti](#námietky-verejnosti)) |
 
 Hodnoty verdiktu sú `splnene`, `ciastocne`, `porusene` a `nesplnene`, rovnaké ako v importovanom JSON (pozri [metodika hodnotenia](metodika-hodnotenia.md)). Štatistiky vracajú počty pre všetky 4 hodnoty. Zoznamy vracajú `{ "items": [...], "total", "page", "page_size" }`.
 
@@ -140,7 +141,7 @@ Ku každej zmene dát musí byť dohľadateľné, kto ju urobil, kedy a prečo. 
 - Používatelia sa nemažú, len deaktivujú. Používateľa, ktorý je v audite, databáza zmazať nedovolí.
 - `GET /api/v1/admin/audit?entity=&entity_id=&actor_id=` vráti záznamy od najnovšieho. Smie ho čítať celá redakcia (redaktor, overovateľ, admin).
 
-Zapisujú sa zmeny používateľov (vytvorenie, úprava, reset a zmena hesla, zapnutie 2FA), import a všetky zmeny cez redakčné API (sľuby, dôkazy, komentáre, dokumenty, kategórie, slovník) a overenie verdiktu politológom (`verify`). Námietky pribudnú s B-06.
+Zapisujú sa zmeny používateľov (vytvorenie, úprava, reset a zmena hesla, zapnutie 2FA), import a všetky zmeny cez redakčné API (sľuby, dôkazy, komentáre, dokumenty, kategórie, slovník) a overenie verdiktu politológom (`verify`). Pribúdajú aj námietky verejnosti (vytvorenie a každá zmena stavu, bez e-mailu).
 
 ### Verzie verdiktov
 
@@ -194,6 +195,28 @@ Pravidlá:
 - Overiť sa dá len verdikt s dôkazom z **publikovaného dokumentu** (zákon, uznesenie, zmluva, hlasovanie NR SR). Článok z médií (`web`) nestačí, vtedy API vráti 422. Výnimkou je `nesplnene`, ktorý dôkaz nepotrebuje. `nedostatok_informacii` sa overiť ani publikovať nedá.
 - Už overený verdikt bez zmeny znova overiť nejde (409), rovnako nahradenú verziu.
 - Každé overenie je v audite (`action: "verify"`, `entity: "verdict"`) aj s dôvodom. V `before` je celá pôvodná verzia verdiktu (aj zdôvodnenie), v `after` nová.
+
+## Námietky verejnosti
+
+Návštevník webu nahlási chybu v sľube, verdikte alebo dôkaze cez formulár „Našiel si chybu?“. Redakcia námietky vybavuje (B-06).
+
+| Endpoint | Čo robí |
+| --- | --- |
+| `POST /api/v1/promises/{slug}/objections` | Bez prihlásenia. Telo `{"type", "text", "link"?, "email"?, "website"?}`, odpoveď 204. Len k zverejnenému sľubu (inak 404) |
+| `GET /api/v1/admin/objections` | Zoznam od najnovších. Filtre `state`, `type`, `promise_id`, stránkovanie `page`, `page_size` |
+| `GET /api/v1/admin/objections/{id}` | Detail námietky aj so sľubom, ku ktorému patrí |
+| `PATCH /api/v1/admin/objections/{id}` | Telo `{"state"?, "resolution"?}`: zmena stavu a zápis, ako sa námietka vybavila |
+
+Redakčné endpointy smie redaktor, politológ aj admin.
+
+Pravidlá:
+
+- **Typy** (`type`): `verdikt` (nesúhlasím s výsledkom), `dokaz` (chýba alebo nesedí dôkaz), `citacia` (sľub je citovaný zle), `ine`. Rovnaké ako vo formulári na frontende.
+- **Text** má 10 až 2000 znakov, medzery okolo sa orežú. `link` musí byť URL, `email` platný e-mail. Prázdny reťazec v nepovinnom poli sa berie ako nevyplnené.
+- **Ochrana pred spamom:** z jednej IP adresy najviac 5 námietok za hodinu, potom 429. Počíta sa v pamäti backendu, reštart ho vynuluje. Pole `website` je vo formulári skryté a ľudia ho nevidia. Ak je vyplnené, odoslal to robot: dostane rovnakú odpoveď 204, ale nič sa neuloží. Za reverznou proxy treba spustiť uvicorn s `--proxy-headers`, inak by všetci mali IP adresu proxy.
+- **Stavy** (`state`): `nova` → `v_rieseni` → `vyriesena` / `zamietnuta`. Uzavretie (`vyriesena`, `zamietnuta`) vyžaduje `resolution`, inak 422. Do stavu `nova` sa námietka vrátiť nedá. Uzavretú námietku sa dá znova otvoriť (`v_rieseni`).
+- **Audit:** vytvorenie aj každá zmena stavu alebo vybavenia sú v audite (`entity: "objection"`). E-mail sa do auditu nikdy nezapíše, aby sa dal neskôr zmazať.
+- **GDPR:** e-mail slúži len na odpoveď. 90 dní po uzavretí (`closed_at`) sa zmaže. Deje sa to pred každým čítaním námietok v redakcii a dá sa to spustiť aj denne cez cron: `docker compose exec backend python -m app.purge_objections`. Znovuotvorenie námietky túto lehotu zastaví.
 
 ## Dáta
 

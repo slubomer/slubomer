@@ -84,3 +84,25 @@ class UserRole(StrEnum):
 class EvidenceRole(StrEnum):
     ZDROJ = "zdroj"  # where the promise was made
     PODKLAD = "podklad"  # what the verdict is based on
+
+
+class ObjectionType(StrEnum):
+    """What a member of the public says is wrong (the public form's options)."""
+
+    VERDIKT = "verdikt"  # disagrees with the verdict
+    DOKAZ = "dokaz"  # evidence is missing or wrong
+    CITACIA = "citacia"  # the promise is quoted wrong
+    INE = "ine"  # something else
+
+
+class ObjectionState(StrEnum):
+    """nova -> v_rieseni -> vyriesena / zamietnuta."""
+
+    NOVA = "nova"
+    V_RIESENI = "v_rieseni"
+    VYRIESENA = "vyriesena"
+    ZAMIETNUTA = "zamietnuta"
+
+
+# States in which the objection is closed (needs a resolution, starts the GDPR clock).
+CLOSED_OBJECTION_STATES = (ObjectionState.VYRIESENA, ObjectionState.ZAMIETNUTA)
