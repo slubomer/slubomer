@@ -7,16 +7,176 @@
  */
 import type { AuthUser } from './auth'
 import { createSessionClient, type ApiClient, type RequestOptions } from './client'
+import type { ApiVerdictValue, CategoryOut, DocumentOut, EvidenceRole, Page, PromiseType, SubjectOut, SubjectWithCount, VoteOut } from './types'
 
 type CallOptions = Pick<RequestOptions, 'signal' | 'timeoutMs'>
 
 /** `UserOut` – the same shape as the logged-in user. */
 export type TeamMember = AuthUser
 
+// --- Promises (schemas/admin.py) ------------------------------------------------
+
+/** `PromiseState`: a draft is not public yet, a rejected promise is hidden for good. */
+export type PromiseState = 'navrh' | 'schvaleny' | 'zamietnuty'
+
+/** `VerdictState`: where a verdict version is in the review flow. */
+export type VerdictState = 'navrh' | 'vrateny' | 'publikovany' | 'nahradeny'
+
+export type PromiseAdminItem = {
+  id: number
+  slug: string
+  title: string
+  state: PromiseState
+  type: PromiseType | null
+  ai_generated: boolean
+  subject: SubjectOut
+  category: CategoryOut | null
+  created_at: string
+}
+
+export type EvidenceAdmin = {
+  id: number
+  role: EvidenceRole
+  page: number | null
+  quote: string | null
+  vote: VoteOut | null
+  ai_generated: boolean
+  document: DocumentOut
+}
+
+/** Every verdict version, including drafts the public never sees. */
+export type VerdictAdmin = {
+  id: number
+  version: number
+  value: ApiVerdictValue
+  explanation: string
+  state: VerdictState
+  confidence: number | null
+  ai_generated: boolean
+  reviewer_role: string | null
+  review_reason: string | null
+  created_at: string
+  published_at: string | null
+}
+
+export type CommentAdmin = {
+  id: number
+  author_id: number | null
+  author_role: string
+  text: string
+  created_at: string
+  updated_at: string | null
+}
+
+export type PromiseAdminDetail = PromiseAdminItem & {
+  description: string
+  quote: string | null
+  page: number | null
+  document: DocumentOut | null
+  evidence: EvidenceAdmin[]
+  /** Newest first. */
+  verdicts: VerdictAdmin[]
+  /** Oldest first. */
+  comments: CommentAdmin[]
+}
+
+/** Query of `GET /admin/promises`. */
+export type AdminPromiseQuery = {
+  q?: string
+  subject?: string
+  category?: string
+  state?: PromiseState
+  without_category?: boolean
+  page?: number
+  page_size?: number
+}
+
+/** `PromiseCreate`: subject and category by slug; a new promise starts as a draft. */
+export type PromiseCreateInput = {
+  subject: string
+  title: string
+  description: string
+  category: string | null
+  type: PromiseType | null
+  document_id: number | null
+  quote: string | null
+  page: number | null
+}
+
+/** `PromiseUpdate`: only the sent fields change. Changing a filled-in quote or page needs `reason`. */
+export type PromiseUpdateInput = Partial<PromiseCreateInput> & { reason?: string }
+
+/** `CategoryAdminOut` (`GET /admin/categories`). */
+export type CategoryAdmin = CategoryOut & { id: number }
+
+// --- Audit log (schemas/audit.py) -------------------------------------------------
+
+export type AuditEntry = {
+  id: number
+  /** null = the system (import, command line). */
+  actor: { id: number; name: string } | null
+  action: string
+  entity: string
+  entity_id: number | null
+  before: Record<string, unknown> | null
+  after: Record<string, unknown> | null
+  reason: string | null
+  created_at: string
+}
+
 export function createAdminApi(client: ApiClient = createSessionClient()) {
   return {
     /** `GET /admin/users` – all team accounts. Admin only (with 2FA). */
     listUsers: (options?: CallOptions) => client.get<TeamMember[]>('/admin/users', options),
+
+    /** `GET /admin/promises` – drafts and rejected ones too, oldest first. Editor and political scientist. */
+    listPromises: (query: AdminPromiseQuery, options?: CallOptions) =>
+      client.get<Page<PromiseAdminItem>>('/admin/promises', { ...options, query: { ...query, without_category: query.without_category || undefined } }),
+
+    /** `GET /admin/promises/{id}` – with evidence, every verdict version and comments. */
+    getPromise: (id: number, options?: CallOptions) => client.get<PromiseAdminDetail>(`/admin/promises/${id}`, options),
+
+    /** `POST /admin/promises` – a new draft. Editor only. */
+    createPromise: (input: PromiseCreateInput) => client.post<PromiseAdminDetail>('/admin/promises', input),
+
+    /** `PATCH /admin/promises/{id}` – only the sent fields. Editor only. */
+    updatePromise: (id: number, input: PromiseUpdateInput) => client.patch<PromiseAdminDetail>(`/admin/promises/${id}`, input),
+
+    /** `POST /admin/promises/{id}/approve` – shows it on the public web; needs the quote, page and document. */
+    approvePromise: (id: number) => client.post<PromiseAdminDetail>(`/admin/promises/${id}/approve`),
+
+    /** `POST /admin/promises/{id}/reject` – hides it from the public; the reason goes to the audit log. */
+    rejectPromise: (id: number, reason: string) => client.post<PromiseAdminDetail>(`/admin/promises/${id}/reject`, { reason }),
+
+    /** `POST /admin/promises/{id}/comments` – a public comment (shown with the role only). Political scientist only. */
+    addComment: (id: number, text: string) => client.post<PromiseAdminDetail>(`/admin/promises/${id}/comments`, { text }),
+
+    /** `PATCH /admin/promises/{id}/comments/{commentId}` – only the author (or an admin). */
+    updateComment: (id: number, commentId: number, text: string) =>
+      client.patch<PromiseAdminDetail>(`/admin/promises/${id}/comments/${commentId}`, { text }),
+
+    /** `DELETE /admin/promises/{id}/comments/{commentId}` – only the author (or an admin). */
+    deleteComment: (id: number, commentId: number) => client.delete<PromiseAdminDetail>(`/admin/promises/${id}/comments/${commentId}`),
+
+    /** `GET /admin/audit` for one promise – its change history, newest first. */
+    promiseHistory: (id: number, options?: CallOptions) =>
+      client.get<Page<AuditEntry>>('/admin/audit', { ...options, query: { entity: 'promise', entity_id: id, page_size: 100 } }),
+
+    /**
+     * `GET /admin/audit?actor_id=…` – the newest change by one person. Its `actor.name` is how the
+     * editorial team learns a comment author's name (comments carry only the id and the public role).
+     */
+    latestChangeBy: (actorId: number, options?: CallOptions) =>
+      client.get<Page<AuditEntry>>('/admin/audit', { ...options, query: { actor_id: actorId, page_size: 1 } }),
+
+    /** `GET /admin/documents` – sources to quote from, newest first. */
+    listDocuments: (options?: CallOptions) => client.get<DocumentOut[]>('/admin/documents', options),
+
+    /** `GET /admin/categories`. */
+    listCategories: (options?: CallOptions) => client.get<CategoryAdmin[]>('/admin/categories', options),
+
+    /** `GET /subjects` (public) – the political subjects. */
+    listSubjects: (options?: CallOptions) => client.get<SubjectWithCount[]>('/subjects', options),
   }
 }
 

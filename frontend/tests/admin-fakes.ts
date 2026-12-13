@@ -4,9 +4,10 @@
  */
 import assert from 'node:assert/strict'
 import { waitFor } from '@testing-library/react'
-import type { AdminApi, TeamMember } from '../src/api/admin.ts'
+import type { AdminApi, AuditEntry, CategoryAdmin, PromiseAdminDetail, PromiseAdminItem, PromiseUpdateInput, TeamMember } from '../src/api/admin.ts'
 import { authDetails, type AuthApi, type AuthUser } from '../src/api/auth.ts'
 import { ApiError, httpErrorMessage } from '../src/api/errors.ts'
+import type { DocumentOut, SubjectWithCount } from '../src/api/types.ts'
 
 export const SECRET = 'JBSWY3DPEHPK3PXP'
 export const GOOD_CODE = '123456'
@@ -111,23 +112,288 @@ export const member = (account: Account): TeamMember => ({
   last_login_at: account.last_login_at,
 })
 
+// --- Editorial data (subjects, categories, documents, promises) -----------------------
+
+export const subjects: SubjectWithCount[] = [
+  { slug: 'smer-sd', name: 'SMER – sociálna demokracia', short_name: 'SMER-SD', promise_count: 2 },
+  { slug: 'ps', name: 'Progresívne Slovensko', short_name: 'PS', promise_count: 1 },
+]
+
+export const categories: CategoryAdmin[] = [
+  { id: 1, slug: 'zdravotnictvo', label: 'Zdravotníctvo', tagline: 'Nemocnice a lekári' },
+  { id: 2, slug: 'dane', label: 'Dane', tagline: 'Dane a odvody' },
+]
+
+export const documents: DocumentOut[] = [
+  { id: 10, kind: 'program', title: 'Volebný program SMER-SD 2023', url: 'https://example.sk/smer.pdf', published_at: '2023-08-01' },
+  { id: 11, kind: 'program', title: 'Volebný program PS 2023', url: null, published_at: '2023-08-02' },
+]
+
+/** A promise as the admin detail returns it; `extra` overrides any field. */
+export function promiseDetail(extra: Partial<PromiseAdminDetail> = {}): PromiseAdminDetail {
+  return {
+    id: 1,
+    slug: 'nemocnica-v-kazdom-okrese',
+    title: 'Nemocnica v každom okrese',
+    state: 'navrh',
+    type: 'konkretny',
+    ai_generated: false,
+    subject: { slug: 'smer-sd', name: 'SMER – sociálna demokracia', short_name: 'SMER-SD' },
+    category: { slug: 'zdravotnictvo', label: 'Zdravotníctvo', tagline: 'Nemocnice a lekári' },
+    created_at: '2026-11-02T09:00:00Z',
+    description: 'Strana sľúbila zachovať nemocnicu v každom okrese.',
+    quote: null,
+    page: null,
+    document: null,
+    evidence: [],
+    verdicts: [],
+    comments: [],
+    ...extra,
+  }
+}
+
+/** Three promises: a draft without a source, a draft ready to approve and an approved one without a category. */
+export function samplePromises(): PromiseAdminDetail[] {
+  return [
+    promiseDetail(),
+    promiseDetail({
+      id: 2,
+      slug: 'nizsie-dane',
+      title: 'Nižšie dane pre živnostníkov',
+      type: 'zakon',
+      category: { slug: 'dane', label: 'Dane', tagline: 'Dane a odvody' },
+      description: 'Znížiť daň pre malých živnostníkov.',
+      quote: 'Znížime daň z príjmu živnostníkov na 15 %.',
+      page: 12,
+      document: documents[0],
+      ai_generated: true,
+    }),
+    promiseDetail({
+      id: 3,
+      slug: 'digitalny-urad',
+      title: 'Digitálny úrad',
+      state: 'schvaleny',
+      type: null,
+      subject: { slug: 'ps', name: 'Progresívne Slovensko', short_name: 'PS' },
+      category: null,
+      description: 'Všetky úradné služby online.',
+      quote: 'Každý úkon vybavíte cez internet.',
+      page: 4,
+      document: documents[1],
+    }),
+  ]
+}
+
+const toItem = ({ id, slug, title, state, type, ai_generated, subject, category, created_at }: PromiseAdminDetail): PromiseAdminItem => ({
+  id,
+  slug,
+  title,
+  state,
+  type,
+  ai_generated,
+  subject,
+  category,
+  created_at,
+})
+
+const forbidden = () => httpError(403, 'Na túto akciu nemáš oprávnenie')
+const invalid = (field: string) => new ApiError('Údaje nie sú platné.', { kind: 'http', status: 422, detail: [{ loc: ['body', field], msg: 'invalid', type: 'value_error' }] })
+
 /**
- * Stand-in for backend/app/api/routes/admin_users.py on top of `fakeBackend`: the same session
- * and the same role rule (deps.py: admin only, with 2FA). `failNext` makes the next call fail.
+ * Stand-in for the admin routes (admin_users.py, admin_promises.py, admin_audit.py …) on top of
+ * `fakeBackend`: the same session, the same role rules (deps.py) and the promise rules of
+ * promise_admin_service.py with their Slovak texts. `calls` lists the requests, `failNext` makes
+ * the next call fail, `promises` and `audit` are the "database".
  */
-export function fakeAdminApi(backend: FakeBackend, team: TeamMember[]) {
+export function fakeAdminApi(backend: FakeBackend, team: TeamMember[] = [], promises: PromiseAdminDetail[] = samplePromises()) {
   const calls: string[] = []
   const failures: ApiError[] = []
+  const audit: AuditEntry[] = []
+  let nextId = Math.max(0, ...promises.map(promise => promise.id)) + 1
+
+  /** Like `require_role` in deps.py: logged in, the role (admin always, but only with 2FA). */
+  const allow = (call: string, roles: readonly string[]) => {
+    calls.push(call)
+    const failure = failures.shift()
+    if (failure) throw failure
+    if (!backend.isLoggedIn()) throw httpError(401, authDetails.loginRequired)
+    const { role, totp_enabled } = backend.account
+    if (role === 'admin') {
+      if (!totp_enabled) throw httpError(403, 'Admin musí mať zapnutú 2FA (POST /api/v1/auth/2fa/setup)')
+      return
+    }
+    if (!roles.includes(role)) throw forbidden()
+  }
+  const editorial = ['redaktor', 'overovatel']
+  const editor = ['redaktor']
+  const verifier = ['overovatel']
+  let nextCommentId = Math.max(0, ...promises.flatMap(promise => promise.comments.map(comment => comment.id))) + 1
+
+  /** Like comment_service._own_comment: the comment of this promise, only for its author or an admin. */
+  const ownComment = (promise: PromiseAdminDetail, commentId: number) => {
+    const comment = promise.comments.find(item => item.id === commentId)
+    if (!comment) throw httpError(404, 'Komentár sa nenašiel')
+    if (backend.account.role !== 'admin' && comment.author_id !== backend.account.id) throw httpError(403, 'Upraviť alebo zmazať môžeš len svoj komentár')
+    return comment
+  }
+  const commentText = (text: string) => {
+    if (!text.trim()) throw invalid('text')
+    return text.trim()
+  }
+
+  const find = (id: number) => {
+    const promise = promises.find(item => item.id === id)
+    if (!promise) throw httpError(404, 'Sľub sa nenašiel')
+    return promise
+  }
+  const log = (action: string, id: number, before: Record<string, unknown> | null, after: Record<string, unknown> | null, reason: string | null = null) =>
+    audit.unshift({ id: audit.length + 1, actor: { id: backend.account.id, name: backend.account.name }, action, entity: 'promise', entity_id: id, before, after, reason, created_at: '2026-12-12T10:00:00Z' })
+
+  const resolve = (input: PromiseUpdateInput, promise: PromiseAdminDetail) => {
+    if ('subject' in input) {
+      const subject = subjects.find(item => item.slug === input.subject)
+      if (!subject) throw httpError(422, `Neznámy subjekt '${input.subject}'`)
+      promise.subject = { slug: subject.slug, name: subject.name, short_name: subject.short_name }
+    }
+    if ('category' in input) {
+      const category = input.category ? categories.find(item => item.slug === input.category) : null
+      if (input.category && !category) throw httpError(422, `Neznáma kategória '${input.category}'`)
+      promise.category = category ? { slug: category.slug, label: category.label, tagline: category.tagline } : null
+    }
+    if ('document_id' in input) {
+      const document = input.document_id ? documents.find(item => item.id === input.document_id) : null
+      if (input.document_id && !document) throw httpError(422, `Neznámy dokument ${input.document_id}`)
+      promise.document = document ?? null
+    }
+    for (const key of ['title', 'description', 'type', 'quote', 'page'] as const) {
+      if (key in input) Object.assign(promise, { [key]: input[key] })
+    }
+  }
+
   const api: AdminApi = {
     listUsers: async () => {
-      calls.push('users')
-      const failure = failures.shift()
-      if (failure) throw failure
-      if (!backend.isLoggedIn()) throw httpError(401, authDetails.loginRequired)
-      if (backend.account.role !== 'admin') throw httpError(403, 'Na túto akciu nemáš oprávnenie')
-      if (!backend.account.totp_enabled) throw httpError(403, 'Admin musí mať zapnutú 2FA (POST /api/v1/auth/2fa/setup)')
+      allow('users', [])
       return team
     },
+    listPromises: async query => {
+      allow(`promises?${new URLSearchParams(Object.entries(query).filter(([, value]) => value !== undefined).map(([key, value]) => [key, String(value)])).toString()}`, editorial)
+      const q = query.q?.toLowerCase()
+      const found = promises.filter(
+        promise =>
+          (!query.state || promise.state === query.state) &&
+          (!query.subject || promise.subject.slug === query.subject) &&
+          (!query.category || promise.category?.slug === query.category) &&
+          (!query.without_category || promise.category === null) &&
+          (!q || `${promise.title} ${promise.description}`.toLowerCase().includes(q)),
+      )
+      const page = query.page ?? 1
+      const size = query.page_size ?? 50
+      return { items: found.slice((page - 1) * size, page * size).map(toItem), total: found.length, page, page_size: size }
+    },
+    getPromise: async id => {
+      allow(`promise ${id}`, editorial)
+      return structuredClone(find(id))
+    },
+    createPromise: async input => {
+      allow('create', editor)
+      if (!input.title.trim()) throw invalid('title')
+      const promise = promiseDetail({ id: nextId++, slug: `novy-${nextId}`, title: input.title, description: input.description, category: null, type: null, ai_generated: false })
+      resolve(input, promise)
+      promises.push(promise)
+      log('create', promise.id, null, { title: promise.title })
+      return structuredClone(promise)
+    },
+    updatePromise: async (id, input) => {
+      allow(`update ${id}`, editor)
+      const promise = find(id)
+      const { reason, ...fields } = input
+      for (const key of ['quote', 'page'] as const) {
+        if (key in fields && promise[key] !== null && fields[key] !== promise[key] && !reason) throw httpError(422, `Zmena poľa '${key}' potrebuje zdôvodnenie (reason)`)
+      }
+      const before: Record<string, unknown> = {}
+      const after: Record<string, unknown> = {}
+      for (const key of Object.keys(fields) as (keyof typeof fields)[]) {
+        before[key] = key === 'subject' ? promise.subject.slug : key === 'category' ? (promise.category?.slug ?? null) : key === 'document_id' ? (promise.document?.id ?? null) : promise[key]
+        after[key] = fields[key]
+      }
+      resolve(fields, promise)
+      log('update', id, before, after, reason ?? null)
+      return structuredClone(promise)
+    },
+    approvePromise: async id => {
+      allow(`approve ${id}`, editor)
+      const promise = find(id)
+      if (promise.state === 'schvaleny') throw httpError(409, "Sľub už je v stave 'schvaleny'")
+      const missing = [promise.quote === null && 'doslovná citácia', promise.page === null && 'strana', promise.document === null && 'dokument'].filter(Boolean)
+      if (missing.length) throw httpError(422, `Pred schválením doplň: ${missing.join(', ')}`)
+      log('approve', id, { state: promise.state }, { state: 'schvaleny' })
+      promise.state = 'schvaleny'
+      return structuredClone(promise)
+    },
+    rejectPromise: async (id, reason) => {
+      allow(`reject ${id}`, editor)
+      const promise = find(id)
+      if (promise.state === 'zamietnuty') throw httpError(409, "Sľub už je v stave 'zamietnuty'")
+      log('reject', id, { state: promise.state }, { state: 'zamietnuty' }, reason)
+      promise.state = 'zamietnuty'
+      return structuredClone(promise)
+    },
+    addComment: async (id, text) => {
+      allow(`comment ${id}`, verifier)
+      const promise = find(id)
+      promise.comments.push({
+        id: nextCommentId++,
+        author_id: backend.account.id,
+        author_role: backend.account.role === 'admin' ? 'redakcia' : 'politológ',
+        text: commentText(text),
+        created_at: '2026-12-12T11:00:00Z',
+        updated_at: null,
+      })
+      return structuredClone(promise)
+    },
+    updateComment: async (id, commentId, text) => {
+      allow(`edit comment ${commentId}`, verifier)
+      const comment = ownComment(find(id), commentId)
+      comment.text = commentText(text)
+      comment.updated_at = '2026-12-12T12:00:00Z'
+      return structuredClone(find(id))
+    },
+    deleteComment: async (id, commentId) => {
+      allow(`delete comment ${commentId}`, verifier)
+      const promise = find(id)
+      ownComment(promise, commentId)
+      promise.comments = promise.comments.filter(comment => comment.id !== commentId)
+      return structuredClone(promise)
+    },
+    promiseHistory: async id => {
+      allow(`history ${id}`, editorial)
+      const items = audit.filter(entry => entry.entity_id === id)
+      return { items, total: items.length, page: 1, page_size: 100 }
+    },
+    // The audit log knows every team member who changed something (here: the team and the logged-in account).
+    latestChangeBy: async actorId => {
+      allow(`audit by ${actorId}`, editorial)
+      const person = [...team, backend.account].find(item => item.id === actorId)
+      const items: AuditEntry[] = person
+        ? [{ id: 1000 + actorId, actor: { id: person.id, name: person.name }, action: 'create', entity: 'promise_comment', entity_id: 1, before: null, after: {}, reason: null, created_at: '2026-12-01T10:00:00Z' }]
+        : []
+      return { items, total: items.length, page: 1, page_size: 1 }
+    },
+    listDocuments: async () => {
+      allow('documents', editorial)
+      return documents
+    },
+    listCategories: async () => {
+      allow('categories', editorial)
+      return categories
+    },
+    // Public in the backend; it still goes through `calls` and `failNext`.
+    listSubjects: async () => {
+      calls.push('subjects')
+      const failure = failures.shift()
+      if (failure) throw failure
+      return subjects
+    },
   }
-  return { api, calls, failNext: (error: ApiError) => failures.push(error) }
+  return { api, calls, audit, promises, failNext: (error: ApiError) => failures.push(error) }
 }
