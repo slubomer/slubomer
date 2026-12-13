@@ -2,13 +2,11 @@ import { useState, type ReactNode } from 'react'
 import { Bars3Icon } from '@heroicons/react/20/solid'
 import { needsTotpSetup } from '../../api/auth'
 import { useCurrentUser } from '../../auth/AuthProvider'
-import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { FullScreenDialog } from '../../components/ui/FullScreenDialog'
 import { Logo } from '../../components/ui/Logo'
 import { Notice } from '../../components/ui/Notice'
 import { adminHref, type AdminView } from '../../nav'
-import { adminViewTitle } from './adminSections'
 import { AccountBox } from './components/AccountBox'
 import { AdminNav } from './components/AdminNav'
 
@@ -68,28 +66,20 @@ export function AdminLayout({ current, children }: { current: AdminView; childre
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-line/70 bg-white">
-          <div className="flex h-16 items-center gap-3 px-5 lg:h-[76px] lg:px-12">
-            <div className="lg:hidden">
-              <HomeLink />
-            </div>
-            <p className="hidden text-[22px] font-bold lg:block">{adminViewTitle(current)}</p>
-            {/* A wrapper hides it on phones: Badge's own display class would win over `hidden`. */}
-            <span className="ml-auto hidden sm:block">
-              <Badge>Interné rozhranie</Badge>
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              leftIcon={<Bars3Icon />}
-              onClick={() => setMenuOpen(true)}
-              aria-haspopup="dialog"
-              aria-expanded={menuOpen}
-              className="ml-auto px-4 sm:ml-0 lg:hidden"
-            >
-              Menu
-            </Button>
-          </div>
+        {/* Phones and tablets: the logo and the menu button (the sidebar does this on desktop). */}
+        <header className="flex items-center justify-between gap-3 px-5 pt-5 lg:hidden">
+          <HomeLink />
+          <Button
+            variant="outline"
+            size="sm"
+            leftIcon={<Bars3Icon />}
+            onClick={() => setMenuOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
+            className="px-4"
+          >
+            Menu
+          </Button>
         </header>
 
         {error && (
@@ -100,7 +90,7 @@ export function AdminLayout({ current, children }: { current: AdminView; childre
           </div>
         )}
 
-        <main id="main-content" className="w-full max-w-[1196px] flex-1 px-5 py-8 lg:px-12 lg:py-12">
+        <main id="main-content" className="w-full max-w-[1196px] flex-1 px-5 pt-6 pb-8 lg:px-12 lg:py-12">
           {children}
         </main>
       </div>

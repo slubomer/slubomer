@@ -22,10 +22,11 @@ export function AdminNav({ current, onNavigate, className }: { current: AdminVie
                 aria-current={active ? 'page' : undefined}
                 className={cx(
                   'flex h-12 items-center gap-3 rounded-2xl px-3.5 text-[15px] font-medium transition-colors',
-                  active ? 'bg-brand text-white' : 'text-ink hover:bg-mint hover:text-brand',
+                  // Hover: a soft white tile on the sage sidebar, the text stays dark.
+                  active ? 'bg-brand text-white' : 'group text-ink hover:bg-white/70',
                 )}
               >
-                <Icon aria-hidden="true" className={cx('size-5 shrink-0', active ? 'text-white' : 'text-muted')} />
+                <Icon aria-hidden="true" className={cx('size-5 shrink-0', active ? 'text-white' : 'text-muted transition-colors group-hover:text-ink')} />
                 {label}
               </a>
             </li>

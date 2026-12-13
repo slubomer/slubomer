@@ -43,11 +43,3 @@ export const sectionByView = Object.fromEntries(adminSections.map(section => [se
 export function sectionsFor(user: AuthUser): AdminSection[] {
   return adminSections.filter(section => canAccess(user, adminViewRoles[section.view]))
 }
-
-/** Name of a view for the top bar of the layout. */
-export function adminViewTitle(view: AdminView): string {
-  if (view === 'account') return 'Môj účet'
-  if (view === 'totp') return 'Dvojfázové overenie'
-  if (view === 'login') return 'Prihlásenie'
-  return sectionByView[view].label
-}
