@@ -5,7 +5,7 @@
  * 401 "Prihlás sa" = no valid session, 403 = this account type may not do it.
  * The section screens add their calls here as they are built.
  */
-import type { AuthUser } from './auth'
+import type { AuthUser, UserRole } from './auth'
 import { createSessionClient, type ApiClient, type RequestOptions } from './client'
 import type { ApiVerdictValue, CategoryOut, DocumentOut, EvidenceRole, Page, PromiseType, SubjectOut, SubjectWithCount, VoteOut } from './types'
 
@@ -13,6 +13,15 @@ type CallOptions = Pick<RequestOptions, 'signal' | 'timeoutMs'>
 
 /** `UserOut` – the same shape as the logged-in user. */
 export type TeamMember = AuthUser
+
+/** `UserCreate` (schemas/user.py): the admin sets the first password; 2FA the person sets up themselves. */
+export type UserCreateInput = { email: string; name: string; role: UserRole; password: string }
+
+/**
+ * `UserUpdate`: only the sent fields change. A new `password` or `is_active: false` logs the person
+ * out everywhere; a new password also unlocks an account locked after failed logins. The e-mail can't change.
+ */
+export type UserUpdateInput = Partial<{ name: string; role: UserRole; is_active: boolean; password: string }>
 
 // --- Promises (schemas/admin.py) ------------------------------------------------
 
@@ -128,6 +137,12 @@ export function createAdminApi(client: ApiClient = createSessionClient()) {
   return {
     /** `GET /admin/users` – all team accounts. Admin only (with 2FA). */
     listUsers: (options?: CallOptions) => client.get<TeamMember[]>('/admin/users', options),
+
+    /** `POST /admin/users` – a new team account. 409 when the e-mail is taken. */
+    createUser: (input: UserCreateInput) => client.post<TeamMember>('/admin/users', input),
+
+    /** `PATCH /admin/users/{id}` – name, role, active state or a new password. 403 for taking away your own access. */
+    updateUser: (id: number, input: UserUpdateInput) => client.patch<TeamMember>(`/admin/users/${id}`, input),
 
     /** `GET /admin/promises` – drafts and rejected ones too, oldest first. Editor and political scientist. */
     listPromises: (query: AdminPromiseQuery, options?: CallOptions) =>

@@ -209,6 +209,9 @@ export function fakeAdminApi(backend: FakeBackend, team: TeamMember[] = [], prom
   const calls: string[] = []
   const failures: ApiError[] = []
   const audit: AuditEntry[] = []
+  /** Passwords set by the admin, and the accounts whose sessions were ended (by id). */
+  const passwords = new Map<number, string>()
+  const loggedOut: number[] = []
   let nextId = Math.max(0, ...promises.map(promise => promise.id)) + 1
 
   /** Like `require_role` in deps.py: logged in, the role (admin always, but only with 2FA). */
@@ -273,7 +276,35 @@ export function fakeAdminApi(backend: FakeBackend, team: TeamMember[] = [], prom
   const api: AdminApi = {
     listUsers: async () => {
       allow('users', [])
-      return team
+      return team.map(item => ({ ...item }))
+    },
+    // Like user_service.create_user / update_user, with the limits of schemas/user.py.
+    createUser: async input => {
+      allow(`create user ${input.email}`, [])
+      const email = input.email.trim().toLowerCase()
+      if (input.password.length < 12) throw invalid('password')
+      if (!input.name.trim()) throw invalid('name')
+      if ([...team, backend.account].some(item => item.email === email)) throw httpError(409, 'Používateľ s týmto e-mailom už existuje')
+      const created: TeamMember = { id: Math.max(0, ...team.map(item => item.id), backend.account.id) + 1, email, name: input.name.trim(), role: input.role, is_active: true, totp_enabled: false, last_login_at: null }
+      team.push(created)
+      passwords.set(created.id, input.password)
+      return { ...created }
+    },
+    updateUser: async (id, input) => {
+      allow(`update user ${id} ${Object.keys(input).sort().join(',')}`, [])
+      const target = team.find(item => item.id === id)
+      if (!target) throw httpError(404, 'Používateľ sa nenašiel')
+      if (id === backend.account.id && (input.is_active === false || (input.role && input.role !== 'admin')))
+        throw httpError(403, 'Vlastný účet si nemôžeš deaktivovať ani odobrať rolu admina')
+      if (input.password !== undefined && input.password.length < 12) throw invalid('password')
+      if (input.name !== undefined) target.name = input.name.trim()
+      if (input.role) target.role = input.role
+      if (input.is_active !== undefined) target.is_active = input.is_active
+      if (input.password !== undefined) passwords.set(id, input.password)
+      // A deactivated account or a new password ends every session of that person.
+      if (input.is_active === false || input.password !== undefined) loggedOut.push(id)
+      if (id === backend.account.id && input.name !== undefined) backend.account.name = target.name
+      return { ...target }
     },
     listPromises: async query => {
       allow(`promises?${new URLSearchParams(Object.entries(query).filter(([, value]) => value !== undefined).map(([key, value]) => [key, String(value)])).toString()}`, editorial)
@@ -395,5 +426,5 @@ export function fakeAdminApi(backend: FakeBackend, team: TeamMember[] = [], prom
       return subjects
     },
   }
-  return { api, calls, audit, promises, failNext: (error: ApiError) => failures.push(error) }
+  return { api, calls, audit, promises, team, passwords, loggedOut, failNext: (error: ApiError) => failures.push(error) }
 }
