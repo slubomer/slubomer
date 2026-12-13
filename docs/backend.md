@@ -100,7 +100,9 @@ Verejné API je bez prihlásenia. Redakčné časti (`/api/v1/admin/...`) vyžad
 | `GET /api/v1/auth/me` | prihlásený používateľ |
 | `POST /api/v1/auth/2fa/setup` a `/2fa/confirm` | zapnutie 2FA: najprv kľúč (a `otpauth_uri` pre QR kód), potom potvrdenie prvým kódom |
 | `POST /api/v1/auth/password` | zmena hesla, ostatné prihlásenia sa ukončia |
-| `GET/POST /api/v1/admin/users`, `PATCH /api/v1/admin/users/{id}` | správa používateľov (len admin) |
+| `GET/POST /api/v1/admin/users` | zoznam (bez odstránených účtov) a vytvorenie účtu (len admin) |
+| `PATCH /api/v1/admin/users/{id}` | zmena e-mailu, mena, roly, aktivácia a deaktivácia, reset hesla (len admin). Obsadený e-mail vráti 409 |
+| `DELETE /api/v1/admin/users/{id}?reason=` | odstránenie účtu (len admin). Dôvod je povinný, vlastný účet odstrániť nejde (403) |
 
 ### Ako to funguje
 
@@ -109,6 +111,7 @@ Verejné API je bez prihlásenia. Redakčné časti (`/api/v1/admin/...`) vyžad
 - **Zablokovanie:** po 5 neúspešných pokusoch za sebou sa účet zablokuje na 15 minút.
 - **2FA** je TOTP (Google Authenticator, Aegis, 1Password a pod.).
 - **Tabuľka používateľov** sa volá `app_user`, lebo `user` je v PostgreSQL vyhradené slovo.
+- **Odstránenie účtu:** riadok v `app_user` ostane, lebo audit log sa nedá meniť a odkazuje na autora zmien. Účet sa preto anonymizuje: meno sa zmení na „Zmazaný účet“, e-mail na zástupný (pôvodný sa dá použiť na nový účet), heslo a 2FA sa zmažú, všetky prihlásenia skončia a nastaví sa `deleted_at`. Odstránený účet nie je v zozname a API ho berie ako neexistujúci (404). Pôvodné údaje ostanú len v audite (`action: "delete"`, `entity: "app_user"`).
 - **Kontrola rolí v kóde:** `CurrentUser` pre akéhokoľvek prihláseného, `require_role(UserRole.OVEROVATEL)` pre konkrétnu rolu, `AdminUser` pre admina (`app/api/deps.py`).
 - **Nastavenia** (`.env`): `COOKIE_SECURE` je predvolene `true` (cookie len cez HTTPS), takže produkcia ho nemôže zabudnúť zapnúť. Lokálne bez Dockeru nastav `COOKIE_SECURE=false`, Docker Compose to robí sám. `CORS_ORIGINS` sú domény frontendu oddelené čiarkou.
 

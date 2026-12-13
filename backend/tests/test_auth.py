@@ -3,10 +3,11 @@
 import pyotp
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 from app.core.config import settings
 from app.main import app
-from app.models import User
+from app.models import AuditLog, User
 from app.models.enums import UserRole
 from app.services import user_service
 
@@ -162,3 +163,79 @@ def test_password_change_logs_out_other_sessions(empty_factory):
     assert phone.get("/api/v1/auth/me").status_code == 401
     assert login("a@example.com").last_status == 401
     assert login("a@example.com", "uplne-nove-heslo-456").last_status == 200
+
+
+def admin_browser(factory) -> tuple[User, TestClient]:
+    """An admin with 2FA, logged in."""
+    admin = make_user(factory, "admin@example.com", UserRole.ADMIN, totp=True)
+    return admin, login("admin@example.com", totp_code=pyotp.TOTP(admin.totp_secret).now())
+
+
+def test_admin_changes_email(empty_factory):
+    _, browser = admin_browser(empty_factory)
+    user = make_user(empty_factory, "stary@example.com", UserRole.REDAKTOR)
+    make_user(empty_factory, "iny@example.com", UserRole.REDAKTOR)
+    url = f"/api/v1/admin/users/{user.id}"
+
+    response = browser.patch(url, json={"email": "  Novy@Example.com "})
+
+    assert response.status_code == 200
+    assert response.json()["email"] == "novy@example.com"
+    assert login("novy@example.com").last_status == 200
+    assert login("stary@example.com").last_status == 401
+    # Another account's e-mail is taken; keeping your own is fine.
+    assert browser.patch(url, json={"email": "iny@example.com"}).status_code == 409
+    assert browser.patch(url, json={"email": "novy@example.com"}).status_code == 200
+    assert browser.patch(url, json={"email": "nie-je-email"}).status_code == 422
+
+    with empty_factory() as db:
+        entry = db.scalar(
+            select(AuditLog).where(AuditLog.entity == "app_user", AuditLog.action == "update")
+        )
+        assert (entry.before, entry.after) == (
+            {"email": "stary@example.com"},
+            {"email": "novy@example.com"},
+        )
+
+
+def test_admin_deletes_user(empty_factory):
+    admin, browser = admin_browser(empty_factory)
+    user = make_user(empty_factory, "zmaz@example.com", UserRole.OVEROVATEL, totp=True)
+    victim = login("zmaz@example.com", totp_code=pyotp.TOTP(user.totp_secret).now())
+    assert victim.get("/api/v1/auth/me").status_code == 200
+    url = f"/api/v1/admin/users/{user.id}"
+
+    assert browser.delete(url).status_code == 422  # the reason is required
+    assert browser.delete(url, params={"reason": "Odišiel z tímu."}).status_code == 204
+
+    # Logged out, can't log in, gone from the list, and can't be edited any more.
+    assert victim.get("/api/v1/auth/me").status_code == 401
+    assert login("zmaz@example.com").last_status == 401
+    assert [u["email"] for u in browser.get("/api/v1/admin/users").json()] == ["admin@example.com"]
+    assert browser.patch(url, json={"name": "X"}).status_code == 404
+    assert browser.delete(url, params={"reason": "Znova."}).status_code == 404
+
+    with empty_factory() as db:
+        row = db.get(User, user.id)
+        # Personal data is gone, the row stays for the audit log.
+        assert (row.name, row.is_active, row.totp_secret) == ("Zmazaný účet", False, None)
+        assert "zmaz@" not in row.email and row.deleted_at is not None
+        entry = db.scalar(
+            select(AuditLog).where(AuditLog.entity == "app_user", AuditLog.action == "delete")
+        )
+        assert (entry.actor_id, entry.reason) == (admin.id, "Odišiel z tímu.")
+        assert entry.before["email"] == "zmaz@example.com"
+        assert "password_hash" not in entry.before
+
+    # The e-mail is free for a new account.
+    new = {"email": "zmaz@example.com", "name": "Nový", "role": "redaktor", "password": PASSWORD}
+    assert browser.post("/api/v1/admin/users", json=new).status_code == 201
+
+
+def test_admin_cannot_delete_themselves(empty_factory):
+    admin, browser = admin_browser(empty_factory)
+
+    response = browser.delete(f"/api/v1/admin/users/{admin.id}", params={"reason": "Omyl."})
+
+    assert response.status_code == 403
+    assert browser.get("/api/v1/auth/me").status_code == 200
