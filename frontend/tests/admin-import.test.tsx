@@ -1,3 +1,4 @@
+
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
@@ -6,6 +7,9 @@ import {
     type PromiseImportResult,
 } from '../src/api/admin.ts'
 import { createSessionClient } from '../src/api/client.ts'
+import { parsePromiseImport } from '../src/pages/admin/promises/promiseImport.ts'
+
+// --- API client ---------------------------------------------------
 
 test('promise import sends JSON and returns import statistics', async () => {
     const input: PromiseImportFile = {
@@ -65,5 +69,155 @@ test('promise import sends JSON and returns import statistics', async () => {
     assert.deepEqual(
         await api.importPromises(input),
         result,
+    )
+})
+
+// --- JSON import validation ---------------------------------------
+
+const validPromise = {
+    strana: 'Test',
+    nazov: 'Testovací sľub',
+    telo: 'Text testovacieho sľubu.',
+}
+
+test('accepts a valid promise import file', () => {
+    const input = {
+        sluby: [validPromise],
+    }
+
+    assert.deepEqual(
+        parsePromiseImport(JSON.stringify(input)),
+        { ok: true, data: input },
+    )
+})
+
+test('preserves metadata, verdicts and evidence', () => {
+    const input = {
+        meta: {
+            generovane_ai: true,
+            schema_verzia: '1.0',
+        },
+        sluby: [
+            {
+                ...validPromise,
+                stav: 'ciastocne',
+                zdovodnenie: 'Testovacie odôvodnenie.',
+                vyhodnotenie: [
+                    {
+                        typ: 'web',
+                        zdroj: 'https://example.com',
+                    },
+                ],
+            },
+        ],
+    }
+
+    assert.deepEqual(
+        parsePromiseImport(JSON.stringify(input)),
+        { ok: true, data: input },
+    )
+})
+
+test('rejects invalid JSON syntax', () => {
+    assert.deepEqual(
+        parsePromiseImport('{invalid json}'),
+        {
+            ok: false,
+            error: 'Súbor neobsahuje platný JSON.',
+        },
+    )
+})
+
+test('rejects invalid root objects and metadata', () => {
+    for (const input of [null, [], 42, 'text']) {
+        assert.equal(
+            parsePromiseImport(JSON.stringify(input)).ok,
+            false,
+        )
+    }
+
+    assert.equal(
+        parsePromiseImport('{"meta": [], "sluby": []}').ok,
+        false,
+    )
+})
+
+test('rejects missing or empty promise arrays', () => {
+    for (const input of [{}, { sluby: null }, { sluby: [] }]) {
+        assert.equal(
+            parsePromiseImport(JSON.stringify(input)).ok,
+            false,
+        )
+    }
+})
+
+test('rejects invalid promise entries and required fields', () => {
+    const invalidPromises = [
+        null,
+        42,
+        {},
+        { ...validPromise, strana: '' },
+        { ...validPromise, nazov: '   ' },
+        { ...validPromise, telo: 123 },
+    ]
+
+    for (const item of invalidPromises) {
+        const result = parsePromiseImport(
+            JSON.stringify({ sluby: [item] }),
+        )
+
+        assert.equal(result.ok, false)
+    }
+})
+
+test('validates maximum lengths of party and title', () => {
+    const valid = {
+        ...validPromise,
+        strana: 'a'.repeat(200),
+        nazov: 'b'.repeat(300),
+    }
+
+    assert.equal(
+        parsePromiseImport(
+            JSON.stringify({ sluby: [valid] }),
+        ).ok,
+        true,
+    )
+
+    for (const item of [
+        { ...validPromise, strana: 'a'.repeat(201) },
+        { ...validPromise, nazov: 'b'.repeat(301) },
+    ]) {
+        assert.equal(
+            parsePromiseImport(
+                JSON.stringify({ sluby: [item] }),
+            ).ok,
+            false,
+        )
+    }
+})
+
+test('reports the position of an invalid promise', () => {
+    const result = parsePromiseImport(
+        JSON.stringify({
+            sluby: [
+                validPromise,
+                { ...validPromise, nazov: '' },
+            ],
+        }),
+    )
+
+    assert.deepEqual(result, {
+        ok: false,
+        error: 'Sľub č. 2: pole "nazov" musí obsahovať text.',
+    })
+})
+
+test('accepts UTF-8 files with a byte order mark', () => {
+    const input = { sluby: [validPromise] }
+
+    assert.deepEqual(
+        parsePromiseImport('\uFEFF' + JSON.stringify(input)),
+        { ok: true, data: input },
     )
 })
