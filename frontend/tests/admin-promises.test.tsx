@@ -1564,3 +1564,209 @@ test('import displays detailed backend validation errors', async () => {
       ['import promises'],
   )
 })
+
+
+// --- Complete promise import workflow ----------------------------
+
+test('an administrator with 2FA can submit an import', async () => {
+  const { user, adminBackend } = openAs(
+      admin({ totp_enabled: true }),
+      '#/admin/sluby/import',
+  )
+
+  const input = await screen.findByLabelText(
+      'Vybrať JSON súbor',
+  )
+
+  await user.upload(
+      input,
+      createImportTestFile(
+          JSON.stringify({
+            sluby: [importTestPromise],
+          }),
+      ),
+  )
+
+  await screen.findByText(
+      'Základná kontrola JSON úspešná.',
+  )
+
+  await user.click(
+      screen.getByRole('button', {
+        name: 'Importovať sľuby',
+      }),
+  )
+
+  const dialog = await screen.findByRole('dialog')
+
+  await user.click(
+      within(dialog).getByRole('button', {
+        name: 'Potvrdiť import',
+      }),
+  )
+
+  assert.ok(
+      await screen.findByRole('region', {
+        name: 'Výsledky importu',
+      }),
+  )
+
+  assert.deepEqual(
+      adminBackend.calls,
+      ['import promises'],
+  )
+})
+
+test('import handles a forbidden backend response', async () => {
+  const { user, adminBackend } = await openReadyImport()
+
+  adminBackend.failNext(
+      httpError(403, 'Forbidden'),
+  )
+
+  await user.click(
+      screen.getByRole('button', {
+        name: 'Importovať sľuby',
+      }),
+  )
+
+  const dialog = await screen.findByRole('dialog')
+
+  await user.click(
+      within(dialog).getByRole('button', {
+        name: 'Potvrdiť import',
+      }),
+  )
+
+  assert.ok(
+      await screen.findByText(
+          'Na túto akciu nemáš oprávnenie.',
+      ),
+  )
+
+  assert.ok(screen.getByText('sluby.json'))
+
+  assert.equal(
+      screen.queryByRole('region', {
+        name: 'Výsledky importu',
+      }),
+      null,
+  )
+
+  assert.deepEqual(
+      adminBackend.calls,
+      ['import promises'],
+  )
+})
+
+test('a corrected file can be imported after validation fails', async () => {
+  const { user, adminBackend } = await openReadyImport()
+
+  adminBackend.failNext(
+      new ApiError('Požiadavka nie je platná.', {
+        kind: 'http',
+        status: 422,
+        detail: [
+          {
+            loc: ['body', 'sluby', 0, 'confidence'],
+            msg: 'Input should be less than or equal to 1',
+            type: 'less_than_equal',
+            ctx: { le: 1 },
+          },
+        ],
+      }),
+  )
+
+  await user.click(
+      screen.getByRole('button', {
+        name: 'Importovať sľuby',
+      }),
+  )
+
+  await user.click(
+      within(await screen.findByRole('dialog'))
+          .getByRole('button', {
+            name: 'Potvrdiť import',
+          }),
+  )
+
+  await screen.findByText(
+      'Importný súbor obsahuje neplatné údaje.',
+  )
+
+  const corrected = {
+    sluby: [
+      {
+        ...importTestPromise,
+        confidence: 0.8,
+      },
+    ],
+  }
+
+  const originalImport = adminBackend.api.importPromises
+
+  adminBackend.api.importPromises = async (
+      input,
+      options,
+  ) => {
+    assert.deepEqual(input, corrected)
+
+    await originalImport(input, options)
+
+    return {
+      created: 1,
+      updated: 0,
+      skipped: 0,
+      verdicts: 0,
+      evidence: 0,
+    }
+  }
+
+  await user.upload(
+      screen.getByLabelText('Vybrať JSON súbor'),
+      createImportTestFile(
+          JSON.stringify(corrected),
+          'opraveny.json',
+      ),
+  )
+
+  await screen.findByText(
+      'Základná kontrola JSON úspešná.',
+  )
+
+  assert.equal(
+      screen.queryByText(
+          'Importný súbor obsahuje neplatné údaje.',
+      ),
+      null,
+  )
+
+  await user.click(
+      screen.getByRole('button', {
+        name: 'Importovať sľuby',
+      }),
+  )
+
+  await user.click(
+      within(await screen.findByRole('dialog'))
+          .getByRole('button', {
+            name: 'Potvrdiť import',
+          }),
+  )
+
+  const results = await screen.findByRole('region', {
+    name: 'Výsledky importu',
+  })
+
+  assert.equal(
+      within(results)
+          .getByText('Vytvorené sľuby')
+          .nextElementSibling?.textContent,
+      '1',
+  )
+
+  assert.deepEqual(
+      adminBackend.calls,
+      ['import promises', 'import promises'],
+  )
+})
