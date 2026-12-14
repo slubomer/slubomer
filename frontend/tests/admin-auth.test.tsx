@@ -2,107 +2,19 @@ import './dom.ts'
 import assert from 'node:assert/strict'
 import { useState } from 'react'
 import { afterEach, beforeEach, test } from 'node:test'
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { authDetails, type AuthApi, type AuthUser } from '../src/api/auth.ts'
-import { ApiError, errorMessages, httpErrorMessage } from '../src/api/errors.ts'
+import type { AuthApi } from '../src/api/auth.ts'
+import { ApiError, errorMessages } from '../src/api/errors.ts'
 import { adminHref, adminReturnTo, adminView, isAdminHash } from '../src/nav.ts'
 import { AdminApp } from '../src/pages/admin/AdminApp.tsx'
 import { adminRedirect, canAccess } from '../src/pages/admin/adminAccess.ts'
 import { validateCredentials, validatePasswordChange, validateTotpCode } from '../src/pages/admin/authValidation.ts'
 import { TotpCodeInput } from '../src/pages/admin/components/TotpCodeInput.tsx'
 import { formatSecret } from '../src/pages/admin/components/TotpQrCode.tsx'
+import { admin, fakeBackend, GOOD_CODE, hashIs, openAt, politolog, redaktor, SECRET } from './admin-fakes.ts'
 import { assertAbsent, assertFocused } from './assert-dom.ts'
 
-const SECRET = 'JBSWY3DPEHPK3PXP'
-const GOOD_CODE = '123456'
-
-type Account = AuthUser & { password: string }
-
-const politolog = (extra: Partial<Account> = {}): Account => ({
-  id: 2,
-  email: 'jana@slubomer.sk',
-  name: 'Jana',
-  role: 'overovatel',
-  is_active: true,
-  totp_enabled: false,
-  last_login_at: '2026-12-10T08:30:00Z',
-  password: 'dlhe-tajne-heslo',
-  ...extra,
-})
-
-const admin = (extra: Partial<Account> = {}): Account => politolog({ id: 1, email: 'admin@slubomer.sk', name: 'Admin', role: 'admin', ...extra })
-const redaktor = (extra: Partial<Account> = {}): Account => politolog({ id: 3, email: 'peter@slubomer.sk', name: 'Peter', role: 'redaktor', ...extra })
-
-const httpError = (status: number, detail: string) => new ApiError(httpErrorMessage(status, detail), { kind: 'http', status, detail })
-
-/** In-memory stand-in for backend/app/api/routes/auth.py, with its Slovak error texts. */
-function fakeBackend(account: Account, { loggedIn = false } = {}) {
-  let session = loggedIn
-  let pendingSecret: string | null = null
-  const calls: string[] = []
-  const user = (): AuthUser => ({
-    id: account.id,
-    email: account.email,
-    name: account.name,
-    role: account.role,
-    is_active: account.is_active,
-    totp_enabled: account.totp_enabled,
-    last_login_at: account.last_login_at,
-  })
-  const requireSession = () => {
-    if (!session) throw httpError(401, authDetails.loginRequired)
-  }
-
-  const api: AuthApi = {
-    login: async ({ email, password, totpCode }) => {
-      calls.push('login')
-      if (email !== account.email || password !== account.password) throw httpError(401, 'Nesprávny e-mail alebo heslo')
-      if (account.totp_enabled) {
-        if (!totpCode) throw httpError(401, authDetails.totpRequired)
-        if (totpCode !== GOOD_CODE) throw httpError(401, authDetails.invalidTotp)
-      }
-      session = true
-      return user()
-    },
-    logout: async () => {
-      calls.push('logout')
-      session = false
-    },
-    me: async () => {
-      calls.push('me')
-      requireSession()
-      return user()
-    },
-    startTotpSetup: async () => {
-      calls.push('2fa/setup')
-      requireSession()
-      pendingSecret = SECRET
-      return { secret: SECRET, otpauth_uri: `otpauth://totp/Slubomer:${account.email}?secret=${SECRET}&issuer=Slubomer` }
-    },
-    confirmTotp: async code => {
-      calls.push('2fa/confirm')
-      requireSession()
-      if (!pendingSecret) throw httpError(400, 'Najprv spusti nastavenie 2FA')
-      if (code !== GOOD_CODE) throw httpError(400, authDetails.invalidTotp)
-      account.totp_enabled = true
-    },
-    changePassword: async (current, next) => {
-      calls.push('password')
-      requireSession()
-      if (current !== account.password) throw httpError(401, 'Súčasné heslo nie je správne')
-      account.password = next
-      return user()
-    },
-  }
-  return { api, calls, account, expire: () => (session = false) }
-}
-
-function openAt(hash: string) {
-  window.history.replaceState(null, '', `/${hash}`)
-}
-
-const hashIs = (expected: string) => waitFor(() => assert.equal(window.location.hash, expected))
 const digitBox = (n: number) => screen.getByRole<HTMLInputElement>('textbox', { name: `Číslica ${n} zo 6` })
 
 beforeEach(() => openAt(''))
@@ -303,31 +215,6 @@ test('an admin without 2FA has to set it up (QR code) before anything else', asy
   await screen.findByRole('heading', { level: 1, name: 'Vitaj, Admin' })
   assert.ok(screen.getByRole('navigation', { name: 'Navigácia redakcie' }))
   assert.deepEqual(backend.calls, ['me', '2fa/setup', '2fa/confirm', '2fa/confirm'])
-})
-
-test('each account type sees its own work: political scientist, editor and admin', async () => {
-  const jana = fakeBackend(politolog({ totp_enabled: true }), { loggedIn: true })
-  openAt('#/admin')
-  render(<AdminApp api={jana.api} />)
-  await screen.findByRole('heading', { level: 1, name: 'Vitaj, Jana' })
-  assert.ok(screen.getAllByText('Politológ').length > 0, 'The role label')
-  for (const area of ['Komentáre k sľubom', 'Slovník pojmov', 'Auditná stopa']) assert.ok(screen.getByText(area), area)
-  for (const area of ['Sľuby a dôkazy', 'Dokumenty', 'Používatelia']) assertAbsent(screen.queryByText(area), `${area} for the political scientist`)
-  assertAbsent(screen.queryByText('Zapni si dvojfázové overenie'), 'The 2FA tip when 2FA is on')
-
-  cleanup()
-  const peter = fakeBackend(redaktor({ totp_enabled: true }), { loggedIn: true })
-  render(<AdminApp api={peter.api} />)
-  await screen.findByRole('heading', { level: 1, name: 'Vitaj, Peter' })
-  assert.ok(screen.getAllByText('Redaktor').length > 0, 'The role label')
-  for (const area of ['Sľuby a dôkazy', 'Dokumenty', 'Slovník pojmov', 'Auditná stopa']) assert.ok(screen.getByText(area), area)
-  for (const area of ['Komentáre k sľubom', 'Používatelia']) assertAbsent(screen.queryByText(area), `${area} for the editor`)
-
-  cleanup()
-  const boss = fakeBackend(admin({ totp_enabled: true }), { loggedIn: true })
-  render(<AdminApp api={boss.api} />)
-  await screen.findByRole('heading', { level: 1, name: 'Vitaj, Admin' })
-  for (const area of ['Sľuby a dôkazy', 'Dokumenty', 'Komentáre k sľubom', 'Slovník pojmov', 'Auditná stopa', 'Používatelia']) assert.ok(screen.getByText(area), area)
 })
 
 test('an editor logs in without 2FA and is not forced to set it up', async () => {

@@ -1,10 +1,5 @@
 import { roleLabels, type AuthUser } from '../../../api/auth'
-
-function formatDateTime(value: string | null): string {
-  if (!value) return '–'
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '–' : date.toLocaleString('sk-SK', { dateStyle: 'medium', timeStyle: 'short' })
-}
+import { formatDateTime } from '../../../lib/dates'
 
 /** Read-only profile of the logged-in user. */
 export function ProfileDetails({ user }: { user: AuthUser }) {
