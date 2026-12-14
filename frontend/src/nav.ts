@@ -11,7 +11,7 @@ const routes = [...tabs, { id: 'data', path: '/otvorene-data', label: 'Otvorené
 export type Page = (typeof routes)[number]['id']
 
 /** Path part of a hash like `#/sluby/abc?q=x` → `/sluby/abc`. */
-function hashPath(hash: string): string {
+export function hashPath(hash: string): string {
   const path = hash.replace(/^#/, '').split('?')[0]
   return path.length > 1 ? path.replace(/\/+$/, '') : path || '/'
 }

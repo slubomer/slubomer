@@ -13,6 +13,7 @@ import { AdminHomePage } from './AdminHomePage'
 import { AdminLayout } from './AdminLayout'
 import { AdminLoginPage } from './AdminLoginPage'
 import { NoAccessState } from './components/NoAccessState'
+import { PromisesSection } from './promises/PromisesSection'
 import { SectionPage } from './SectionPage'
 import { SystemPage } from './SystemPage'
 import { TotpSetupPage } from './TotpSetupPage'
@@ -81,6 +82,7 @@ function RequireAccess({ view }: { view: Exclude<AdminView, 'login'> }) {
     case 'system':
       return <SystemPage />
     case 'promises':
+      return <PromisesSection />
     case 'documents':
     case 'glossary':
     case 'audit':
