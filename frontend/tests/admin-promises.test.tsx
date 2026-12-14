@@ -1,7 +1,7 @@
 import './dom.ts'
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, test } from 'node:test'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError } from '../src/api/errors.ts'
 import { DataTable } from '../src/components/ui/DataTable.tsx'
@@ -16,7 +16,10 @@ import {
   parseAdminPromiseFilters,
   toAdminPromiseQuery,
 } from '../src/pages/admin/promises/promiseRoutes.ts'
-import type { TeamMember } from '../src/api/admin.ts'
+import type {
+  TeamMember,
+  PromiseImportResult,
+} from '../src/api/admin.ts'
 import { admin, categories, documents, fakeAdminApi, fakeBackend, hashIs, httpError, member, openAt, politolog, promiseDetail, redaktor, samplePromises, type Account } from './admin-fakes.ts'
 import { assertAbsent, assertFocused } from './assert-dom.ts'
 
@@ -934,4 +937,348 @@ test('files without the JSON extension are rejected', async () => {
   )
 
   assert.deepEqual(adminBackend.calls, [])
+})
+
+
+// --- Promise import submission -----------------------------------
+
+async function openReadyImport() {
+  const context = openAs(
+      redaktor(),
+      '#/admin/sluby/import',
+  )
+
+  const input = await screen.findByLabelText(
+      'Vybrať JSON súbor',
+  )
+
+  await context.user.upload(
+      input,
+      createImportTestFile(
+          JSON.stringify({
+            sluby: [importTestPromise],
+          }),
+      ),
+  )
+
+  await screen.findByText(
+      'Základná kontrola JSON úspešná.',
+  )
+
+  return context
+}
+
+test('import requires a valid selected file', async () => {
+  const { user, adminBackend } = openAs(
+      redaktor(),
+      '#/admin/sluby/import',
+  )
+
+  const input = await screen.findByLabelText(
+      'Vybrať JSON súbor',
+  )
+
+  assert.equal(
+      screen.queryByRole('button', {
+        name: 'Importovať sľuby',
+      }),
+      null,
+  )
+
+  await user.upload(
+      input,
+      createImportTestFile('{}'),
+  )
+
+  await screen.findByText(
+      'JSON musí obsahovať pole "sluby".',
+  )
+
+  assert.equal(
+      screen.queryByRole('button', {
+        name: 'Importovať sľuby',
+      }),
+      null,
+  )
+
+  assert.deepEqual(adminBackend.calls, [])
+})
+
+test('cancelling the import confirmation sends no request', async () => {
+  const { user, adminBackend } = await openReadyImport()
+
+  await user.click(
+      screen.getByRole('button', {
+        name: 'Importovať sľuby',
+      }),
+  )
+
+  const dialog = await screen.findByRole('dialog')
+
+  assert.deepEqual(adminBackend.calls, [])
+
+  await user.click(
+      within(dialog).getByRole('button', {
+        name: 'Zrušiť',
+      }),
+  )
+
+  await waitFor(() => {
+    assert.equal(screen.queryByRole('dialog'), null)
+  })
+
+  assert.deepEqual(adminBackend.calls, [])
+  assert.ok(screen.getByText('sluby.json'))
+})
+
+test('confirming the import sends the selected data to the API', async () => {
+  const { user, adminBackend } = await openReadyImport()
+
+  const originalImport = adminBackend.api.importPromises
+
+  adminBackend.api.importPromises = async (
+      input,
+      options,
+  ) => {
+    assert.deepEqual(input, {
+      sluby: [importTestPromise],
+    })
+
+    assert.equal(options?.timeoutMs, 120_000)
+
+    return originalImport(input, options)
+  }
+
+  await user.click(
+      screen.getByRole('button', {
+        name: 'Importovať sľuby',
+      }),
+  )
+
+  const dialog = await screen.findByRole('dialog')
+
+  await user.click(
+      within(dialog).getByRole('button', {
+        name: 'Potvrdiť import',
+      }),
+  )
+
+  assert.ok(
+      await screen.findByText(
+          'Import bol úspešne dokončený.',
+      ),
+  )
+
+  assert.deepEqual(
+      adminBackend.calls,
+      ['import promises'],
+  )
+
+  const button = screen.getByRole('button', {
+    name: 'Importovať sľuby',
+  }) as HTMLButtonElement
+
+  assert.equal(button.disabled, true)
+})
+
+test('an import in progress prevents repeated submission', async () => {
+  const { user, adminBackend } = await openReadyImport()
+
+  let finish!: (result: PromiseImportResult) => void
+
+  const pending = new Promise<PromiseImportResult>(
+      resolve => {
+        finish = resolve
+      },
+  )
+
+  const originalImport = adminBackend.api.importPromises
+
+  adminBackend.api.importPromises = async (
+      input,
+      options,
+  ) => {
+    await originalImport(input, options)
+    return pending
+  }
+
+  const input = screen.getByLabelText(
+      'Vybrať JSON súbor',
+  ) as HTMLInputElement
+
+  const remove = screen.getByRole('button', {
+    name: 'Odstrániť súbor',
+  }) as HTMLButtonElement
+
+  await user.click(
+      screen.getByRole('button', {
+        name: 'Importovať sľuby',
+      }),
+  )
+
+  const dialog = await screen.findByRole('dialog')
+
+  await user.click(
+      within(dialog).getByRole('button', {
+        name: 'Potvrdiť import',
+      }),
+  )
+
+  const busyButton = await within(dialog).findByRole(
+      'button',
+      { name: 'Importujem…' },
+  ) as HTMLButtonElement
+
+  assert.equal(busyButton.disabled, true)
+  assert.equal(input.disabled, true)
+  assert.equal(remove.disabled, true)
+
+  await user.click(busyButton)
+
+  fireEvent.submit(busyButton.closest('form')!)
+
+  assert.deepEqual(
+      adminBackend.calls,
+      ['import promises'],
+  )
+
+  await act(async () => {
+    finish({
+      created: 1,
+      updated: 0,
+      skipped: 0,
+      verdicts: 0,
+      evidence: 0,
+    })
+  })
+
+  assert.ok(
+      await screen.findByText(
+          'Import bol úspešne dokončený.',
+      ),
+  )
+
+  assert.deepEqual(
+      adminBackend.calls,
+      ['import promises'],
+  )
+})
+
+test('a refused import preserves the selected file', async () => {
+  const { user, adminBackend } = await openReadyImport()
+
+  adminBackend.failNext(
+      httpError(422, 'Importný súbor nie je platný.'),
+  )
+
+  await user.click(
+      screen.getByRole('button', {
+        name: 'Importovať sľuby',
+      }),
+  )
+
+  const dialog = await screen.findByRole('dialog')
+
+  await user.click(
+      within(dialog).getByRole('button', {
+        name: 'Potvrdiť import',
+      }),
+  )
+
+  assert.ok(
+      await screen.findByText(
+          'Importný súbor nie je platný.',
+      ),
+  )
+
+  assert.ok(screen.getByText('sluby.json'))
+
+  assert.equal(
+      screen.queryByText(
+          'Import bol úspešne dokončený.',
+      ),
+      null,
+  )
+
+  const button = screen.getByRole('button', {
+    name: 'Importovať sľuby',
+  }) as HTMLButtonElement
+
+  assert.equal(button.disabled, false)
+})
+
+test('an uncertain import result warns against immediate retry', async () => {
+  const { user, adminBackend } = await openReadyImport()
+
+  adminBackend.failNext(
+      new ApiError('Server neodpovedá.', {
+        kind: 'timeout',
+      }),
+  )
+
+  await user.click(
+      screen.getByRole('button', {
+        name: 'Importovať sľuby',
+      }),
+  )
+
+  const dialog = await screen.findByRole('dialog')
+
+  await user.click(
+      within(dialog).getByRole('button', {
+        name: 'Potvrdiť import',
+      }),
+  )
+
+  assert.ok(
+      await screen.findByText(
+          /Výsledok importu sa nepodarilo potvrdiť/,
+      ),
+  )
+
+  const button = screen.getByRole('button', {
+    name: 'Importovať sľuby',
+  }) as HTMLButtonElement
+
+  assert.equal(button.disabled, true)
+
+  assert.deepEqual(
+      adminBackend.calls,
+      ['import promises'],
+  )
+})
+
+test('an expired session during import returns to login', async () => {
+  const {
+    user,
+    backend,
+    adminBackend,
+  } = await openReadyImport()
+
+  backend.expire()
+
+  await user.click(
+      screen.getByRole('button', {
+        name: 'Importovať sľuby',
+      }),
+  )
+
+  const dialog = await screen.findByRole('dialog')
+
+  await user.click(
+      within(dialog).getByRole('button', {
+        name: 'Potvrdiť import',
+      }),
+  )
+
+  assert.ok(
+      await screen.findByText(
+          'Platnosť prihlásenia vypršala. Prihlás sa znova.',
+      ),
+  )
+
+  assert.deepEqual(
+      adminBackend.calls,
+      ['import promises'],
+  )
 })

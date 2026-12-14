@@ -4,7 +4,10 @@ import {
     ArrowUpTrayIcon,
     DocumentTextIcon,
 } from '@heroicons/react/20/solid'
-import type { PromiseImportFile } from '../../../api/admin'
+import type {
+    PromiseImportFile,
+    PromiseImportResult,
+} from '../../../api/admin'
 import { useCurrentUser } from '../../../auth/AuthProvider'
 import { Button } from '../../../components/ui/Button'
 import { Notice } from '../../../components/ui/Notice'
@@ -14,6 +17,9 @@ import { AdminPageTitle } from '../components/AdminPageTitle'
 import { NoAccessState } from '../components/NoAccessState'
 import { parsePromiseImport } from './promiseImport'
 import { adminPromisesListLocation } from './promiseRoutes'
+import { isApiError } from '../../../api/errors'
+import { ConfirmDialog } from '../../../components/ui/ConfirmDialog'
+import { useAdminAction } from '../useAdminAction'
 
 type SelectedFile =
     | { status: 'empty' }
@@ -74,6 +80,7 @@ export function PromiseImportPage() {
     return <PromiseImportForm />
 }
 
+
 function PromiseImportForm() {
     const [selected, setSelected] = useState<SelectedFile>({
         status: 'empty',
@@ -82,11 +89,40 @@ function PromiseImportForm() {
     const fileInput = useRef<HTMLInputElement>(null)
     const selectionVersion = useRef(0)
 
+    const [confirmOpen, setConfirmOpen] = useState(false)
+
+    const [importResult, setImportResult] =
+        useState<PromiseImportResult | null>(null)
+
+    const importInFlight = useRef(false)
+
+    const action = useAdminAction(
+        (api, data: PromiseImportFile) =>
+            api.importPromises(data, {
+                timeoutMs: 120_000,
+            }),
+    )
+
+    const outcomeUnknown =
+        action.error !== null &&
+        (
+            !isApiError(action.error) ||
+            action.error.kind !== 'http' ||
+            action.error.status === 408 ||
+            action.error.status >= 500
+        )
+
     async function handleFileChange(
         event: ChangeEvent<HTMLInputElement>,
     ) {
+        if (importInFlight.current || confirmOpen) return
+
         const file = event.currentTarget.files?.[0]
         const version = ++selectionVersion.current
+
+        action.reset()
+        setImportResult(null)
+
 
         if (!file) {
             setSelected({ status: 'empty' })
@@ -138,14 +174,65 @@ function PromiseImportForm() {
     }
 
     function removeFile() {
+        if (importInFlight.current || confirmOpen) return
+
         selectionVersion.current += 1
         setSelected({ status: 'empty' })
+        setImportResult(null)
+        action.reset()
 
         if (fileInput.current) {
             fileInput.current.value = ''
             fileInput.current.focus()
         }
     }
+
+
+    function openConfirmation() {
+        if (
+            selected.status !== 'ready' ||
+            importInFlight.current ||
+            importResult !== null ||
+            outcomeUnknown
+        ) {
+            return
+        }
+
+        action.reset()
+        setConfirmOpen(true)
+    }
+
+    function closeConfirmation() {
+        if (!importInFlight.current) {
+            setConfirmOpen(false)
+        }
+    }
+
+    async function confirmImport() {
+        if (
+            !confirmOpen ||
+            selected.status !== 'ready' ||
+            importInFlight.current ||
+            importResult !== null ||
+            outcomeUnknown
+        ) {
+            return
+        }
+
+        importInFlight.current = true
+
+        try {
+            const result = await action.run(selected.data)
+
+            if (result !== undefined) {
+                setImportResult(result)
+            }
+        } finally {
+            importInFlight.current = false
+            setConfirmOpen(false)
+        }
+    }
+
 
     return (
         <>
@@ -199,6 +286,7 @@ function PromiseImportForm() {
                             id="promise-import-file"
                             type="file"
                             accept=".json,application/json"
+                            disabled={action.busy || confirmOpen}
                             aria-describedby={
                                 selected.status === 'invalid'
                                     ? 'promise-import-hint promise-import-error'
@@ -232,6 +320,7 @@ function PromiseImportForm() {
                                     variant="ghost"
                                     size="sm"
                                     onClick={removeFile}
+                                    disabled={action.busy || confirmOpen}
                                 >
                                     Odstrániť súbor
                                 </Button>
@@ -267,16 +356,74 @@ function PromiseImportForm() {
                                         </p>
                                     </div>
 
-                                    <p className="text-sm text-muted">
-                                        Údaje zatiaľ neboli odoslané.
-                                        Podrobnú kontrolu vykoná backend pri importe.
-                                    </p>
+
+                                    {importResult === null && (
+                                        <p className="text-sm text-muted">
+                                            Podrobnú kontrolu vykoná backend pri importe.
+                                        </p>
+                                    )}
+
+                                    {action.message && !outcomeUnknown && (
+                                        <Notice tone="error" role="alert">
+                                            {action.message}
+                                        </Notice>
+                                    )}
+
+                                    {outcomeUnknown && (
+                                        <Notice tone="warning" role="alert">
+                                            Výsledok importu sa nepodarilo potvrdiť.
+                                            Import mohol prebehnúť. Pred ďalším pokusom
+                                            skontroluj údaje v zozname sľubov.
+                                        </Notice>
+                                    )}
+
+                                    {importResult !== null && (
+                                        <Notice tone="success" role="status">
+                                            Import bol úspešne dokončený.
+                                        </Notice>
+                                    )}
+
+                                    <div className="flex flex-wrap justify-end gap-3">
+                                        <Button
+                                            leftIcon={<ArrowUpTrayIcon />}
+                                            onClick={openConfirmation}
+                                            loading={action.busy}
+                                            disabled={
+                                                importResult !== null || outcomeUnknown
+                                            }
+                                        >
+                                            Importovať sľuby
+                                        </Button>
+                                    </div>
+
                                 </>
                             )}
                         </div>
                     )}
+
                 </AdminCard>
             </div>
+
+            <ConfirmDialog
+                open={confirmOpen}
+                onClose={closeConfirmation}
+                title="Importovať sľuby?"
+                message={
+                    action.busy
+                        ? 'Prebieha import. Nezatváraj túto stránku.'
+                        : selected.status === 'ready'
+                            ? `Importuješ ${selected.data.sluby.length} sľubov zo súboru ${selected.file.name}. Import môže doplniť existujúce záznamy a zverejniť údaje, ktoré spĺňajú podmienky publikovania.`
+                            : ''
+                }
+                confirmLabel={
+                    action.busy
+                        ? 'Importujem…'
+                        : 'Potvrdiť import'
+                }
+                onConfirm={confirmImport}
+                busy={action.busy}
+            />
         </>
     )
 }
+
