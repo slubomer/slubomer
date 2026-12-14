@@ -732,3 +732,206 @@ test('the political scientist cannot access promise import', async () => {
   )
   assert.deepEqual(adminBackend.calls, [])
 })
+
+
+// --- Promise import file selection -------------------------------
+
+const importTestPromise = {
+  strana: 'Test',
+  nazov: 'Testovací sľub',
+  telo: 'Text testovacieho sľubu.',
+}
+
+function createImportTestFile(
+    content: string,
+    name = 'sluby.json',
+) {
+  return new window.File([content], name, {
+    type: 'application/json',
+  })
+}
+
+test('selecting a valid JSON file shows its name and promise count', async () => {
+  const { user, adminBackend } = openAs(
+      redaktor(),
+      '#/admin/sluby/import',
+  )
+
+  const input = await screen.findByLabelText(
+      'Vybrať JSON súbor',
+  )
+
+  const file = createImportTestFile(
+      JSON.stringify({
+        sluby: [
+          importTestPromise,
+          {
+            ...importTestPromise,
+            nazov: 'Druhý testovací sľub',
+          },
+        ],
+      }),
+  )
+
+  await user.upload(input, file)
+
+  assert.ok(
+      await screen.findByText(
+          'Základná kontrola JSON úspešná.',
+      ),
+  )
+
+  assert.ok(screen.getByText('sluby.json'))
+  assert.ok(screen.getByText('Počet sľubov v súbore'))
+  assert.ok(screen.getByText('2'))
+
+  // Selecting a file does not send anything to the backend.
+  assert.deepEqual(adminBackend.calls, [])
+})
+
+test('selecting an invalid JSON file shows a validation error', async () => {
+  const { user, adminBackend } = openAs(
+      redaktor(),
+      '#/admin/sluby/import',
+  )
+
+  const input = await screen.findByLabelText(
+      'Vybrať JSON súbor',
+  )
+
+  await user.upload(
+      input,
+      createImportTestFile('{invalid json}', 'chybny.json'),
+  )
+
+  assert.ok(
+      await screen.findByText(
+          'Súbor neobsahuje platný JSON.',
+      ),
+  )
+
+  assert.equal(
+      screen.queryByText('Počet sľubov v súbore'),
+      null,
+  )
+
+  assert.deepEqual(adminBackend.calls, [])
+})
+
+test('removing a selected file clears its preview', async () => {
+  const { user } = openAs(
+      redaktor(),
+      '#/admin/sluby/import',
+  )
+
+  const input = await screen.findByLabelText(
+      'Vybrať JSON súbor',
+  ) as HTMLInputElement
+
+  const file = createImportTestFile(
+      JSON.stringify({ sluby: [importTestPromise] }),
+  )
+
+  await user.upload(input, file)
+
+  await screen.findByText(
+      'Základná kontrola JSON úspešná.',
+  )
+
+  await user.click(
+      screen.getByRole('button', {
+        name: 'Odstrániť súbor',
+      }),
+  )
+
+  assert.equal(screen.queryByText('sluby.json'), null)
+  assert.equal(input.value, '')
+  assert.equal(input.files?.length, 0)
+
+  assert.equal(
+      screen.queryByText('Počet sľubov v súbore'),
+      null,
+  )
+
+  // The same file can be selected again.
+  await user.upload(input, file)
+
+  assert.ok(
+      await screen.findByText(
+          'Základná kontrola JSON úspešná.',
+      ),
+  )
+})
+
+test('replacing a valid file clears its previous validation result', async () => {
+  const { user } = openAs(
+      redaktor(),
+      '#/admin/sluby/import',
+  )
+
+  const input = await screen.findByLabelText(
+      'Vybrať JSON súbor',
+  )
+
+  await user.upload(
+      input,
+      createImportTestFile(
+          JSON.stringify({ sluby: [importTestPromise] }),
+      ),
+  )
+
+  await screen.findByText(
+      'Základná kontrola JSON úspešná.',
+  )
+
+  await user.upload(
+      input,
+      createImportTestFile('{}', 'chybny.json'),
+  )
+
+  assert.ok(
+      await screen.findByText(
+          'JSON musí obsahovať pole "sluby".',
+      ),
+  )
+
+  assert.equal(
+      screen.queryByText('Základná kontrola JSON úspešná.'),
+      null,
+  )
+
+  assert.equal(
+      screen.queryByText('Počet sľubov v súbore'),
+      null,
+  )
+})
+
+test('files without the JSON extension are rejected', async () => {
+  const { adminBackend } = openAs(
+      redaktor(),
+      '#/admin/sluby/import',
+  )
+
+  const input = await screen.findByLabelText(
+      'Vybrať JSON súbor',
+  )
+
+  const file = new window.File(
+      ['Example text'],
+      'document.txt',
+      { type: 'text/plain' },
+  )
+
+  // Bypass the browser's accept filter to test our validation.
+  fireEvent.change(input, {
+    target: { files: [file] },
+  })
+
+  assert.ok(
+      await screen.findByText(
+          'Vyber súbor s príponou .json.',
+      ),
+  )
+
+  assert.deepEqual(adminBackend.calls, [])
+})
