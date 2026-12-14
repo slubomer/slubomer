@@ -10,26 +10,36 @@ import { adminHref, hashPath, hashQuery } from '../../../nav'
  *   #/admin/sluby/12/upravit                   the edit form
  */
 export type AdminPromisesRoute =
-  | { view: 'list' }
-  | { view: 'new' }
-  | { view: 'detail'; id: number }
-  | { view: 'edit'; id: number }
-  /** A sub-path that names no promise, e.g. `#/admin/sluby/abc`. */
-  | { view: 'unknown' }
+    | { view: 'list' }
+    | { view: 'new' }
+    | { view: 'import' }
+    | { view: 'detail'; id: number }
+    | { view: 'edit'; id: number }
+    | { view: 'unknown' }
 
 export function adminPromisesRoute(hash: string): AdminPromisesRoute {
   const [, , , segment, sub, ...rest] = hashPath(hash).split('/')
+
   if (!segment) return { view: 'list' }
   if (segment === 'novy' && !sub) return { view: 'new' }
-  if (!/^[1-9]\d*$/.test(segment) || rest.length > 0) return { view: 'unknown' }
+  if (segment === 'import' && !sub && rest.length === 0) {
+    return { view: 'import' }
+  }
+  if (!/^[1-9]\d*$/.test(segment) || rest.length > 0) {
+    return { view: 'unknown' }
+  }
   const id = Number(segment)
   if (!sub) return { view: 'detail', id }
-  return sub === 'upravit' ? { view: 'edit', id } : { view: 'unknown' }
+  return sub === 'upravit'
+      ? { view: 'edit', id }
+      : { view: 'unknown' }
 }
 
 const base = adminHref('promises')
 
 export const newPromiseHref = `${base}/novy`
+
+export const importPromisesHref = `${base}/import`
 
 export function adminPromiseHref(id: number): string {
   return `${base}/${id}`

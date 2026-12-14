@@ -334,6 +334,17 @@ export function fakeAdminApi(backend: FakeBackend, team: TeamMember[] = [], prom
       log('create', promise.id, null, { title: promise.title })
       return structuredClone(promise)
     },
+    importPromises: async input => {
+      allow('import promises', editor)
+
+      return {
+        created: 0,
+        updated: 0,
+        skipped: input.sluby.length,
+        verdicts: 0,
+        evidence: 0,
+      }
+    },
     updatePromise: async (id, input) => {
       allow(`update ${id}`, editor)
       const promise = find(id)

@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { PlusIcon, SparklesIcon } from '@heroicons/react/20/solid'
+import {
+  ArrowUpTrayIcon,
+  PlusIcon,
+  SparklesIcon,
+} from '@heroicons/react/20/solid'
 import type { PromiseAdminItem, PromiseState } from '../../../api/admin'
 import { useCurrentUser } from '../../../auth/AuthProvider'
 import { Badge } from '../../../components/ui/Badge'
@@ -28,6 +32,7 @@ import {
   adminPromisesHref,
   emptyAdminPromiseFilters,
   hasActiveAdminPromiseFilters,
+  importPromisesHref,
   newPromiseHref,
   parseAdminPromiseFilters,
   rememberAdminPromisesList,
@@ -112,9 +117,25 @@ export function PromiseListPage({ searchDelayMs = 300 }: { searchDelayMs?: numbe
           <AdminPageTitle title="Správa sľubov">Návrhy z volebných programov, ich kontrola, schválenie a história zmien.</AdminPageTitle>
         </div>
         {canEditPromises(user) && (
-          <ButtonLink href={newPromiseHref} leftIcon={<PlusIcon />} size="sm" className="px-5">
-            Pridať sľub
-          </ButtonLink>
+            <div className="flex flex-wrap items-center gap-3">
+              <ButtonLink
+                  href={importPromisesHref}
+                  leftIcon={<ArrowUpTrayIcon />}
+                  variant="outline"
+                  size="sm"
+              >
+                Importovať sľuby
+              </ButtonLink>
+
+              <ButtonLink
+                  href={newPromiseHref}
+                  leftIcon={<PlusIcon />}
+                  size="sm"
+                  className="px-5"
+              >
+                Pridať sľub
+              </ButtonLink>
+            </div>
         )}
       </div>
 
