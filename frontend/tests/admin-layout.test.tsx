@@ -96,10 +96,30 @@ test('moving between sections marks the current one; screens still to come say s
   await user.click(within(screen.getByRole('navigation', { name: 'Navigácia redakcie' })).getByRole('link', { name: 'Dokumenty' }))
   await screen.findByRole('heading', { level: 1, name: 'Dokumenty' })
   await hashIs('#/admin/dokumenty')
-  assert.ok(screen.getByText('Pripravujeme'))
+  assert.ok(
+      await screen.findByRole('table', {
+        name: 'Dokumenty v redakcii',
+      }),
+  )
   assert.equal(screen.getByRole('link', { name: 'Dokumenty' }).getAttribute('aria-current'), 'page')
   assert.equal(screen.getByRole('link', { name: 'Prehľad' }).getAttribute('aria-current'), null)
 
+  await user.click(
+      within(
+          screen.getByRole('navigation', {
+            name: 'Navigácia redakcie',
+          }),
+      ).getByRole('link', {
+        name: 'Slovník pojmov',
+      }),
+  )
+
+  await screen.findByRole('heading', {
+    level: 1,
+    name: 'Slovník pojmov',
+  })
+
+  assert.ok(screen.getByText('Pripravujeme'))
   await user.click(screen.getByRole('link', { name: 'Môj účet: Peter, Redaktor' }))
   await screen.findByRole('heading', { level: 1, name: 'Môj účet' })
   assert.equal(screen.getByRole('link', { name: 'Môj účet: Peter, Redaktor' }).getAttribute('aria-current'), 'page')

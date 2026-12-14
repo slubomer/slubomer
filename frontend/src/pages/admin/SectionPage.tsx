@@ -4,7 +4,7 @@ import { sectionByView, type AdminSection } from './adminSections'
 import { AdminPageTitle } from './components/AdminPageTitle'
 
 /**
- * A section whose screen comes in a later issue (Dokumenty, Slovník, Auditná stopa):
+ * A section whose screen comes in a later issue (Slovník, Auditná stopa):
  * the route, its access rule and the navigation already work, the content says what is coming.
  */
 export function SectionPage({ view }: { view: AdminSection['view'] }) {

@@ -17,6 +17,7 @@ import { PromisesSection } from './promises/PromisesSection'
 import { SectionPage } from './SectionPage'
 import { SystemPage } from './SystemPage'
 import { TotpSetupPage } from './TotpSetupPage'
+import { DocumentListPage } from './documents/DocumentListPage'
 
 /** The editorial admin area (`#/admin/…`). Only this part of the app knows about logins. */
 export function AdminApp({ api = authApi, adminApi = defaultAdminApi }: { api?: AuthApi; adminApi?: AdminApi }) {
@@ -84,6 +85,7 @@ function RequireAccess({ view }: { view: Exclude<AdminView, 'login'> }) {
     case 'promises':
       return <PromisesSection />
     case 'documents':
+      return <DocumentListPage />
     case 'glossary':
     case 'audit':
       return <SectionPage view={view} />
