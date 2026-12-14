@@ -7,7 +7,18 @@
  */
 import type { AuthUser, UserRole } from './auth'
 import { createSessionClient, type ApiClient, type RequestOptions } from './client'
-import type { ApiVerdictValue, CategoryOut, DocumentOut, EvidenceRole, Page, PromiseType, SubjectOut, SubjectWithCount, VoteOut } from './types'
+import type {
+  ApiVerdictValue,
+  CategoryOut,
+  DocumentKind,
+  DocumentOut,
+  EvidenceRole,
+  Page,
+  PromiseType,
+  SubjectOut,
+  SubjectWithCount,
+  VoteOut,
+} from './types'
 
 type CallOptions = Pick<RequestOptions, 'signal' | 'timeoutMs'>
 
@@ -115,6 +126,24 @@ export type PromiseCreateInput = {
 /** `PromiseUpdate`: only the sent fields change. Changing a filled-in quote or page needs `reason`. */
 export type PromiseUpdateInput = Partial<PromiseCreateInput> & { reason?: string }
 
+// --- Documents and evidence (schemas/admin.py) ------------------
+
+/** Metadata of a new source document. File upload is not supported yet. */
+export type DocumentCreateInput = {
+  kind: DocumentKind
+  title: string
+  url?: string | null
+  published_at?: string | null
+}
+
+/** A quoted passage from an existing document attached to a promise. */
+export type EvidenceCreateInput = {
+  document_id: number
+  role: EvidenceRole
+  quote: string
+  page?: number | null
+}
+
 /** `CategoryAdminOut` (`GET /admin/categories`). */
 export type CategoryAdmin = CategoryOut & { id: number }
 
@@ -163,6 +192,33 @@ export function createAdminApi(client: ApiClient = createSessionClient()) {
     /** `POST /admin/promises/{id}/reject` – hides it from the public; the reason goes to the audit log. */
     rejectPromise: (id: number, reason: string) => client.post<PromiseAdminDetail>(`/admin/promises/${id}/reject`, { reason }),
 
+    /** `POST /admin/promises/{id}/evidence` – attach evidence. Editor only. */
+    addEvidence: (
+        id: number,
+        input: EvidenceCreateInput,
+        options?: CallOptions,
+    ) =>
+        client.post<PromiseAdminDetail>(
+            `/admin/promises/${id}/evidence`,
+            input,
+            options,
+        ),
+
+    /** `DELETE /admin/promises/{id}/evidence/{evidenceId}` – reason required. */
+    deleteEvidence: (
+        id: number,
+        evidenceId: number,
+        reason: string,
+        options?: CallOptions,
+    ) =>
+        client.delete<PromiseAdminDetail>(
+            `/admin/promises/${id}/evidence/${evidenceId}`,
+            {
+              ...options,
+              query: { reason },
+            },
+        ),
+
     /** `POST /admin/promises/{id}/comments` – a public comment (shown with the role only). Political scientist only. */
     addComment: (id: number, text: string) => client.post<PromiseAdminDetail>(`/admin/promises/${id}/comments`, { text }),
 
@@ -186,6 +242,17 @@ export function createAdminApi(client: ApiClient = createSessionClient()) {
 
     /** `GET /admin/documents` – sources to quote from, newest first. */
     listDocuments: (options?: CallOptions) => client.get<DocumentOut[]>('/admin/documents', options),
+
+    /** `POST /admin/documents` – register document metadata. Editor only. */
+    createDocument: (
+        input: DocumentCreateInput,
+        options?: CallOptions,
+    ) =>
+        client.post<DocumentOut>(
+            '/admin/documents',
+            input,
+            options,
+        ),
 
     /** `GET /admin/categories`. */
     listCategories: (options?: CallOptions) => client.get<CategoryAdmin[]>('/admin/categories', options),

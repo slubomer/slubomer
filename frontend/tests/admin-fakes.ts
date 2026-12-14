@@ -214,6 +214,22 @@ export function fakeAdminApi(backend: FakeBackend, team: TeamMember[] = [], prom
   const loggedOut: number[] = []
   let nextId = Math.max(0, ...promises.map(promise => promise.id)) + 1
 
+  const documentRows = structuredClone(documents)
+
+  let nextDocumentId =
+      Math.max(
+          0,
+          ...documentRows.map(document => document.id),
+      ) + 1
+
+  let nextEvidenceId =
+      Math.max(
+          0,
+          ...promises.flatMap(promise =>
+              promise.evidence.map(evidence => evidence.id),
+          ),
+      ) + 1
+
   /** Like `require_role` in deps.py: logged in, the role (admin always, but only with 2FA). */
   const allow = (call: string, roles: readonly string[]) => {
     calls.push(call)
@@ -264,7 +280,7 @@ export function fakeAdminApi(backend: FakeBackend, team: TeamMember[] = [], prom
       promise.category = category ? { slug: category.slug, label: category.label, tagline: category.tagline } : null
     }
     if ('document_id' in input) {
-      const document = input.document_id ? documents.find(item => item.id === input.document_id) : null
+      const document = input.document_id ? documentRows.find(item => item.id === input.document_id) : null
       if (input.document_id && !document) throw httpError(422, `Neznámy dokument ${input.document_id}`)
       promise.document = document ?? null
     }
@@ -369,6 +385,94 @@ export function fakeAdminApi(backend: FakeBackend, team: TeamMember[] = [], prom
       promise.state = 'zamietnuty'
       return structuredClone(promise)
     },
+
+    addEvidence: async (id, input) => {
+      allow(`add evidence ${id}`, editor)
+      const promise = find(id)
+      const document = documentRows.find(
+          item => item.id === input.document_id,
+      )
+
+      if (!document) {
+        throw httpError(
+            422,
+            `Dokument ${input.document_id} neexistuje`,
+        )
+      }
+
+      if (!input.quote.trim()) {
+        throw invalid('quote')
+      }
+
+      if (
+          input.page != null &&
+          (
+              !Number.isInteger(input.page) ||
+              input.page < 1
+          )
+      ) {
+        throw invalid('page')
+      }
+
+      promise.evidence.push({
+        id: nextEvidenceId++,
+        role: input.role,
+        page: input.page ?? null,
+        quote: input.quote,
+        vote: null,
+        ai_generated: false,
+        document: structuredClone(document),
+      })
+
+      return structuredClone(promise)
+    },
+
+
+    deleteEvidence: async (id, evidenceId, reason) => {
+      allow(`delete evidence ${evidenceId}`, editor)
+
+      if (
+          reason.trim().length < 3 ||
+          reason.length > 1000
+      ) {
+        throw invalid('reason')
+      }
+
+      const promise = find(id)
+      const evidence = promise.evidence.find(
+          item => item.id === evidenceId,
+      )
+
+      if (!evidence) {
+        throw httpError(
+            404,
+            'Dôkaz sa nenašiel',
+        )
+      }
+
+      const hasPublishedVerdict =
+          promise.verdicts.some(
+              verdict => verdict.state === 'publikovany',
+          )
+
+      if (
+          evidence.role === 'podklad' &&
+          hasPublishedVerdict
+      ) {
+        throw httpError(
+            409,
+            'Podklad publikovaného verdiktu sa nedá zmazať',
+        )
+      }
+
+      promise.evidence = promise.evidence.filter(
+          item => item.id !== evidenceId,
+      )
+
+      return structuredClone(promise)
+    },
+
+
     addComment: async (id, text) => {
       allow(`comment ${id}`, verifier)
       const promise = find(id)
@@ -410,10 +514,36 @@ export function fakeAdminApi(backend: FakeBackend, team: TeamMember[] = [], prom
         : []
       return { items, total: items.length, page: 1, page_size: 1 }
     },
+
     listDocuments: async () => {
       allow('documents', editorial)
-      return documents
+      return structuredClone(documentRows)
     },
+
+    createDocument: async input => {
+      allow('create document', editor)
+
+      if (!input.title.trim()) {
+        throw invalid('title')
+      }
+
+      if (Array.from(input.title).length > 300) {
+        throw invalid('title')
+      }
+
+      const document: DocumentOut = {
+        id: nextDocumentId++,
+        kind: input.kind,
+        title: input.title.trim(),
+        url: input.url ?? null,
+        published_at: input.published_at ?? null,
+      }
+
+      documentRows.unshift(document)
+
+      return structuredClone(document)
+    },
+
     listCategories: async () => {
       allow('categories', editorial)
       return categories
