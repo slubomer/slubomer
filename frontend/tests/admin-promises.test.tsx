@@ -639,3 +639,96 @@ test('comment text: a character counter, the 5000 limit and the same rules as th
   assert.ok(within(comments()).getByText(/^Komentár môže mať najviac 5\s000 znakov\.$/))
   assert.equal(adminBackend.calls.includes('comment 2'), false)
 })
+
+
+// --- Promise import page -----------------------------------------
+
+test('promise import route has its own address', () => {
+  assert.deepEqual(
+      adminPromisesRoute('#/admin/sluby/import'),
+      { view: 'import' },
+  )
+
+  assert.deepEqual(
+      adminPromisesRoute('#/admin/sluby/import/1'),
+      { view: 'unknown' },
+  )
+})
+
+test('the editor can open the import page and return to the promise list', async () => {
+  const { user } = openAs(redaktor(), '#/admin/sluby')
+
+  const importLink = await screen.findByRole('link', {
+    name: 'Importovať sľuby',
+  })
+
+  assert.equal(
+      importLink.getAttribute('href'),
+      '#/admin/sluby/import',
+  )
+
+  await user.click(importLink)
+
+  assert.ok(
+      await screen.findByRole('heading', {
+        name: 'Import sľubov',
+      }),
+  )
+
+  await user.click(
+      screen.getByRole('link', {
+        name: 'Späť na zoznam sľubov',
+      }),
+  )
+
+  assert.ok(
+      await screen.findByRole('heading', {
+        name: 'Správa sľubov',
+      }),
+  )
+})
+
+test('the admin can open the promise import page', async () => {
+  openAs(
+      admin({ totp_enabled: true }),
+      '#/admin/sluby/import',
+  )
+
+  assert.ok(
+      await screen.findByRole('heading', {
+        name: 'Import sľubov',
+      }),
+  )
+})
+
+test('the political scientist cannot access promise import', async () => {
+  openAs(politolog(), '#/admin/sluby')
+
+  await screen.findByRole('table', {
+    name: 'Sľuby v redakcii',
+  })
+
+  assert.equal(
+      screen.queryByRole('link', {
+        name: 'Importovať sľuby',
+      }),
+      null,
+  )
+
+  cleanup()
+
+  const { adminBackend } = openAs(
+      politolog(),
+      '#/admin/sluby/import',
+  )
+
+  await screen.findByText('Sem nemáš prístup')
+
+  assert.equal(
+      screen.queryByRole('heading', {
+        name: 'Import sľubov',
+      }),
+      null,
+  )
+  assert.deepEqual(adminBackend.calls, [])
+})
