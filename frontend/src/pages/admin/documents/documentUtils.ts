@@ -7,6 +7,11 @@ import { pluralize } from '../../../lib/plural'
 
 export type DocumentKindFilter = DocumentKind | 'all'
 
+export type DocumentListFilters = {
+    query: string
+    kind: DocumentKindFilter
+}
+
 const dateFormatter = new Intl.DateTimeFormat('sk-SK', {
     day: 'numeric',
     month: 'numeric',

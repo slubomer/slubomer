@@ -1,4 +1,3 @@
-
 import './dom.ts'
 
 import assert from 'node:assert/strict'
@@ -30,6 +29,12 @@ import {
     type Account,
 } from './admin-fakes.ts'
 
+import {
+    documentHref,
+    documentsHref,
+    documentsRoute,
+} from '../src/pages/admin/documents/documentRoutes.ts'
+
 // --- Test setup -------------------------------------------------
 
 function openDocuments(
@@ -37,6 +42,7 @@ function openDocuments(
     options: {
         rows?: readonly DocumentOut[]
         failure?: ApiError
+        hash?: string
     } = {},
 ) {
     const backend = fakeBackend(
@@ -61,7 +67,7 @@ function openDocuments(
         adminBackend.failNext(options.failure)
     }
 
-    openAt('#/admin/dokumenty')
+    openAt(options.hash ?? documentsHref)
 
     render(
         <AdminApp
@@ -389,5 +395,322 @@ test('an expired session while loading documents returns to login', async () => 
     assert.deepEqual(
         adminBackend.calls,
         ['documents'],
+    )
+})
+
+
+// --- Document detail --------------------------------------------
+
+test('document routes distinguish list, detail and invalid addresses', () => {
+    assert.deepEqual(
+        documentsRoute('#/admin/dokumenty'),
+        { view: 'list' },
+    )
+
+    assert.deepEqual(
+        documentsRoute('#/admin/dokumenty/10'),
+        { view: 'detail', id: 10 },
+    )
+
+    assert.equal(
+        documentHref(10),
+        '#/admin/dokumenty/10',
+    )
+
+    for (const hash of [
+        '#/admin/dokumenty/abc',
+        '#/admin/dokumenty/0',
+        '#/admin/dokumenty/-1',
+        '#/admin/dokumenty/10/test',
+        '#/admin/dokumenty/99999999999999999999',
+    ]) {
+        assert.deepEqual(
+            documentsRoute(hash),
+            { view: 'unknown' },
+        )
+    }
+})
+
+test('opening a document and returning preserves list filters', async () => {
+    const { user, adminBackend } = openDocuments()
+
+    await documentTable()
+
+    await user.type(
+        screen.getByRole('searchbox', {
+            name: 'Hľadať dokument',
+        }),
+        'SMER',
+    )
+
+    await user.selectOptions(
+        screen.getByLabelText('Typ dokumentu'),
+        'program',
+    )
+
+    assert.ok(
+        screen.getByText('Zobrazené: 1 dokument'),
+    )
+
+    await user.click(
+        screen.getByRole('link', {
+            name: documents[0].title,
+        }),
+    )
+
+    assert.ok(
+        await screen.findByRole('heading', {
+            level: 1,
+            name: documents[0].title,
+        }),
+    )
+
+    assert.equal(
+        window.location.hash,
+        documentHref(documents[0].id),
+    )
+
+    await user.click(
+        screen.getByRole('link', {
+            name: 'Späť na zoznam dokumentov',
+        }),
+    )
+
+    await documentTable()
+
+    assert.equal(
+        (
+            screen.getByRole('searchbox', {
+                name: 'Hľadať dokument',
+            }) as HTMLInputElement
+        ).value,
+        'SMER',
+    )
+
+    assert.equal(
+        (
+            screen.getByLabelText(
+                'Typ dokumentu',
+            ) as HTMLSelectElement
+        ).value,
+        'program',
+    )
+
+    assert.ok(
+        screen.getByText('Zobrazené: 1 dokument'),
+    )
+
+    assert.deepEqual(
+        adminBackend.calls,
+        ['documents', 'documents', 'documents'],
+    )
+})
+
+test('the political scientist can open a document directly', async () => {
+    const { adminBackend } = openDocuments(
+        politolog(),
+        {
+            hash: documentHref(documents[0].id),
+        },
+    )
+
+    await screen.findByRole('heading', {
+        level: 1,
+        name: documents[0].title,
+    })
+
+    const details = screen.getByRole('region', {
+        name: 'Informácie o dokumente',
+    })
+
+    assert.ok(
+        within(details).getByText('Volebný program'),
+    )
+
+    assert.ok(
+        within(details).getByText('10'),
+    )
+
+    assert.ok(
+        within(details).getByText('1. 8. 2023'),
+    )
+
+    const link = within(details).getByRole('link', {
+        name: `Otvoriť zdroj: ${documents[0].title} (nové okno)`,
+    })
+
+    assert.equal(
+        link.getAttribute('href'),
+        documents[0].url,
+    )
+
+    assert.equal(
+        link.getAttribute('target'),
+        '_blank',
+    )
+
+    assert.deepEqual(
+        adminBackend.calls,
+        ['documents'],
+    )
+})
+
+test('a document without a source URL shows an explanation', async () => {
+    openDocuments(
+        redaktor(),
+        {
+            hash: documentHref(documents[1].id),
+        },
+    )
+
+    await screen.findByRole('heading', {
+        level: 1,
+        name: documents[1].title,
+    })
+
+    const details = screen.getByRole('region', {
+        name: 'Informácie o dokumente',
+    })
+
+    assert.ok(
+        within(details).getByText(
+            'Dokument nemá uvedenú URL adresu.',
+        ),
+    )
+
+    assert.equal(
+        within(details).queryByRole('link'),
+        null,
+    )
+})
+
+test('unsafe source URLs are not clickable in a document detail', async () => {
+    const unsafe: DocumentOut = {
+        id: 40,
+        kind: 'web',
+        title: 'Neplatný zdroj',
+        url: 'javascript:alert(1)',
+        published_at: null,
+    }
+
+    openDocuments(
+        redaktor(),
+        {
+            rows: [unsafe],
+            hash: documentHref(unsafe.id),
+        },
+    )
+
+    await screen.findByRole('heading', {
+        level: 1,
+        name: unsafe.title,
+    })
+
+    const details = screen.getByRole('region', {
+        name: 'Informácie o dokumente',
+    })
+
+    assert.ok(
+        within(details).getByText(
+            'Dokument nemá platnú URL adresu.',
+        ),
+    )
+
+    assert.equal(
+        within(details).queryByRole('link'),
+        null,
+    )
+
+    assert.ok(
+        within(details).getByText('Neuvedený'),
+    )
+})
+
+test('a missing document offers a return to the registry', async () => {
+    const { user, adminBackend } = openDocuments(
+        redaktor(),
+        {
+            hash: documentHref(9999),
+        },
+    )
+
+    assert.ok(
+        await screen.findByText(
+            'Dokument sa nenašiel',
+        ),
+    )
+
+    assert.deepEqual(
+        adminBackend.calls,
+        ['documents'],
+    )
+
+    await user.click(
+        screen.getByRole('button', {
+            name: 'Na zoznam dokumentov',
+        }),
+    )
+
+    assert.ok(await documentTable())
+
+    assert.equal(
+        window.location.hash,
+        documentsHref,
+    )
+})
+
+test('an invalid document address does not call the backend', async () => {
+    const { adminBackend } = openDocuments(
+        redaktor(),
+        {
+            hash: '#/admin/dokumenty/abc',
+        },
+    )
+
+    assert.ok(
+        await screen.findByText(
+            'Dokument sa nenašiel',
+        ),
+    )
+
+    assert.deepEqual(
+        adminBackend.calls,
+        [],
+    )
+})
+
+test('a failed document detail request can be retried', async () => {
+    const { user, adminBackend } = openDocuments(
+        redaktor(),
+        {
+            hash: documentHref(documents[0].id),
+
+            failure: new ApiError(
+                'Server je nedostupný.',
+                { kind: 'network' },
+            ),
+        },
+    )
+
+    await screen.findByText(
+        'Dokument sa nepodarilo načítať',
+    )
+
+    await user.click(
+        screen.getByRole('button', {
+            name: 'Skúsiť znova',
+        }),
+    )
+
+    assert.ok(
+        await screen.findByRole('heading', {
+            level: 1,
+            name: documents[0].title,
+        }),
+    )
+
+    assert.deepEqual(
+        adminBackend.calls,
+        ['documents', 'documents'],
     )
 })

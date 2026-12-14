@@ -1,5 +1,4 @@
-
-import { useState } from 'react'
+import { documentHref } from './documentRoutes'
 import {
     ArrowTopRightOnSquareIcon,
     DocumentTextIcon,
@@ -37,6 +36,7 @@ import {
     pluralDocuments,
     safeDocumentUrl,
     type DocumentKindFilter,
+    type DocumentListFilters,
 } from './documentUtils'
 
 // --- Document type filter ---------------------------------------
@@ -103,9 +103,12 @@ const columns: DataTableColumn<DocumentOut>[] = [
             className="size-5 shrink-0 text-brand"
         />
 
-        <span className="font-semibold break-words text-ink">
-          {document.title}
-        </span>
+        <a
+            href={documentHref(document.id)}
+            className="min-w-0 break-words font-semibold text-ink underline-offset-4 hover:text-brand hover:underline"
+        >
+            {document.title}
+        </a>
       </span>
         ),
     },
@@ -138,15 +141,22 @@ const columns: DataTableColumn<DocumentOut>[] = [
 
 // --- Document table ---------------------------------------------
 
+
+type DocumentFilterProps = {
+    filters: DocumentListFilters
+    onFiltersChange: (
+        filters: DocumentListFilters,
+    ) => void
+}
+
 function DocumentTable({
                            documents,
+                           filters,
+                           onFiltersChange,
                        }: {
     documents: readonly DocumentOut[]
-}) {
-    const [query, setQuery] = useState('')
-
-    const [kind, setKind] =
-        useState<DocumentKindFilter>('all')
+} & DocumentFilterProps) {
+    const { query, kind } = filters
 
     const shown = filterDocuments(
         documents,
@@ -158,8 +168,10 @@ function DocumentTable({
         query !== '' || kind !== 'all'
 
     function clearFilters() {
-        setQuery('')
-        setKind('all')
+        onFiltersChange({
+            query: '',
+            kind: 'all',
+        })
     }
 
     return (
@@ -169,7 +181,12 @@ function DocumentTable({
                     label="Hľadať dokument"
                     placeholder="Názov dokumentu..."
                     value={query}
-                    onChange={setQuery}
+                    onChange={query =>
+                        onFiltersChange({
+                            ...filters,
+                            query,
+                        })
+                    }
                     className="w-full sm:flex-1"
                 />
 
@@ -177,7 +194,12 @@ function DocumentTable({
                     label="Typ dokumentu"
                     options={kindOptions}
                     value={kind}
-                    onChange={setKind}
+                    onChange={kind =>
+                        onFiltersChange({
+                            ...filters,
+                            kind,
+                        })
+                    }
                     className="w-full sm:w-64"
                 />
             </div>
@@ -221,7 +243,11 @@ function DocumentTable({
 // --- Document list page -----------------------------------------
 
 /** Document registry available to all editorial roles. */
-export function DocumentListPage() {
+
+/** Document registry available to all editorial roles. */
+export function DocumentListPage(
+    props: DocumentFilterProps,
+) {
     const documents = useAdminResource(
         (api, signal) =>
             api.listDocuments({ signal }),
@@ -241,10 +267,14 @@ export function DocumentListPage() {
                     errorTitle="Dokumenty sa nepodarilo načítať"
                 >
                     {list => (
-                        <DocumentTable documents={list} />
+                        <DocumentTable
+                            documents={list}
+                            {...props}
+                        />
                     )}
                 </AdminResource>
             </div>
         </>
     )
 }
+
