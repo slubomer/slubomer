@@ -1,6 +1,6 @@
 import { PASSWORD_MIN_LENGTH } from '../../api/auth'
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function validateCredentials(email: string, password: string): { email?: string; password?: string } {
   const errors: { email?: string; password?: string } = {}

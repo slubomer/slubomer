@@ -6,6 +6,7 @@ import { DataTable, type DataTableColumn } from '../../../components/ui/DataTabl
 import { Select, type SelectOption } from '../../../components/ui/Select'
 import { formatDateTime } from '../../../lib/dates'
 import { pluralize } from '../../../lib/plural'
+import { userHref } from '../users/userRoutes'
 
 /** Slovak plural of "účet": 1 účet, 2–4 účty, 0 and 5+ účtov. */
 export function pluralAccounts(count: number): string {
@@ -27,10 +28,11 @@ function teamColumns(myId: number): DataTableColumn<TeamMember>[] {
       className: 'min-w-[220px]',
       cell: user => (
         <>
-          <span className="block font-semibold">
+          {/* The name opens the account: role, access and password. */}
+          <a href={userHref(user.id)} className="block font-semibold text-brand underline-offset-4 hover:underline">
             {user.name}
             {user.id === myId && <span className="font-normal text-muted"> (ty)</span>}
-          </span>
+          </a>
           <span className="block text-sm break-words text-muted">{user.email}</span>
         </>
       ),
@@ -51,7 +53,7 @@ function teamColumns(myId: number): DataTableColumn<TeamMember>[] {
       key: 'state',
       header: 'Stav',
       alignEnd: true,
-      cell: user => (user.is_active ? <Badge>Aktívny</Badge> : <Badge tone="neutral">Deaktivovaný</Badge>),
+      cell: user => (user.is_active ? <Badge>Aktívny</Badge> : <Badge tone="danger">Deaktivovaný</Badge>),
     },
   ]
 }
