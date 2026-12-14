@@ -115,6 +115,65 @@ export type PromiseCreateInput = {
 /** `PromiseUpdate`: only the sent fields change. Changing a filled-in quote or page needs `reason`. */
 export type PromiseUpdateInput = Partial<PromiseCreateInput> & { reason?: string }
 
+
+// --- Promise import (schemas/promise_import.py) ------------------
+
+export type PromiseImportVote = {
+  faza: string
+  vysledok: string
+  strana_za: number
+  clenov_strany: number
+  celkom_za: number
+  pritomnych: number
+}
+
+export type PromiseImportEvidence = {
+  typ: 'hlasovanie' | 'web'
+  zdroj: string
+  datum?: string | null
+  hlasovanie?: PromiseImportVote | null
+}
+
+export type PromiseImportItem = {
+  strana: string
+  nazov: string
+  telo: string
+  citacia?: string | null
+  strana_programu?: number | null
+  zdroj?: string | null
+  program_url?: string | null
+  tema?: string | null
+  typ?: PromiseType | null
+  stav?:
+      | 'splnene'
+      | 'ciastocne'
+      | 'porusene'
+      | 'nesplnene'
+      | 'nedostatok_informacii'
+      | null
+  zdovodnenie?: string | null
+  confidence?: number | null
+  vyhodnotenie?: PromiseImportEvidence[]
+}
+
+export type PromiseImportFile = {
+  meta?: Record<string, unknown> & {
+    schema_verzia?: string | null
+    generovane_ai?: boolean
+    aktualizovane?: string | null
+  }
+  sluby: PromiseImportItem[]
+}
+
+export type PromiseImportResult = {
+  created: number
+  updated: number
+  skipped: number
+  verdicts: number
+  evidence: number
+}
+
+
 /** `CategoryAdminOut` (`GET /admin/categories`). */
 export type CategoryAdmin = CategoryOut & { id: number }
 
@@ -153,6 +212,17 @@ export function createAdminApi(client: ApiClient = createSessionClient()) {
 
     /** `POST /admin/promises` – a new draft. Editor only. */
     createPromise: (input: PromiseCreateInput) => client.post<PromiseAdminDetail>('/admin/promises', input),
+
+    /** POST /admin/promises/import – imports promises, verdicts and evidence. */
+    importPromises: (
+        input: PromiseImportFile,
+        options?: CallOptions,
+    ) =>
+        client.post<PromiseImportResult>(
+            '/admin/promises/import',
+            input,
+            options,
+        ),
 
     /** `PATCH /admin/promises/{id}` – only the sent fields. Editor only. */
     updatePromise: (id: number, input: PromiseUpdateInput) => client.patch<PromiseAdminDetail>(`/admin/promises/${id}`, input),
