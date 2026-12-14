@@ -1,13 +1,14 @@
 import './dom.ts'
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, test } from 'node:test'
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError } from '../src/api/errors.ts'
 import { DataTable } from '../src/components/ui/DataTable.tsx'
 import { ScrollArea } from '../src/components/ui/ScrollArea.tsx'
 import { AdminApp } from '../src/pages/admin/AdminApp.tsx'
 import { describeChanges } from '../src/pages/admin/promises/ChangeHistory.tsx'
+import { commentError } from '../src/pages/admin/promises/PromiseComments.tsx'
 import { formValuesFrom, needsReason, promiseFormErrorsFromApi, toUpdateInput, validatePromiseForm } from '../src/pages/admin/promises/promiseForm.ts'
 import {
   adminPromisesHref,
@@ -529,7 +530,7 @@ test('the political scientist adds a comment; an empty one is not sent', async (
   await user.clear(field)
   await user.type(field, 'Hranica obratu sedí s programom.')
   await user.click(within(comments()).getByRole('button', { name: 'Pridať komentár' }))
-  await within(comments()).findByText('Komentár je pridaný.')
+  await within(comments()).findByText('Komentár je pridaný. Sľub je teraz dovysvetlený.')
   await within(comments()).findByText('Hranica obratu sedí s programom.')
   // Jana's own comment: her name, "(ty)" and the account type.
   assert.ok(within(comments()).getByText('Jana'))
@@ -578,4 +579,63 @@ test("the editor reads comments but cannot write; the admin may change anyone's"
   await within(await screen.findByRole('region', { name: 'Komentáre politológov' })).findByText('Cudzí komentár.')
   assert.equal(within(comments()).getAllByRole('button', { name: /^Upraviť komentár/ }).length, 2)
   assert.ok(within(comments()).getByText(/s označením „redakcia“/))
+})
+
+// --- F-15: the "dovysvetlený" flag and comment validation --------------------------------
+
+const explainedBadge = () => screen.queryByText('Dovysvetlený', { selector: 'span' })
+
+test('a political scientist\'s first comment makes the promise "dovysvetlený"; deleting it takes that back', async () => {
+  const { user } = openAs(politolog(), '#/admin/sluby/2')
+  await screen.findByRole('heading', { level: 1, name: 'Nižšie dane pre živnostníkov' })
+  assertAbsent(explainedBadge(), 'The "Dovysvetlený" badge')
+  assert.ok(within(comments()).getByText(/Sľub zatiaľ nie je dovysvetlený/))
+  // Commenting is not verifying.
+  assert.ok(within(comments()).getByText(/Verdikt tým nie je overený ani zmenený/))
+
+  await user.type(within(comments()).getByRole('textbox', { name: /^Nový komentár/ }), 'Vysvetlenie pre verejnosť.')
+  await user.click(within(comments()).getByRole('button', { name: 'Pridať komentár' }))
+  await within(comments()).findByText('Komentár je pridaný. Sľub je teraz dovysvetlený.')
+  await waitFor(() => assert.ok(explainedBadge()))
+  assert.ok(within(comments()).getByText('Sľub je dovysvetlený – má komentár politológa.'))
+
+  await user.click(within(comments()).getByRole('button', { name: /^Zmazať komentár/ }))
+  await user.click(within(await screen.findByRole('dialog', { name: 'Zmazať komentár?' })).getByRole('button', { name: 'Zmazať' }))
+  await within(comments()).findByText('Komentár je zmazaný. Sľub už nie je dovysvetlený.')
+  await waitFor(() => assertAbsent(explainedBadge(), 'The "Dovysvetlený" badge after deleting'))
+})
+
+test("an admin's comment does not make the promise \"dovysvetlený\"", async () => {
+  const { user } = openAs(admin({ totp_enabled: true }), '#/admin/sluby/2')
+  const field = await screen.findByRole('textbox', { name: /^Nový komentár/ })
+  assert.ok(within(comments()).getByText(/Komentár administrátora sľub nedovysvetľuje/))
+  await user.type(field, 'Poznámka redakcie.')
+  await user.click(within(comments()).getByRole('button', { name: 'Pridať komentár' }))
+  await within(comments()).findByText('Komentár je pridaný.')
+  await within(comments()).findByText('Poznámka redakcie.')
+  assertAbsent(explainedBadge(), 'The "Dovysvetlený" badge')
+  assert.ok(within(comments()).getByText(/Sľub zatiaľ nie je dovysvetlený/))
+})
+
+test('comment text: a character counter, the 5000 limit and the same rules as the backend', async () => {
+  assert.equal(commentError('   '), 'Napíš text komentára.')
+  assert.equal(commentError('x'.repeat(5000)), null)
+  assert.match(commentError('x'.repeat(5001)) ?? '', /^Komentár môže mať najviac 5\s000 znakov\.$/)
+
+  const { adminBackend, user } = openAs(politolog(), '#/admin/sluby/2')
+  const field = await screen.findByRole('textbox', { name: /^Nový komentár/ })
+  await user.type(field, 'Ahoj')
+  const counter = within(comments()).getByText(/^4 \/ 5\s000 znakov$/)
+  // The count is part of the field's description.
+  assert.ok(field.getAttribute('aria-describedby')?.split(' ').includes(counter.id))
+
+  fireEvent.change(field, { target: { value: 'x'.repeat(5000) } })
+  assert.ok(within(comments()).getByText(/^5\s000 \/ 5\s000 znakov$/))
+  assert.ok(within(comments()).getByText(/^Dosiahnutý limit 5\s000 znakov\.$/))
+
+  // Longer text (the browser limit is bypassed here) is not sent.
+  fireEvent.change(field, { target: { value: 'x'.repeat(5001) } })
+  await user.click(within(comments()).getByRole('button', { name: 'Pridať komentár' }))
+  assert.ok(within(comments()).getByText(/^Komentár môže mať najviac 5\s000 znakov\.$/))
+  assert.equal(adminBackend.calls.includes('comment 2'), false)
 })

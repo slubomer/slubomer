@@ -9,6 +9,15 @@ export function commentRoleLabel(comment: Pick<CommentAdmin, 'author_role'>): st
   return roleLabels[comment.author_role] ?? comment.author_role.charAt(0).toUpperCase() + comment.author_role.slice(1)
 }
 
+/**
+ * Is the promise "dovysvetlený"? Yes once a political scientist has commented on it; an admin's
+ * comment (role "redakcia") does not count. The same rule as `_EXPLAINED` in promise_service.py,
+ * which the public web shows; the admin API sends only the comments, so it is worked out here.
+ */
+export function isExplained(comments: readonly Pick<CommentAdmin, 'author_role'>[]): boolean {
+  return comments.some(comment => comment.author_role === 'politológ')
+}
+
 /** "Jana Kováčová" → "JK", for the round avatar next to a comment. */
 export function initials(name: string): string {
   const letters = name

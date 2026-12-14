@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { PencilSquareIcon, TrashIcon } from '@heroicons/react/20/solid'
+import { ChatBubbleLeftRightIcon, CheckCircleIcon, PencilSquareIcon, TrashIcon } from '@heroicons/react/20/solid'
 import type { CommentAdmin, PromiseAdminDetail } from '../../../api/admin'
 import { useCurrentUser } from '../../../auth/AuthProvider'
 import { Badge } from '../../../components/ui/Badge'
@@ -8,15 +8,25 @@ import { ConfirmDialog } from '../../../components/ui/ConfirmDialog'
 import { ScrollArea } from '../../../components/ui/ScrollArea'
 import { Notice } from '../../../components/ui/Notice'
 import { Textarea } from '../../../components/ui/Textarea'
+import { cx } from '../../../lib/cx'
 import { formatDateTime } from '../../../lib/dates'
 import { canChangeComment, canCommentPromises } from '../adminAccess'
 import { useAdminAction } from '../useAdminAction'
-import { commentRoleLabel, initials, useCommentAuthors } from './commentAuthors'
+import { commentRoleLabel, initials, isExplained, useCommentAuthors } from './commentAuthors'
 
 /** Limit of `CommentWrite` in backend/app/schemas/admin.py. */
 export const COMMENT_MAX = 5000
 
 const emptyText = 'Napíš text komentára.'
+const tooLongText = `Komentár môže mať najviac ${new Intl.NumberFormat('sk-SK').format(COMMENT_MAX)} znakov.`
+
+/** Same checks as the backend (`CommentWrite`): not only spaces, at most 5000 characters. */
+export function commentError(text: string): string | null {
+  const value = text.trim()
+  if (!value) return emptyText
+  if (value.length > COMMENT_MAX) return tooLongText
+  return null
+}
 
 type PromiseCommentsProps = {
   promise: PromiseAdminDetail
@@ -50,6 +60,7 @@ export function PromiseComments({ promise, onChanged }: PromiseCommentsProps) {
   const [deleting, setDeleting] = useState<CommentAdmin | null>(null)
   const remove = useAdminAction((api, comment: CommentAdmin) => api.deleteComment(promise.id, comment.id))
   const authors = useCommentAuthors(promise.comments, user)
+  const explained = isExplained(promise.comments)
 
   /** Focus goes to the message when the control that had it disappears (deleted comment, closed editor). */
   const announce = (message: string, focus: boolean) => {
@@ -61,13 +72,21 @@ export function PromiseComments({ promise, onChanged }: PromiseCommentsProps) {
     if (!deleting) return
     if (await remove.run(deleting)) {
       setDeleting(null)
-      announce('Komentár je zmazaný.', true)
+      const lastExplaining = deleting.author_role === 'politológ' && promise.comments.filter(comment => comment.author_role === 'politológ').length === 1
+      announce(lastExplaining ? 'Komentár je zmazaný. Sľub už nie je dovysvetlený.' : 'Komentár je zmazaný.', true)
       onChanged()
     }
   }
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="text-sm">
+        <p className={cx('flex items-center gap-1.5 font-semibold', explained ? 'text-leaf-ink' : 'text-muted')}>
+          {explained ? <CheckCircleIcon aria-hidden="true" className="size-5 shrink-0" /> : <ChatBubbleLeftRightIcon aria-hidden="true" className="size-5 shrink-0" />}
+          {explained ? 'Sľub je dovysvetlený – má komentár politológa.' : 'Sľub zatiaľ nie je dovysvetlený. Dovysvetlí ho prvý komentár politológa.'}
+        </p>
+        <p className="mt-1 text-muted">Komentár je doplňujúce vysvetlenie pre verejnosť. Verdikt tým nie je overený ani zmenený.</p>
+      </div>
       {status && (
         <div ref={statusRef} tabIndex={-1} className="rounded-2xl outline-none">
           <Notice tone="success" role="status">
@@ -146,7 +165,10 @@ export function PromiseComments({ promise, onChanged }: PromiseCommentsProps) {
           publicRole={user.role === 'admin' ? 'redakcia' : 'politológ'}
           onAdded={() => {
             scrollToEnd.current = true
-            announce('Komentár je pridaný.', false)
+            announce(
+              user.role === 'overovatel' && !explained ? 'Komentár je pridaný. Sľub je teraz dovysvetlený.' : 'Komentár je pridaný.',
+              false,
+            )
             onChanged()
           }}
         />
@@ -204,8 +226,9 @@ function NewComment({ promiseId, publicRole, onAdded }: { promiseId: number; pub
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     const value = text.trim()
-    if (!value) {
-      setError(emptyText)
+    const problem = commentError(text)
+    if (problem) {
+      setError(problem)
       textRef.current?.focus()
       return
     }
@@ -221,7 +244,12 @@ function NewComment({ promiseId, publicRole, onAdded }: { promiseId: number; pub
       <Textarea
         ref={textRef}
         label="Nový komentár"
-        hint={`Zobrazí sa na verejnom webe s označením „${publicRole}“, bez tvojho mena.`}
+        hint={
+          publicRole === 'redakcia'
+            ? 'Zobrazí sa na verejnom webe s označením „redakcia“, bez tvojho mena. Komentár administrátora sľub nedovysvetľuje.'
+            : `Zobrazí sa na verejnom webe s označením „${publicRole}“, bez tvojho mena.`
+        }
+        showCount
         value={text}
         onChange={event => {
           setText(event.target.value)
@@ -253,8 +281,9 @@ function EditComment({ promiseId, comment, onCancel, onSaved }: { promiseId: num
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     const value = text.trim()
-    if (!value) {
-      setError(emptyText)
+    const problem = commentError(text)
+    if (problem) {
+      setError(problem)
       textRef.current?.focus()
       return
     }
@@ -267,6 +296,7 @@ function EditComment({ promiseId, comment, onCancel, onSaved }: { promiseId: num
       <Textarea
         ref={textRef}
         label="Upraviť komentár"
+        showCount
         value={text}
         onChange={event => {
           setText(event.target.value)

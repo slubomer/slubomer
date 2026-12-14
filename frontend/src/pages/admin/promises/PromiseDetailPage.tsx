@@ -22,6 +22,7 @@ import { useAdminResource } from '../useAdminResource'
 import { ChangeHistory } from './ChangeHistory'
 import { REASON_MAX, REASON_MIN } from './promiseForm'
 import { PromiseNotFound } from './PromiseNotFound'
+import { isExplained } from './commentAuthors'
 import { PromiseComments } from './PromiseComments'
 import { DocumentLink, EvidenceList, VerdictList } from './PromiseRecords'
 import { adminPromisesListLocation, editPromiseHref } from './promiseRoutes'
@@ -102,6 +103,8 @@ export function PromiseDetailPage({ id }: { id: number }) {
                 <AdminPageTitle title={data.title}>
                   <span className="flex flex-wrap items-center gap-2">
                     <Badge tone={state.tone}>{state.label}</Badge>
+                    {/* A political scientist commented on it; changes as soon as a comment is added or deleted. */}
+                    {isExplained(data.comments) && <Badge tone="neutral">Dovysvetlený</Badge>}
                     <span>{data.subject.name}</span>
                     {data.ai_generated && (
                       <span className="inline-flex items-center gap-1">
