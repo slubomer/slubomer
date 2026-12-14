@@ -34,10 +34,10 @@ function openAs(account: Account, hash: string, promises = samplePromises(), tea
 
 const table = () => screen.findByRole('table', { name: 'Sľuby v redakcii' })
 const rowTitles = () =>
-  within(screen.getByRole('table', { name: 'Sľuby v redakcii' }))
-    .getAllByRole('row')
-    .slice(1)
-    .map(row => within(row).queryAllByRole('cell')[0]?.querySelector('a')?.textContent ?? row.textContent)
+    within(screen.getByRole('table', { name: 'Sľuby v redakcii' }))
+        .getAllByRole('row')
+        .slice(1)
+        .map(row => within(row).queryAllByRole('cell')[0]?.querySelector('a')?.textContent ?? row.textContent)
 const listShows = (titles: string[]) => waitFor(() => assert.deepEqual(rowTitles(), titles))
 
 beforeEach(() => openAt(''))
@@ -103,7 +103,7 @@ test('form rules: required fields, a reason only for changing a filled-in quote 
 
   // Backend errors: pydantic list → fields, the service's own text → the message.
   const list = promiseFormErrorsFromApi(
-    new ApiError('Údaje nie sú platné.', { kind: 'http', status: 422, detail: [{ loc: ['body', 'page'] }, { loc: ['body', 'document_id'] }] }),
+      new ApiError('Údaje nie sú platné.', { kind: 'http', status: 422, detail: [{ loc: ['body', 'page'] }, { loc: ['body', 'document_id'] }] }),
   )
   assert.deepEqual(list.fields, { page: 'Skontroluj túto hodnotu.', documentId: 'Skontroluj túto hodnotu.' })
   assert.equal(list.message, 'Niektoré údaje nie sú platné. Oprav označené polia.')
@@ -126,35 +126,35 @@ test('history entries read as Slovak field changes', () => {
     created_at: '2026-12-12T10:00:00Z',
   }
   assert.deepEqual(
-    describeChanges(entry, lookups).map(change => [change.label, change.before, change.after]),
-    [
-      ['Subjekt', null, null],
-      ['Kategória', 'Zdravotníctvo', 'Dane'],
-      ['Strana', '12', '14'],
-    ],
+      describeChanges(entry, lookups).map(change => [change.label, change.before, change.after]),
+      [
+        ['Subjekt', null, null],
+        ['Kategória', 'Zdravotníctvo', 'Dane'],
+        ['Strana', '12', '14'],
+      ],
   )
   assert.deepEqual(describeChanges({ ...entry, action: 'create' }, lookups), [])
 })
 
 test('DataTable cards on phones keep the table semantics', () => {
   render(
-    <DataTable
-      caption="Sľuby"
-      columns={[
-        { key: 'title', header: 'Sľub', primary: true, cell: (row: { id: number; title: string }) => row.title },
-        { key: 'id', header: 'Číslo', cell: row => row.id },
-      ]}
-      rows={[{ id: 7, title: 'Digitálny úrad' }]}
-      rowKey={row => row.id}
-      stackOnMobile
-    />,
+      <DataTable
+          caption="Sľuby"
+          columns={[
+            { key: 'title', header: 'Sľub', primary: true, cell: (row: { id: number; title: string }) => row.title },
+            { key: 'id', header: 'Číslo', cell: row => row.id },
+          ]}
+          rows={[{ id: 7, title: 'Digitálny úrad' }]}
+          rowKey={row => row.id}
+          stackOnMobile
+      />,
   )
   const grid = screen.getByRole('table', { name: 'Sľuby' })
   assert.deepEqual(
-    within(grid)
-      .getAllByRole('columnheader')
-      .map(cell => cell.textContent),
-    ['Sľub', 'Číslo'],
+      within(grid)
+          .getAllByRole('columnheader')
+          .map(cell => cell.textContent),
+      ['Sľub', 'Číslo'],
   )
   const [title, number] = within(grid).getAllByRole('cell')
   // The card label is only visual (the header already names the cell); the title has none.
@@ -172,15 +172,15 @@ test('ScrollArea shows three records and scrolls the rest', () => {
   }
   try {
     const list = (count: number) => (
-      <ScrollArea label="História zmien">
-        <ol>
-          {Array.from({ length: count }, (_, index) => (
-            <li key={index} data-index={index}>
-              Záznam {index + 1}
-            </li>
-          ))}
-        </ol>
-      </ScrollArea>
+        <ScrollArea label="História zmien">
+          <ol>
+            {Array.from({ length: count }, (_, index) => (
+                <li key={index} data-index={index}>
+                  Záznam {index + 1}
+                </li>
+            ))}
+          </ol>
+        </ScrollArea>
     )
     render(list(3))
     assertAbsent(screen.queryByRole('region', { name: 'História zmien' }), 'A scroll region for three records')
@@ -284,8 +284,8 @@ test('"Všetky" shows the whole list on one page, loading it 200 rows at a time'
   await hashIs('#/admin/sluby?na_stranke=vsetky')
   await waitFor(() => assert.equal(rowTitles().length, 450), { timeout: 5000 })
   assert.deepEqual(
-    adminBackend.calls.filter(call => call.includes('page_size=200')),
-    ['promises?page=1&page_size=200', 'promises?page=2&page_size=200', 'promises?page=3&page_size=200'],
+      adminBackend.calls.filter(call => call.includes('page_size=200')),
+      ['promises?page=1&page_size=200', 'promises?page=2&page_size=200', 'promises?page=3&page_size=200'],
   )
   assertAbsent(screen.queryByRole('navigation', { name: 'Stránkovanie' }), 'The paginator')
   assert.ok(screen.getByText('Nájdené: 450 sľubov'))
@@ -460,7 +460,9 @@ test('a save refused by the backend shows its message', async () => {
   await user.click(screen.getByRole('button', { name: 'Uložiť zmeny' }))
   const alert = await screen.findByRole('alert')
   assert.equal(alert.textContent, "Neznámy subjekt 'xyz'")
-  assertFocused(alert.parentElement, 'The error message')
+  await waitFor(() => {
+    assertFocused(alert.parentElement, 'The error message')
+  })
   assert.equal(window.location.hash, '#/admin/sluby/1/upravit')
 })
 
@@ -489,30 +491,30 @@ const comments = () => screen.getByRole('region', { name: 'Komentáre politológ
 
 /** The author line of each comment, in order: name and account type. */
 const authorLines = () =>
-  within(comments())
-    .getAllByRole('listitem')
-    .map(item => item.querySelector('p')?.textContent)
+    within(comments())
+        .getAllByRole('listitem')
+        .map(item => item.querySelector('p')?.textContent)
 
 test('each comment shows who wrote it: name and account type', async () => {
   const promises = withComments()
   promises[1].comments.push(
-    { id: 3, author_id: 1, author_role: 'redakcia', text: 'Doplnené redakciou.', created_at: '2026-12-03T10:00:00Z', updated_at: null },
-    { id: 4, author_id: 77, author_role: 'politológ', text: 'Autor sa nedá zistiť.', created_at: '2026-12-04T10:00:00Z', updated_at: null },
-    { id: 5, author_id: null, author_role: 'politológ', text: 'Autor má zmazaný účet.', created_at: '2026-12-05T10:00:00Z', updated_at: null },
+      { id: 3, author_id: 1, author_role: 'redakcia', text: 'Doplnené redakciou.', created_at: '2026-12-03T10:00:00Z', updated_at: null },
+      { id: 4, author_id: 77, author_role: 'politológ', text: 'Autor sa nedá zistiť.', created_at: '2026-12-04T10:00:00Z', updated_at: null },
+      { id: 5, author_id: null, author_role: 'politológ', text: 'Autor má zmazaný účet.', created_at: '2026-12-05T10:00:00Z', updated_at: null },
   )
   const team = [member(politolog({ id: 99, name: 'Marek Horváth' })), member(politolog()), member(admin({ totp_enabled: true }))]
   const { adminBackend } = openAs(redaktor(), '#/admin/sluby/2', promises, team)
   await within(await screen.findByRole('region', { name: 'Komentáre politológov' })).findByText('Marek Horváth')
   await waitFor(() =>
-    assert.deepEqual(authorLines(), [
-      'Marek HorváthPolitológ',
-      'JanaPolitológ',
-      'AdminAdministrátor',
-      // Not found in the audit log: the account type stands in for the name.
-      'Politológ',
-      // A deleted account: no name, the account type is still known.
-      'Zmazaný účetPolitológ',
-    ]),
+      assert.deepEqual(authorLines(), [
+        'Marek HorváthPolitológ',
+        'JanaPolitológ',
+        'AdminAdministrátor',
+        // Not found in the audit log: the account type stands in for the name.
+        'Politológ',
+        // A deleted account: no name, the account type is still known.
+        'Zmazaný účetPolitológ',
+      ]),
   )
   // One lookup per author, none for the deleted account.
   assert.deepEqual(adminBackend.calls.filter(call => call.startsWith('audit by')).sort(), ['audit by 1', 'audit by 2', 'audit by 77', 'audit by 99'])
@@ -566,8 +568,8 @@ test('the political scientist edits and deletes only their own comments', async 
   await within(comments()).findByText('Komentár je zmazaný.')
   await waitFor(() => assertAbsent(within(comments()).queryByText('Môj opravený komentár.'), 'The deleted comment'))
   assert.deepEqual(
-    adminBackend.promises[1].comments.map(comment => comment.id),
-    [1],
+      adminBackend.promises[1].comments.map(comment => comment.id),
+      [1],
   )
 })
 
@@ -1031,6 +1033,7 @@ test('cancelling the import confirmation sends no request', async () => {
   assert.ok(screen.getByText('sluby.json'))
 })
 
+
 test('confirming the import sends the selected data to the API', async () => {
   const { user, adminBackend } = await openReadyImport()
 
@@ -1074,12 +1077,20 @@ test('confirming the import sends the selected data to the API', async () => {
       ['import promises'],
   )
 
-  const button = screen.getByRole('button', {
-    name: 'Importovať sľuby',
-  }) as HTMLButtonElement
+  assert.equal(
+      screen.queryByRole('button', {
+        name: 'Importovať sľuby',
+      }),
+      null,
+  )
 
-  assert.equal(button.disabled, true)
+  assert.ok(
+      screen.getByRole('button', {
+        name: 'Importovať ďalší súbor',
+      }),
+  )
 })
+
 
 test('an import in progress prevents repeated submission', async () => {
   const { user, adminBackend } = await openReadyImport()
@@ -1275,6 +1286,277 @@ test('an expired session during import returns to login', async () => {
       await screen.findByText(
           'Platnosť prihlásenia vypršala. Prihlás sa znova.',
       ),
+  )
+
+  assert.deepEqual(
+      adminBackend.calls,
+      ['import promises'],
+  )
+})
+
+
+// --- Promise import results --------------------------------------
+
+test('successful import displays all returned statistics', async () => {
+  const { user, adminBackend } = await openReadyImport()
+
+  const originalImport = adminBackend.api.importPromises
+
+  const result: PromiseImportResult = {
+    created: 1,
+    updated: 0,
+    skipped: 0,
+    verdicts: 1,
+    evidence: 2,
+  }
+
+  adminBackend.api.importPromises = async (
+      input,
+      options,
+  ) => {
+    await originalImport(input, options)
+    return result
+  }
+
+  await user.click(
+      screen.getByRole('button', {
+        name: 'Importovať sľuby',
+      }),
+  )
+
+  const dialog = await screen.findByRole('dialog')
+
+  await user.click(
+      within(dialog).getByRole('button', {
+        name: 'Potvrdiť import',
+      }),
+  )
+
+  const results = await screen.findByRole('region', {
+    name: 'Výsledky importu',
+  })
+
+  const statistics = [
+    ['Vytvorené sľuby', '1'],
+    ['Aktualizované sľuby', '0'],
+    ['Preskočené sľuby', '0'],
+    ['Pridané verdikty', '1'],
+    ['Pridané dôkazy', '2'],
+  ]
+
+  for (const [label, value] of statistics) {
+    const term = within(results).getByText(label)
+
+    assert.equal(
+        term.nextElementSibling?.textContent,
+        value,
+    )
+  }
+
+  const link = within(results).getByRole('link', {
+    name: 'Zobraziť sľuby',
+  })
+
+  assert.equal(
+      link.getAttribute('href'),
+      '#/admin/sluby',
+  )
+
+  assert.deepEqual(
+      adminBackend.calls,
+      ['import promises'],
+  )
+
+  await user.click(link)
+
+  assert.ok(
+      await screen.findByRole('heading', {
+        name: 'Správa sľubov',
+      }),
+  )
+})
+
+test('importing another file clears previous results', async () => {
+  const { user, adminBackend } = await openReadyImport()
+
+  await user.click(
+      screen.getByRole('button', {
+        name: 'Importovať sľuby',
+      }),
+  )
+
+  const dialog = await screen.findByRole('dialog')
+
+  await user.click(
+      within(dialog).getByRole('button', {
+        name: 'Potvrdiť import',
+      }),
+  )
+
+  await screen.findByRole('region', {
+    name: 'Výsledky importu',
+  })
+
+  // The fake importer skips every promise by default.
+  assert.ok(
+      screen.getByText(
+          'Žiadny sľub nebol vytvorený ani aktualizovaný.',
+      ),
+  )
+
+  await user.click(
+      screen.getByRole('button', {
+        name: 'Importovať ďalší súbor',
+      }),
+  )
+
+  assert.equal(
+      screen.queryByRole('region', {
+        name: 'Výsledky importu',
+      }),
+      null,
+  )
+
+  assert.equal(
+      screen.queryByText('sluby.json'),
+      null,
+  )
+
+  const input = screen.getByLabelText(
+      'Vybrať JSON súbor',
+  ) as HTMLInputElement
+
+  assert.equal(input.value, '')
+  assert.equal(input.files?.length, 0)
+
+  await user.upload(
+      input,
+      createImportTestFile(
+          JSON.stringify({
+            sluby: [importTestPromise],
+          }),
+          'dalsi.json',
+      ),
+  )
+
+  await screen.findByText(
+      'Základná kontrola JSON úspešná.',
+  )
+
+  assert.ok(screen.getByText('dalsi.json'))
+
+  const button = screen.getByRole('button', {
+    name: 'Importovať sľuby',
+  }) as HTMLButtonElement
+
+  assert.equal(button.disabled, false)
+
+  assert.deepEqual(
+      adminBackend.calls,
+      ['import promises'],
+  )
+})
+
+test('import displays detailed backend validation errors', async () => {
+  const { user, adminBackend } = await openReadyImport()
+
+  adminBackend.failNext(
+      new ApiError('Požiadavka nie je platná.', {
+        kind: 'http',
+        status: 422,
+        detail: [
+          {
+            loc: [
+              'body',
+              'sluby',
+              0,
+              'strana_programu',
+            ],
+            type: 'greater_than_equal',
+            msg: 'Input should be greater than or equal to 1',
+            ctx: { ge: 1 },
+          },
+          {
+            loc: [
+              'body',
+              'sluby',
+              0,
+              'confidence',
+            ],
+            type: 'less_than_equal',
+            msg: 'Input should be less than or equal to 1',
+            ctx: { le: 1 },
+          },
+        ],
+      }),
+  )
+
+  await user.click(
+      screen.getByRole('button', {
+        name: 'Importovať sľuby',
+      }),
+  )
+
+  const dialog = await screen.findByRole('dialog')
+
+  await user.click(
+      within(dialog).getByRole('button', {
+        name: 'Potvrdiť import',
+      }),
+  )
+
+  await screen.findByText(
+      'Importný súbor obsahuje neplatné údaje.',
+  )
+
+  assert.ok(
+      screen.getByText('Sľub č. 1 – strana_programu'),
+  )
+
+  assert.ok(
+      screen.getByText('Hodnota musí byť aspoň 1.'),
+  )
+
+  assert.ok(
+      screen.getByText('Sľub č. 1 – confidence'),
+  )
+
+  assert.ok(
+      screen.getByText('Hodnota môže byť najviac 1.'),
+  )
+
+  assert.ok(screen.getByText('sluby.json'))
+
+  assert.equal(
+      screen.queryByRole('region', {
+        name: 'Výsledky importu',
+      }),
+      null,
+  )
+
+  const input = screen.getByLabelText(
+      'Vybrať JSON súbor',
+  )
+
+  await user.upload(
+      input,
+      createImportTestFile(
+          JSON.stringify({
+            sluby: [importTestPromise],
+          }),
+          'opraveny.json',
+      ),
+  )
+
+  await screen.findByText(
+      'Základná kontrola JSON úspešná.',
+  )
+
+  assert.equal(
+      screen.queryByText(
+          'Importný súbor obsahuje neplatné údaje.',
+      ),
+      null,
   )
 
   assert.deepEqual(

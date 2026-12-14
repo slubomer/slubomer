@@ -7,7 +7,11 @@ import {
     type PromiseImportResult,
 } from '../src/api/admin.ts'
 import { createSessionClient } from '../src/api/client.ts'
-import { parsePromiseImport } from '../src/pages/admin/promises/promiseImport.ts'
+import {
+    parsePromiseImport,
+    promiseImportIssuesFromApi,
+} from '../src/pages/admin/promises/promiseImport.ts'
+import { ApiError } from '../src/api/errors.ts'
 
 // --- API client ---------------------------------------------------
 
@@ -220,4 +224,151 @@ test('accepts UTF-8 files with a byte order mark', () => {
         parsePromiseImport('\uFEFF' + JSON.stringify(input)),
         { ok: true, data: input },
     )
+})
+
+
+// --- Backend import validation errors ----------------------------
+
+test('import validation errors identify the promise and field', () => {
+    const error = new ApiError('Invalid data', {
+        kind: 'http',
+        status: 422,
+        detail: [
+            {
+                loc: ['body', 'sluby', 1, 'strana_programu'],
+                msg: 'Input should be greater than or equal to 1',
+                type: 'greater_than_equal',
+                ctx: { ge: 1 },
+            },
+            {
+                loc: ['body', 'sluby', 3, 'confidence'],
+                msg: 'Input should be less than or equal to 1',
+                type: 'less_than_equal',
+                ctx: { le: 1 },
+            },
+        ],
+    })
+
+    assert.deepEqual(
+        promiseImportIssuesFromApi(error),
+        [
+            {
+                location: 'Sľub č. 2 – strana_programu',
+                message: 'Hodnota musí byť aspoň 1.',
+            },
+            {
+                location: 'Sľub č. 4 – confidence',
+                message: 'Hodnota môže byť najviac 1.',
+            },
+        ],
+    )
+})
+
+test('import errors support nested evidence fields', () => {
+    const error = new ApiError('Invalid data', {
+        kind: 'http',
+        status: 422,
+        detail: [
+            {
+                loc: [
+                    'body',
+                    'sluby',
+                    4,
+                    'vyhodnotenie',
+                    0,
+                    'zdroj',
+                ],
+                msg: 'Input should be a valid URL',
+                type: 'url_parsing',
+            },
+        ],
+    })
+
+    assert.deepEqual(
+        promiseImportIssuesFromApi(error),
+        [
+            {
+                location:
+                    'Sľub č. 5 – vyhodnotenie – položka č. 1 – zdroj',
+                message: 'Zadaj platnú URL adresu.',
+            },
+        ],
+    )
+})
+
+test('import errors preserve custom backend validation messages', () => {
+    const error = new ApiError('Invalid data', {
+        kind: 'http',
+        status: 422,
+        detail: [
+            {
+                loc: ['body', 'sluby', 0],
+                type: 'value_error',
+                msg: "Value error, pri poli 'stav' treba aj 'zdovodnenie'",
+            },
+            {
+                loc: ['body', 'meta', 'generovane_ai'],
+                type: 'bool_parsing',
+                msg: 'Input should be a valid boolean',
+            },
+            {
+                loc: ['body'],
+                type: 'unknown_type',
+                msg: 'Unknown validation error',
+            },
+        ],
+    })
+
+    assert.deepEqual(
+        promiseImportIssuesFromApi(error),
+        [
+            {
+                location: 'Sľub č. 1',
+                message: "pri poli 'stav' treba aj 'zdovodnenie'",
+            },
+            {
+                location: 'meta – generovane_ai',
+                message: 'Zadaj hodnotu true alebo false.',
+            },
+            {
+                location: 'Importný súbor',
+                message: 'Unknown validation error',
+            },
+        ],
+    )
+})
+
+test('import validation handles missing or malformed error details', () => {
+    const errors = [
+        null,
+        new Error('Unexpected error'),
+        new ApiError('Forbidden', {
+            kind: 'http',
+            status: 403,
+        }),
+        new ApiError('Server error', {
+            kind: 'http',
+            status: 500,
+        }),
+        new ApiError('Timeout', {
+            kind: 'timeout',
+        }),
+        new ApiError('Invalid file', {
+            kind: 'http',
+            status: 422,
+            detail: 'Neplatný súbor.',
+        }),
+        new ApiError('Invalid file', {
+            kind: 'http',
+            status: 422,
+            detail: [null, {}, 5, { msg: 12 }],
+        }),
+    ]
+
+    for (const error of errors) {
+        assert.deepEqual(
+            promiseImportIssuesFromApi(error),
+            [],
+        )
+    }
 })

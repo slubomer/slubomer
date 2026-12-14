@@ -15,7 +15,12 @@ import { canEditPromises } from '../adminAccess'
 import { AdminCard } from '../components/AdminCard'
 import { AdminPageTitle } from '../components/AdminPageTitle'
 import { NoAccessState } from '../components/NoAccessState'
-import { parsePromiseImport } from './promiseImport'
+import {
+    parsePromiseImport,
+    promiseImportIssuesFromApi,
+} from './promiseImport'
+
+import { PromiseImportResults } from './PromiseImportResults'
 import { adminPromisesListLocation } from './promiseRoutes'
 import { isApiError } from '../../../api/errors'
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog'
@@ -111,6 +116,7 @@ function PromiseImportForm() {
             action.error.status === 408 ||
             action.error.status >= 500
         )
+    const validationIssues = promiseImportIssuesFromApi(action.error)
 
     async function handleFileChange(
         event: ChangeEvent<HTMLInputElement>,
@@ -363,11 +369,44 @@ function PromiseImportForm() {
                                         </p>
                                     )}
 
-                                    {action.message && !outcomeUnknown && (
-                                        <Notice tone="error" role="alert">
-                                            {action.message}
-                                        </Notice>
+
+                                    {validationIssues.length > 0 && (
+                                        <div role="alert" className="space-y-3">
+                                            <Notice tone="error">
+                                                Importný súbor obsahuje neplatné údaje.
+                                            </Notice>
+
+                                            <p className="text-sm text-muted">
+                                                Oprav nasledujúce chyby v JSON súbore
+                                                a vyber opravený súbor.
+                                            </p>
+
+                                            <ul className="space-y-2">
+                                                {validationIssues.map((issue, index) => (
+                                                    <li
+                                                        key={`${issue.location}-${index}`}
+                                                        className="rounded-xl border border-line p-3"
+                                                    >
+                                                        <p className="break-words text-sm font-semibold">
+                                                            {issue.location}
+                                                        </p>
+
+                                                        <p className="mt-1 break-words text-sm text-muted">
+                                                            {issue.message}
+                                                        </p>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
                                     )}
+
+                                    {action.message &&
+                                        !outcomeUnknown &&
+                                        validationIssues.length === 0 && (
+                                            <Notice tone="error" role="alert">
+                                                {action.message}
+                                            </Notice>
+                                        )}
 
                                     {outcomeUnknown && (
                                         <Notice tone="warning" role="alert">
@@ -377,24 +416,24 @@ function PromiseImportForm() {
                                         </Notice>
                                     )}
 
-                                    {importResult !== null && (
-                                        <Notice tone="success" role="status">
-                                            Import bol úspešne dokončený.
-                                        </Notice>
+                                    {importResult !== null ? (
+                                        <PromiseImportResults
+                                            result={importResult}
+                                            onReset={removeFile}
+                                        />
+                                    ) : (
+                                        <div className="flex flex-wrap justify-end gap-3">
+                                            <Button
+                                                leftIcon={<ArrowUpTrayIcon />}
+                                                onClick={openConfirmation}
+                                                loading={action.busy}
+                                                disabled={outcomeUnknown}
+                                            >
+                                                Importovať sľuby
+                                            </Button>
+                                        </div>
                                     )}
 
-                                    <div className="flex flex-wrap justify-end gap-3">
-                                        <Button
-                                            leftIcon={<ArrowUpTrayIcon />}
-                                            onClick={openConfirmation}
-                                            loading={action.busy}
-                                            disabled={
-                                                importResult !== null || outcomeUnknown
-                                            }
-                                        >
-                                            Importovať sľuby
-                                        </Button>
-                                    </div>
 
                                 </>
                             )}
