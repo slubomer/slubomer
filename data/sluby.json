@@ -1,81 +1,4 @@
 {
- "meta": {
-  "schema_verzia": "2.0",
-  "generovane_ai": true,
-  "aktualizovane": "2026-12-15",
-  "kroky": [
-   {
-    "krok": "extrakcia",
-    "model": "claude-sonnet-5-5",
-    "skill": "extrakcia-politickych-slubov",
-    "datum_behu": "2026-11-26",
-    "rozsah": "všetkých 2020 sľubov, 7 strán (SMER, HLAS, KDH, OĽANO, SaS, PS, SNS), s doslovnou citáciou a stranou programu"
-   },
-   {
-    "krok": "vyhodnotenie_hlasovania",
-    "model": "claude-sonnet-5-5",
-    "skill": "vyhodnotenie-slubov",
-    "datum_behu": "2026-11-26",
-    "rozsah": "párovanie sľubov s hlasovaniami a zákonmi 9. obdobia NR SR podľa názvov zákonov; stav prepočítaný podľa pravidiel verzie 2.0"
-   },
-   {
-    "krok": "vyhodnotenie_web",
-    "model": "claude-sonnet-5-5",
-    "skill": "vyhodnotenie-slubov",
-    "datum_behu": "2026-11-26",
-    "rozsah": "webové dôkazy pre časť sľubov SMER, HLAS a SNS typu stavba a konkretny; ostatné sľuby webom neoverené"
-   },
-   {
-    "krok": "vyhodnotenie_registre",
-    "model": "claude-sonnet-5-5",
-    "skill": "vyhodnotenie-slubov",
-    "datum_behu": "2026-12-13",
-    "rozsah": "uznesenia vlády SR z 9. obdobia (rokovania.gov.sk, 164 rokovaní, 1 795 schválených bodov) spárované so sľubmi; dôkaz doplnený pri 16 sľuboch"
-   },
-   {
-    "krok": "doplnenie_program_url",
-    "model": "claude-sonnet-5-5",
-    "skill": "extrakcia-politickych-slubov",
-    "datum_behu": "2026-12-13",
-    "rozsah": "program_url doplnené pri 1684 sľuboch podľa overených odkazov v programy.json"
-   },
-   {
-    "krok": "oprava_strany_programu",
-    "model": "claude-sonnet-5-5",
-    "skill": "extrakcia-politickych-slubov",
-    "datum_behu": "2026-12-13",
-    "rozsah": "KDH: 20 sľubov so strana_programu prepočítanou podľa verzie PDF z kdh.sk (posun o 1 stranu v kapitolách Energetika a Digitalizácia); 5 citácií sa vo verzii z kdh.sk nenašlo"
-   },
-   {
-    "krok": "doplnenie_program_url",
-    "model": "claude-sonnet-5-5",
-    "skill": "extrakcia-politickych-slubov",
-    "datum_behu": "2026-12-13",
-    "rozsah": "program_url doplnené pri 336 sľuboch (Progresívne Slovensko, priamy odkaz na PDF)"
-   },
-   {
-    "krok": "odstranenie_sluborov",
-    "model": "claude-sonnet-5-5",
-    "skill": "extrakcia-politickych-slubov",
-    "datum_behu": "2026-12-13",
-    "rozsah": "odstránených 5 sľubov KDH, ktorých citácia sa nenašla vo verzii programu z kdh.sk (na pokyn používateľa)"
-   },
-   {
-    "krok": "vyhodnotenie_hlasovania",
-    "model": "claude-sonnet-5-5",
-    "skill": "vyhodnotenie-slubov",
-    "datum_behu": "2026-12-15",
-    "rozsah": "párovanie kandidátov (651 sľubov) so zákonmi 9. obdobia NR SR a uzneseniami vlády podľa obsahu; zhody s confidence pod 0.5 sa nezapisali"
-   },
-   {
-    "krok": "odstranenie_web_dokazov",
-    "model": "claude-sonnet-5-5",
-    "skill": "vyhodnotenie-slubov",
-    "datum_behu": "2026-12-15",
-    "rozsah": "odstránených 87 dôkazov typu web; 48 sľubov s len webovým dôkazom vrátených na nesplnene, 19 sľubov má aj dôkaz z hlasovania alebo uznesenia"
-   }
-  ]
- },
  "sluby": [
   {
    "strana": "SMER – slovenská sociálna demokracia",
@@ -1176,10 +1099,16 @@
    "program_url": "https://strana-hlas.sk/wp-content/uploads/2023/09/Program-silny-stat-priority.pdf",
    "tema": "Samospráva",
    "typ": "konkretny",
-   "stav": "nesplnene",
-   "zdovodnenie": "Nenašiel sa žiadny dôkaz o začatí plnenia v 9. období (hľadané: hlasovania NR SR, oficiálne registre). Pôvodný webový dôkaz bol odstránený, lebo sa sľuby na webe nehodnotia.",
-   "confidence": 0.7,
-   "vyhodnotenie": []
+   "stav": "ciastocne",
+   "zdovodnenie": "Zákon 271/2025 o podpore prioritných okresov (vyhlásený 2025-10-21, účinný od 2025-11-01) je konkrétny krok štátu; Národný plán odstránenia regionálnych rozdielov ani garantovaná 1 mld. eur ročne nie sú doložené.",
+   "confidence": 0.65,
+   "vyhodnotenie": [
+    {
+     "typ": "zakon",
+     "zdroj": "https://static.slov-lex.sk/static/SK/ZZ/2025/271/20251101.html",
+     "datum": "2025-10-21"
+    }
+   ]
   },
   {
    "strana": "HLAS – sociálna demokracia",
@@ -1481,10 +1410,16 @@
    "program_url": "https://strana-hlas.sk/wp-content/uploads/2023/09/Rezortny-program-HLAS.pdf",
    "tema": "Bývanie",
    "typ": "stavba",
-   "stav": "nesplnene",
-   "zdovodnenie": "Nenašiel sa žiadny dôkaz o začatí plnenia v 9. období (hľadané: hlasovania NR SR, oficiálne registre). Pôvodný webový dôkaz bol odstránený, lebo sa sľuby na webe nehodnotia.",
-   "confidence": 0.7,
-   "vyhodnotenie": []
+   "stav": "ciastocne",
+   "zdovodnenie": "Zákon 77/2025 (účinný od 17.4.2025) rozšíril štátom podporované nájomné bývanie o prestavané nebytové priestory; masívnejšie financovanie ako také nedoložené.",
+   "confidence": 0.65,
+   "vyhodnotenie": [
+    {
+     "typ": "zakon",
+     "zdroj": "https://static.slov-lex.sk/static/SK/ZZ/2025/77/vyhlasene_znenie.html",
+     "datum": "2025-04-17"
+    }
+   ]
   },
   {
    "strana": "HLAS – sociálna demokracia",
@@ -3051,10 +2986,16 @@
    "program_url": "https://strana-hlas.sk/wp-content/uploads/2023/09/Rezortny-program-HLAS.pdf",
    "tema": "Školstvo",
    "typ": "konkretny",
-   "stav": "nesplnene",
-   "zdovodnenie": "Nenašiel sa žiadny dôkaz o začatí plnenia v 9. období (hľadané: hlasovania NR SR, oficiálne registre). Pôvodný webový dôkaz bol odstránený, lebo sa sľuby na webe nehodnotia.",
-   "confidence": 0.7,
-   "vyhodnotenie": []
+   "stav": "ciastocne",
+   "zdovodnenie": "Zákon 191/2025 zvýšil tarify od 9/2025 a 1/2026, no platový automat je zatiaľ len v príprave (návrh do konca 2026).",
+   "confidence": 0.65,
+   "vyhodnotenie": [
+    {
+     "typ": "zakon",
+     "zdroj": "https://static.slov-lex.sk/static/SK/ZZ/2025/191/vyhlasene_znenie.html",
+     "datum": "2025-07-07"
+    }
+   ]
   },
   {
    "strana": "HLAS – sociálna demokracia",
@@ -3158,7 +3099,7 @@
    "typ": "konkretny",
    "stav": "ciastocne",
    "zdovodnenie": "Zákon 324/2025 (účinný od 2026-01-01) novelizoval odborné vzdelávanie (duálne vzdelávanie, centrá excelentnosti, prepojenie s praxou), ale plán podľa potrieb regiónov a rekvalifikácie nie sú doložené. Doplnený ďalší dôkaz: Vláda schválila 2025-08-20 uznesením č. 405/2025 bod „Návrh zákona, ktorým sa mení a dopĺňa zákon č. 61/2015 Z. z. o odbornom vzdelávaní a príprave a o zmene a dopl“; rieši len časť sľubu. Vláda schválila novelu zákona o odbornom vzdelávaní.",
-   "confidence": 0.7,
+   "confidence": 0.65,
    "vyhodnotenie": [
     {
      "typ": "hlasovanie",
@@ -3177,6 +3118,11 @@
      "typ": "uznesenie_vlady",
      "zdroj": "https://rokovania.gov.sk/RVL/Negotiation/1420",
      "datum": "2025-08-20"
+    },
+    {
+     "typ": "zakon",
+     "zdroj": "https://static.slov-lex.sk/static/SK/ZZ/2025/324/vyhlasene_znenie.html",
+     "datum": "2025-11-24"
     }
    ]
   },
@@ -4721,10 +4667,16 @@
    "program_url": "https://strana-hlas.sk/wp-content/uploads/2023/09/Rezortny-program-HLAS.pdf",
    "tema": "Doprava",
    "typ": "konkretny",
-   "stav": "nesplnene",
-   "zdovodnenie": "Nenašiel sa žiadny dôkaz o začatí plnenia v 9. období (hľadané: hlasovania NR SR, oficiálne registre). Pôvodný webový dôkaz bol odstránený, lebo sa sľuby na webe nehodnotia.",
-   "confidence": 0.7,
-   "vyhodnotenie": []
+   "stav": "ciastocne",
+   "zdovodnenie": "Zákon 335/2025 (účinný od 1. 1. 2026) zakotvil národný integrovaný cestovný lístok; pilotná prevádzka mala štartovať 1. 7. 2026, plná funkčnosť aplikácie až neskôr.",
+   "confidence": 0.65,
+   "vyhodnotenie": [
+    {
+     "typ": "zakon",
+     "zdroj": "https://static.slov-lex.sk/static/SK/ZZ/2025/335/20260101.html",
+     "datum": "2025-11-28"
+    }
+   ]
   },
   {
    "strana": "HLAS – sociálna demokracia",
