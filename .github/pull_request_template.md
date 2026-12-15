@@ -7,5 +7,5 @@
 - [ ] Closes #
 - [ ] Testy prechádzajú / pridal som nové
 - [ ] Žiadne heslá, API kľúče ani .env v commite
-- [ ] Ak meníš prompt alebo model: nová verzia + výsledok testu presnosti
+- [ ] Ak meníš skill alebo model: nová verzia (v `meta` výstupného JSON)
 - [ ] Ak meníš UI: stav nie je označený iba farbou (WCAG 2.1 AA)
