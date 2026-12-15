@@ -128,7 +128,7 @@ export type PromiseImportVote = {
 }
 
 export type PromiseImportEvidence = {
-  typ: 'hlasovanie' | 'web'
+  typ: 'hlasovanie' | 'uznesenie_vlady' | 'zmluva' | 'tender' | 'zakon' | 'web'
   zdroj: string
   datum?: string | null
   hlasovanie?: PromiseImportVote | null

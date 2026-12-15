@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
@@ -192,6 +193,41 @@ def test_import_stores_votes_and_web_pages_as_evidence(factory):
         assert vote.vote["strana_za"] == 20 and vote.quote is None
         assert web.document.kind == DocumentKind.WEB
         assert web.document.title == "teraz.sk" and web.vote is None
+
+
+@pytest.mark.parametrize(
+    ("typ", "kind", "title"),
+    [
+        ("uznesenie_vlady", DocumentKind.UZNESENIE, "Uznesenie vlády SR 20. 11. 2024"),
+        ("zmluva", DocumentKind.ZMLUVA, "Zmluva 20. 11. 2024"),
+        ("tender", DocumentKind.TENDER, "Verejné obstarávanie 20. 11. 2024"),
+        ("zakon", DocumentKind.ZAKON, "Zákon 20. 11. 2024"),
+    ],
+)
+def test_import_stores_official_documents_as_evidence(factory, typ, kind, title):
+    data = copy.deepcopy(FILE)
+    item = {"typ": typ, "zdroj": "https://example.com/dokument", "datum": "2024-11-20"}
+    data["sluby"][1]["vyhodnotenie"] = [item]
+
+    with factory() as db:
+        run(db, data)
+
+        evidence = db.scalar(select(Evidence))
+        assert (evidence.document.kind, evidence.document.title) == (kind, title)
+        assert evidence.vote is None
+        # An official document is enough for a public verdict, and it can be verified.
+        verdict = db.scalar(select(Verdict).where(Verdict.value == VerdictValue.SPLNENE))
+        assert verdict.state == VerdictState.PUBLIKOVANY
+        assert verdict_service.verify_problem(verdict.value, [evidence]) is None
+
+
+@pytest.mark.parametrize("typ", ["uznesenie_vlady", "zmluva", "tender", "zakon", "web"])
+def test_only_votes_may_have_vote_counts(typ):
+    data = copy.deepcopy(FILE)
+    data["sluby"][1]["vyhodnotenie"][0]["typ"] = typ  # keeps its "hlasovanie" object
+
+    with pytest.raises(ValidationError, match=f"dôkaz typu '{typ}' nemá pole 'hlasovanie'"):
+        PromiseImportFile.model_validate(data)
 
 
 def test_reimport_changes_nothing(factory):

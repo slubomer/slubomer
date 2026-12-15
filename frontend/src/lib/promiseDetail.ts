@@ -7,6 +7,7 @@ export const documentKindLabels: Record<DocumentKind, string> = {
   uznesenie: 'Uznesenie vlády',
   rozpocet: 'Štátny rozpočet',
   zmluva: 'Zmluva',
+  tender: 'Verejné obstarávanie',
   hlasovanie: 'Hlasovanie v NR SR',
   web: 'Webový zdroj',
   ine: 'Iný dokument',

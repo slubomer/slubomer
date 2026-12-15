@@ -17,7 +17,7 @@ export type ApiVerdictValue = VerdictKey | 'nedostatok_informacii' | 'splneny' |
 
 export type PromiseType = 'konkretny' | 'zakon' | 'stavba' | 'vagny'
 
-export type DocumentKind = 'program' | 'zakon' | 'uznesenie' | 'rozpocet' | 'zmluva' | 'hlasovanie' | 'web' | 'ine'
+export type DocumentKind = 'program' | 'zakon' | 'uznesenie' | 'rozpocet' | 'zmluva' | 'tender' | 'hlasovanie' | 'web' | 'ine'
 
 export type EvidenceRole = 'zdroj' | 'podklad'
 
