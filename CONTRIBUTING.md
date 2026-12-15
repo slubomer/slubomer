@@ -68,7 +68,6 @@ Malé commity, jedna logická zmena = jeden commit.
 - Skills, podľa ktorých AI pracuje, sú v `ai/skills/` ako súbory.
 - JSON s volebnými programami, ktoré sa použili, je v `ai/programs/`.
 - JSON so sľubmi vygenerovanými podľa skills je v `data/` (napr. `data/sluby.json`).
-- Každá zmena skillu alebo modelu = **nová verzia**. Verzia, model a názov skillu sú v `meta` výstupného JSON.
 - Skills **neobsahujú názvy strán ani hodnotiace slová**. Jeden postup pre všetky strany, žiadne výnimky v kóde.
 
 ## 7. Dáta
