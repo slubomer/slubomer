@@ -219,7 +219,7 @@ Redakčné endpointy smie redaktor, politológ aj admin.
 Pravidlá:
 
 - **Typy** (`type`): `verdikt` (nesúhlasím s výsledkom), `dokaz` (chýba alebo nesedí dôkaz), `citacia` (sľub je citovaný zle), `ine`. Rovnaké ako vo formulári na frontende.
-- **Text** má 10 až 2000 znakov, medzery okolo sa orežú. `link` musí byť URL, `email` platný e-mail. Prázdny reťazec v nepovinnom poli sa berie ako nevyplnené.
+- **Text** má 10 až 2000 znakov, medzery okolo sa orežú. `link` musí byť URL a mať najviac 2000 znakov (počíta sa uložený tvar, kde je napr. `á` zapísané ako `%C3%A1`), `email` platný e-mail. Prázdny reťazec v nepovinnom poli sa berie ako nevyplnené.
 - **Ochrana pred spamom:** z jednej IP adresy najviac 5 námietok za hodinu, potom 429. Počíta sa v pamäti backendu, reštart ho vynuluje. Pole `website` je vo formulári skryté a ľudia ho nevidia. Ak je vyplnené, odoslal to robot: dostane rovnakú odpoveď 204, ale nič sa neuloží. Za reverznou proxy treba spustiť uvicorn s `--proxy-headers`, inak by všetci mali IP adresu proxy.
 - **Stavy** (`state`): `nova` → `v_rieseni` → `vyriesena` / `zamietnuta`. Uzavretie (`vyriesena`, `zamietnuta`) vyžaduje `resolution`, inak 422. Do stavu `nova` sa námietka vrátiť nedá. Uzavretú námietku sa dá znova otvoriť (`v_rieseni`).
 - **Audit:** vytvorenie aj každá zmena stavu alebo vybavenia sú v audite (`entity: "objection"`). E-mail sa do auditu nikdy nezapíše, aby sa dal neskôr zmazať.

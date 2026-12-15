@@ -12,6 +12,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.db import Base
 from app.models.enums import ObjectionState, ObjectionType, db_enum
 
+LINK_MAX_LENGTH = 2000  # the form checks the same limit (app/schemas/objection.py)
+
 
 class Objection(Base):
     __tablename__ = "objection"
@@ -20,7 +22,8 @@ class Objection(Base):
     promise_id: Mapped[int] = mapped_column(ForeignKey("promise.id"), index=True)
     type: Mapped[ObjectionType] = mapped_column(db_enum(ObjectionType))
     text: Mapped[str] = mapped_column(Text)
-    link: Mapped[str | None] = mapped_column(String(2000))  # e.g. a document that proves it
+    # E.g. a document that proves it.
+    link: Mapped[str | None] = mapped_column(String(LINK_MAX_LENGTH))
     # Only for replying (GDPR). Wiped 90 days after the objection is closed.
     email: Mapped[str | None] = mapped_column(String(254))
 

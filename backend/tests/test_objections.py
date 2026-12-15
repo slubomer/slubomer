@@ -10,6 +10,7 @@ from app.core import security
 from app.main import app
 from app.models import Objection
 from app.models.enums import UserRole
+from app.models.objection import LINK_MAX_LENGTH
 from app.services import objection_service
 from tests.test_admin_promises import API, audit_entries, editor, sourced_promise  # noqa: F401
 from tests.test_auth import login, make_user
@@ -77,6 +78,17 @@ def test_form_sends_empty_optional_fields(promise_id, editor):  # noqa: F811
 )
 def test_invalid_objection_is_refused(promise_id, change):
     assert send({**VALID, **change}) == 422
+
+
+def test_link_length_matches_the_database_column(promise_id, editor):  # noqa: F811
+    start = "https://example.com/"
+    longest = start + "a" * (LINK_MAX_LENGTH - len(start))
+
+    assert send({**VALID, "link": longest}) == 204
+    assert editor.get(ADMIN).json()["items"][0]["link"] == longest
+    assert send({**VALID, "link": longest + "a"}) == 422
+    # Short enough as typed, but too long once "á" is stored as "%C3%A1".
+    assert send({**VALID, "link": start + "á" * 1000}) == 422
 
 
 def test_objection_needs_a_published_promise(editor):  # noqa: F811

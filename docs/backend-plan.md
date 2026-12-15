@@ -149,7 +149,7 @@ Tabuľky z kapitoly 3 a skúšobné dáta, s ktorými môže frontend hneď prac
 - `POST /api/v1/promises/{slug}/objections` (bez prihlásenia)
 - `GET/PATCH /api/v1/admin/objections` (redakcia, až po B-08)
 
-1. Validácia: typ je povinný, text má 10 až 2000 znakov, odkaz musí byť URL, e-mail je nepovinný.
+1. Validácia: typ je povinný, text má 10 až 2000 znakov, odkaz musí byť URL (najviac 2000 znakov), e-mail je nepovinný.
 2. Ochrana pred spamom: limit na IP (napr. 5 za hodinu) a skryté pole proti robotom.
 3. GDPR: e-mail sa použije len na odpoveď a po vybavení sa po 90 dňoch zmaže (úloha na pozadí).
 4. Stavy: nová → v riešení → vyriešená / zamietnutá. Zmena stavu ide do auditu.

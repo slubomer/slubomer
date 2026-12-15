@@ -3,9 +3,18 @@
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import BaseModel, EmailStr, Field, HttpUrl, StringConstraints, field_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    EmailStr,
+    Field,
+    HttpUrl,
+    StringConstraints,
+    field_validator,
+)
 
 from app.models.enums import ObjectionState, ObjectionType
+from app.models.objection import LINK_MAX_LENGTH
 from app.schemas.common import ApiModel
 
 
@@ -14,12 +23,21 @@ def _empty_to_none(value: object) -> object:
     return None if isinstance(value, str) and not value.strip() else value
 
 
+def _check_link_length(link: HttpUrl) -> HttpUrl:
+    """Measure the link as it is stored: encoding "á" as "%C3%A1" makes it longer."""
+    if len(str(link)) > LINK_MAX_LENGTH:
+        raise ValueError(f"Odkaz môže mať najviac {LINK_MAX_LENGTH} znakov")
+    return link
+
+
 class ObjectionCreate(BaseModel):
     """The public form "Našiel si chybu?" (no login)."""
 
     type: ObjectionType
     text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=2000)]
-    link: HttpUrl | None = Field(default=None, description="Odkaz na dôkaz, nepovinný")
+    link: Annotated[HttpUrl, AfterValidator(_check_link_length)] | None = Field(
+        default=None, description="Odkaz na dôkaz, nepovinný"
+    )
     email: EmailStr | None = Field(default=None, description="Len na odpoveď, nepovinný")
     # Hidden in the form, people never see it. Robots fill in every field.
     website: str = Field(default="", max_length=500, description="Skryté pole, musí ostať prázdne")
