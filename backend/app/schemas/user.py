@@ -42,6 +42,15 @@ class PasswordChangeRequest(BaseModel):
     new_password: Password
 
 
+class PasswordForgotRequest(BaseModel):
+    email: EmailStr
+
+
+class PasswordResetRequest(BaseModel):
+    token: str = Field(max_length=200, description="Token z odkazu v e-maile")
+    new_password: Password
+
+
 class UserCreate(BaseModel):
     email: EmailStr
     name: str = Field(min_length=1, max_length=200)
