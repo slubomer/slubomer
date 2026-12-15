@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from app.api.routes import (
     admin_audit,
     admin_catalog,
+    admin_objections,
     admin_promises,
     admin_users,
     admin_verdicts,
@@ -54,4 +55,5 @@ api_v1.include_router(admin_audit.router)
 api_v1.include_router(admin_promises.router)
 api_v1.include_router(admin_catalog.router)
 api_v1.include_router(admin_verdicts.router)
+api_v1.include_router(admin_objections.router)
 app.include_router(api_v1)

@@ -69,7 +69,7 @@ Tabuľky zo zámeru (subjekt, dokument, sľub, dôkaz, verdikt, ai_beh, audit) d
 | `job` | úloha na pozadí | `kind`, `payload`, `status`, `attempts`, `error` |
 | `audit_log` | kto, čo a kedy zmenil | `actor_id`, `action`, `entity`, `entity_id`, `before`, `after`, `reason`, `created_at` |
 | `glossary_term` | pojem v slovníku | `slug`, `name`, `short`, `long`, `example`, `wiki_url`, `stems` |
-| `objection` | námietka od verejnosti | `promise_id`, `type` (verdikt / dôkaz / citácia / iné), `text`, `link`, `email`, `status`, `resolution`, `handled_by` |
+| `objection` | námietka od verejnosti | `promise_id`, `type` (verdikt / dôkaz / citácia / iné), `text`, `link`, `email`, `state`, `resolution`, `closed_at` (kto ju vybavil, je v audite) |
 | `user` | člen redakcie | `email`, `password_hash`, `role` (redaktor / overovateľ / admin), `totp_secret`, `is_active` |
 
 **Hodnoty verdiktu** (`value`): `splnene`, `ciastocne`, `porusene`, `nesplnene`. Sú to tie isté 4 stavy ako v importovanom JSON (`data/sluby.json`), pôvodné 3 stavy prototypu (`splneny`, `nesplneny`, `v_procese`) nahradili 27. 11. 2026 (migrácia 0007). Kedy dostane sľub ktorý stav, popisuje [metodika hodnotenia](metodika-hodnotenia.md). Prípady ako „mimo kompetencie“ alebo „nemerateľný“ dostanú jeden z týchto 4 stavov a dôvod sa vysvetlí v texte verdiktu (`explanation`). Frontend a prototyp potrebujú doplniť stav „Porušený“.
@@ -149,7 +149,7 @@ Tabuľky z kapitoly 3 a skúšobné dáta, s ktorými môže frontend hneď prac
 - `POST /api/v1/promises/{slug}/objections` (bez prihlásenia)
 - `GET/PATCH /api/v1/admin/objections` (redakcia, až po B-08)
 
-1. Validácia: typ je povinný, text má 10 až 2000 znakov, odkaz musí byť URL, e-mail je nepovinný.
+1. Validácia: typ je povinný, text má 10 až 2000 znakov, odkaz musí byť URL (najviac 2000 znakov), e-mail je nepovinný.
 2. Ochrana pred spamom: limit na IP (napr. 5 za hodinu) a skryté pole proti robotom.
 3. GDPR: e-mail sa použije len na odpoveď a po vybavení sa po 90 dňoch zmaže (úloha na pozadí).
 4. Stavy: nová → v riešení → vyriešená / zamietnutá. Zmena stavu ide do auditu.
