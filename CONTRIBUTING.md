@@ -1,6 +1,6 @@
 # Pravidlá prispievania – Sľubomer
 
-Krátke pravidlá pre tím. Platia pre kód, prompty, dáta aj dokumentáciu.
+Krátke pravidlá pre tím. Platia pre kód, skills, dáta aj dokumentáciu.
 
 ## 1. Základ
 
@@ -42,7 +42,7 @@ Malé commity, jedna logická zmena = jeden commit.
 
 - Názov ako commit (`feat: ...`), v popise `Closes #<číslo>`.
 - PR je malý – ideálne do ~400 riadkov zmien. Veľké veci rozdeľ.
-  Výnimka: súbory skills a vygenerované JSON výstupy v `ai/` sa do limitu nezapočítavajú.
+  Výnimka: skills (`ai/skills/`) a JSON súbory (`ai/programs/`, `data/`) sa do limitu nezapočítavajú.
 - Pred otvorením: lokálne prejdú testy a linter, vetva je aktuálna voči `main`.
 - Reviewer odpovie do **48 hodín** (cez víkend neplatí).
 - Merge: **Squash and merge**. Po merge zmaž vetvu.
@@ -53,6 +53,7 @@ Malé commity, jedna logická zmena = jeden commit.
 - [ ] Closes #
 - [ ] Testy prechádzajú / pridal som nové
 - [ ] Žiadne heslá, API kľúče ani .env v commite
+- [ ] Ak meníš skill alebo model: nová verzia (v `meta` výstupného JSON)
 - [ ] Ak meníš UI: stav nie je označený iba farbou (WCAG 2.1 AA)
 ```
 
@@ -65,7 +66,9 @@ Malé commity, jedna logická zmena = jeden commit.
 ## 6. AI a skills
 
 - Skills, podľa ktorých AI pracuje, sú v `ai/skills/` ako súbory.
-- V repozitári sú uložené len JSON súbory s výstupmi, ktoré vznikli podľa týchto skills, v `ai/output/`.
+- JSON s volebnými programami, ktoré sa použili, je v `ai/programs/`.
+- JSON so sľubmi vygenerovanými podľa skills je v `data/` (napr. `data/sluby.json`).
+- Každá zmena skillu alebo modelu = **nová verzia**. Verzia, model a názov skillu sú v `meta` výstupného JSON.
 - Skills **neobsahujú názvy strán ani hodnotiace slová**. Jeden postup pre všetky strany, žiadne výnimky v kóde.
 
 ## 7. Dáta
@@ -89,7 +92,7 @@ Malé commity, jedna logická zmena = jeden commit.
 
 | Oblasť | Zodpovedný | Priečinok |
 | --- | --- | --- |
-| AI | Richard Balog | `ai/` (`ai/skills/`, `ai/output/`) |
+| AI | Richard Balog | `ai/` (`ai/skills/`, `ai/programs/`) |
 | Backend | Patrik Lihan | `backend/` |
 | Frontend | Samuel Zapotocký | `frontend/` |
 | Dáta a testovanie | Adam Melničák | `data/`, `tests/` |
