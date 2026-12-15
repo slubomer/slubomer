@@ -68,13 +68,12 @@ Malé commity, jedna logická zmena = jeden commit.
 - Skills, podľa ktorých AI pracuje, sú v `ai/skills/` ako súbory.
 - JSON s volebnými programami, ktoré sa použili, je v `ai/programs/`.
 - JSON so sľubmi vygenerovanými podľa skills je v `data/` (napr. `data/sluby.json`).
-- Každá zmena skillu alebo modelu = **nová verzia**. Verzia, model a názov skillu sú v `meta` výstupného JSON.
-- Skills **neobsahujú názvy strán ani hodnotiace slová**. Jeden postup pre všetky strany, žiadne výnimky v kóde.
+- Jeden postup pre všetky strany, žiadne výnimky v kóde.
 
 ## 7. Dáta
 
-- Verdikt **overený politológom** stojí **len na publikovanom dokumente** (zákon, uznesenie, rozpočet, zmluva, hlasovanie). Médiá sú len tip. AI verdikt sa zverejní aj s dôkazom z médií, ale je jasne označený ako AI (pozri `docs/metodika-hodnotenia.md`).
-- Každý zdroj má URL, archivovanú kópiu a hash.
+- Verdikt **overený politológom** stojí **len na publikovanom dokumente** (zákon, uznesenie, rozpočet, zmluva, hlasovanie).
+- Každý zdroj má URL.
 - Veľké súbory (PDF, dumpy) nepatria do gitu – ukladajú sa mimo repozitára, v gite je len odkaz a hash.
 - Žiadne osobné údaje mimo verejného výkonu funkcie (GDPR).
 
