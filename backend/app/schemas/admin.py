@@ -184,8 +184,9 @@ class GlossaryTermAdminOut(ApiModel):
     name: str
     short: str
     long: str | None
-    example: str
+    example: str | None
     wiki_url: str | None
+    source_name: str | None
     stems: list[str]
 
 
@@ -193,8 +194,9 @@ class GlossaryTermCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     short: str = Field(min_length=1, max_length=300)
     long: str | None = None
-    example: str = Field(min_length=1, max_length=300)
+    example: str | None = Field(default=None, min_length=1, max_length=300)
     wiki_url: Url | None = None
+    source_name: str | None = Field(default=None, max_length=200)
     stems: list[str] = Field(default_factory=list, description="Začiatky slov na zvýraznenie")
 
 
@@ -204,4 +206,5 @@ class GlossaryTermUpdate(BaseModel):
     long: str | None = None
     example: str | None = Field(default=None, min_length=1, max_length=300)
     wiki_url: Url | None = None
+    source_name: str | None = Field(default=None, max_length=200)
     stems: list[str] | None = None
