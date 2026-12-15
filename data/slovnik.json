@@ -1,0 +1,1884 @@
+{
+ "meta": {
+  "generovane_ai": true,
+  "aktualizovane": "2026-12-15"
+ },
+ "slova": [
+  {
+   "slovo": "ADOS",
+   "vysvetlenie": "Agentúra domácej ošetrovateľskej starostlivosti. Posiela zdravotné sestry ošetrovať pacientov priamo domov.",
+   "zdroj": {
+    "nazov": "Wikipédia: Poskytovateľ zdravotnej starostlivosti",
+    "url": "https://sk.wikipedia.org/wiki/Poskytovate%C4%BE_zdravotnej_starostlivosti"
+   }
+  },
+  {
+   "slovo": "AED",
+   "vysvetlenie": "Automatický externý defibrilátor. Prístroj, ktorým aj laik dokáže pri zástave srdca podať elektrický výboj.",
+   "zdroj": {
+    "nazov": "Wikipédia: Automatický externý defibrilátor",
+    "url": "https://sk.wikipedia.org/wiki/Automatick%C3%BD_extern%C3%BD_defibril%C3%A1tor"
+   }
+  },
+  {
+   "slovo": "AI",
+   "vysvetlenie": "Umelá inteligencia (artificial intelligence). Počítačové systémy, ktoré riešia úlohy vyžadujúce inak ľudské uvažovanie.",
+   "zdroj": {
+    "nazov": "Wikipédia: Umelá inteligencia",
+    "url": "https://sk.wikipedia.org/wiki/Umel%C3%A1_inteligencia"
+   }
+  },
+  {
+   "slovo": "AML",
+   "vysvetlenie": "Opatrenia proti praniu špinavých peňazí (anti-money laundering). Napríklad povinnosť bánk overovať klientov a hlásiť podozrivé platby.",
+   "zdroj": null
+  },
+  {
+   "slovo": "API",
+   "vysvetlenie": "Rozhranie, cez ktoré si počítačové programy automaticky vymieňajú údaje.",
+   "zdroj": {
+    "nazov": "Wikipédia: Application programming interface",
+    "url": "https://sk.wikipedia.org/wiki/Application_programming_interface"
+   }
+  },
+  {
+   "slovo": "APVV",
+   "vysvetlenie": "Agentúra na podporu výskumu a vývoja. Štátna agentúra, ktorá v súťaži prideľuje peniaze na výskumné projekty.",
+   "zdroj": {
+    "nazov": "Agentúra na podporu výskumu a vývoja",
+    "url": "https://www.apvv.sk:443/"
+   }
+  },
+  {
+   "slovo": "AUS",
+   "vysvetlenie": "Ambulancia urgentnej starostlivosti. Navrhovaná nepretržitá ambulancia pre náhle zdravotné problémy, ktoré nevyžadujú záchranku ani nemocnicu.",
+   "zdroj": null
+  },
+  {
+   "slovo": "azylová politika",
+   "vysvetlenie": "Pravidlá, podľa ktorých štát poskytuje ochranu cudzincom prenasledovaným vo svojej krajine.",
+   "zdroj": {
+    "nazov": "Slovník súčasného slovenského jazyka (JÚĽŠ SAV)",
+    "url": "https://slovnik.juls.savba.sk/?w=azyl"
+   }
+  },
+  {
+   "slovo": "B2B",
+   "vysvetlenie": "Obchod alebo spolupráca priamo medzi firmami (business to business).",
+   "zdroj": {
+    "nazov": "Wikipédia: Business-to-business",
+    "url": "https://sk.wikipedia.org/wiki/Business-to-business"
+   }
+  },
+  {
+   "slovo": "biodiverzita",
+   "vysvetlenie": "Rozmanitosť rastlín, živočíchov a ekosystémov v prírode.",
+   "zdroj": {
+    "nazov": "Slovník súčasného slovenského jazyka (JÚĽŠ SAV)",
+    "url": "https://slovnik.juls.savba.sk/?w=biodiverzita"
+   }
+  },
+  {
+   "slovo": "BOV",
+   "vysvetlenie": "Bojové obrnené vozidlo pre vojakov.",
+   "zdroj": null
+  },
+  {
+   "slovo": "BOZP",
+   "vysvetlenie": "Bezpečnosť a ochrana zdravia pri práci.",
+   "zdroj": {
+    "nazov": "Wikipédia: Bezpečnosť a ochrana zdravia pri práci",
+    "url": "https://sk.wikipedia.org/wiki/Bezpe%C4%8Dnos%C5%A5_a_ochrana_zdravia_pri_pr%C3%A1ci"
+   }
+  },
+  {
+   "slovo": "BPS",
+   "vysvetlenie": "Bioplynová stanica. Zariadenie, ktoré z biologického odpadu a plodín vyrába plyn, elektrinu a teplo.",
+   "zdroj": null
+  },
+  {
+   "slovo": "brownfield",
+   "vysvetlenie": "Opustené alebo nevyužité územie po priemysle či inej stavbe, ktoré sa dá znovu využiť.",
+   "zdroj": {
+    "nazov": "Wikipédia: Brownfield",
+    "url": "https://sk.wikipedia.org/wiki/Brownfield"
+   }
+  },
+  {
+   "slovo": "CAS",
+   "vysvetlenie": "Športový arbitrážny súd v Lausanne (Court of Arbitration for Sport), ktorý rozhoduje športové spory.",
+   "zdroj": null
+  },
+  {
+   "slovo": "CEF",
+   "vysvetlenie": "Nástroj na prepájanie Európy (Connecting Europe Facility). Fond EÚ na veľké dopravné, energetické a digitálne siete.",
+   "zdroj": null
+  },
+  {
+   "slovo": "cirkulárna (obehová) ekonomika",
+   "vysvetlenie": "Hospodárstvo, v ktorom sa materiály a výrobky čo najdlhšie opravujú, znovu používajú a recyklujú.",
+   "zdroj": {
+    "nazov": "Wikipédia: Obehové hospodárstvo",
+    "url": "https://sk.wikipedia.org/wiki/Obehov%C3%A9_hospod%C3%A1rstvo"
+   }
+  },
+  {
+   "slovo": "CIRS",
+   "vysvetlenie": "Systém hlásenia kritických incidentov (Critical Incident Reporting System). Zdravotníci v ňom hlásia chyby a takmer-chyby, aby sa neopakovali.",
+   "zdroj": null
+  },
+  {
+   "slovo": "CITES",
+   "vysvetlenie": "Dohovor o medzinárodnom obchode s ohrozenými druhmi voľne žijúcich živočíchov a rastlín.",
+   "zdroj": {
+    "nazov": "Wikipédia: CITES",
+    "url": "https://sk.wikipedia.org/wiki/CITES"
+   }
+  },
+  {
+   "slovo": "CO2",
+   "vysvetlenie": "Oxid uhličitý, hlavný skleníkový plyn spôsobujúci otepľovanie klímy.",
+   "zdroj": {
+    "nazov": "Wikipédia: Oxid uhličitý",
+    "url": "https://sk.wikipedia.org/wiki/Oxid_uhli%C4%8Dit%C3%BD"
+   }
+  },
+  {
+   "slovo": "CO2eq",
+   "vysvetlenie": "Ekvivalent CO2. Jednotka, ktorá prepočítava účinok rôznych skleníkových plynov na rovnaké množstvo oxidu uhličitého.",
+   "zdroj": null
+  },
+  {
+   "slovo": "COTS",
+   "vysvetlenie": "Hotové komerčné riešenia (commercial off-the-shelf), teda softvér alebo výrobky kúpené tak, ako sú na trhu, bez vývoja na mieru.",
+   "zdroj": null
+  },
+  {
+   "slovo": "CPI",
+   "vysvetlenie": "Index vnímania korupcie (Corruption Perceptions Index). Rebríček krajín, ktorý zostavuje Transparency International.",
+   "zdroj": {
+    "nazov": "Wikipédia: Korupcia",
+    "url": "https://sk.wikipedia.org/wiki/Korupcia"
+   }
+  },
+  {
+   "slovo": "CR",
+   "vysvetlenie": "Skratka pre cestovný ruch.",
+   "zdroj": {
+    "nazov": "Wikipédia: Cestovný ruch",
+    "url": "https://sk.wikipedia.org/wiki/Cestovn%C3%BD_ruch"
+   }
+  },
+  {
+   "slovo": "daňový bonus",
+   "vysvetlenie": "Suma, o ktorú si pracujúci rodič znižuje daň z príjmu za vyživované dieťa.",
+   "zdroj": {
+    "nazov": "Wikipédia: Daň z príjmov fyzickej osoby",
+    "url": "https://sk.wikipedia.org/wiki/Da%C5%88_z_pr%C3%ADjmov_fyzickej_osoby"
+   }
+  },
+  {
+   "slovo": "DDS",
+   "vysvetlenie": "Doplnkové dôchodkové sporenie, tzv. tretí pilier. Dobrovoľné sporenie na dôchodok popri Sociálnej poisťovni.",
+   "zdroj": {
+    "nazov": "Wikipédia: Doplnkové dôchodkové sporenie",
+    "url": "https://sk.wikipedia.org/wiki/Doplnkov%C3%A9_d%C3%B4chodkov%C3%A9_sporenie"
+   }
+  },
+  {
+   "slovo": "deinštitucionalizácia",
+   "vysvetlenie": "Presun starostlivosti z veľkých ústavov do menších zariadení a služieb blízko domova.",
+   "zdroj": {
+    "nazov": "Ministerstvo práce, sociálnych vecí a rodiny SR",
+    "url": "https://employment.gov.sk/sk/rodina-socialna-pomoc/socialne-sluzby/novy-podadresar/novy-podadresar-2.html"
+   }
+  },
+  {
+   "slovo": "dekarbonizácia",
+   "vysvetlenie": "Znižovanie emisií oxidu uhličitého, najmä obmedzením uhlia, ropy a plynu.",
+   "zdroj": {
+    "nazov": "Slovník súčasného slovenského jazyka (JÚĽŠ SAV)",
+    "url": "https://slovnik.juls.savba.sk/?w=dekarboniz%C3%A1cia"
+   }
+  },
+  {
+   "slovo": "DESI",
+   "vysvetlenie": "Index digitálnej ekonomiky a spoločnosti (Digital Economy and Society Index). Rebríček EÚ porovnávajúci digitalizáciu krajín.",
+   "zdroj": {
+    "nazov": "Európska komisia",
+    "url": "https://digital-strategy.ec.europa.eu/policies/desi"
+   }
+  },
+  {
+   "slovo": "DigComp",
+   "vysvetlenie": "Európsky rámec digitálnych kompetencií, ktorý popisuje, čo má človek vedieť pri práci s digitálnymi technológiami.",
+   "zdroj": {
+    "nazov": "Wikipédia: Digitálna gramotnosť",
+    "url": "https://sk.wikipedia.org/wiki/Digit%C3%A1lna_gramotnos%C5%A5"
+   }
+  },
+  {
+   "slovo": "dlhová brzda",
+   "vysvetlenie": "Pravidlo v ústavnom zákone, ktoré pri vysokom dlhu štátu postupne núti vládu šetriť.",
+   "zdroj": {
+    "nazov": "Wikipédia: Rada pre rozpočtovú zodpovednosť",
+    "url": "https://sk.wikipedia.org/wiki/Rada_pre_rozpo%C4%8Dtov%C3%BA_zodpovednos%C5%A5"
+   }
+  },
+  {
+   "slovo": "DPFO",
+   "vysvetlenie": "Daň z príjmov fyzických osôb, teda daň z platov a podnikania jednotlivcov.",
+   "zdroj": {
+    "nazov": "Wikipédia: Daň z príjmov fyzickej osoby",
+    "url": "https://sk.wikipedia.org/wiki/Da%C5%88_z_pr%C3%ADjmov_fyzickej_osoby"
+   }
+  },
+  {
+   "slovo": "DPH",
+   "vysvetlenie": "Daň z pridanej hodnoty. Je zahrnutá v cene väčšiny tovarov a služieb.",
+   "zdroj": {
+    "nazov": "Wikipédia: Daň z pridanej hodnoty",
+    "url": "https://sk.wikipedia.org/wiki/Da%C5%88_z_pridanej_hodnoty"
+   }
+  },
+  {
+   "slovo": "DPPO",
+   "vysvetlenie": "Daň z príjmov právnických osôb, teda daň zo zisku firiem.",
+   "zdroj": {
+    "nazov": "Wikipédia: Daň z príjmov právnickej osoby",
+    "url": "https://sk.wikipedia.org/wiki/Da%C5%88_z_pr%C3%ADjmov_pr%C3%A1vnickej_osoby"
+   }
+  },
+  {
+   "slovo": "DRG",
+   "vysvetlenie": "Systém platenia nemocníc podľa diagnózy a náročnosti liečby pacienta (Diagnosis Related Groups).",
+   "zdroj": {
+    "nazov": "Úrad pre dohľad nad zdravotnou starostlivosťou",
+    "url": "https://www.udzs-sk.sk/wp-content/uploads/2026/03/TS_Velky-krok-vpred.-Slovensko-od-1.-januara-2024-spusta-DRG-ako-uhradovy-mechanizmus_12.10.2023_sv.pdf"
+   }
+  },
+  {
+   "slovo": "DSS",
+   "vysvetlenie": "Dôchodková správcovská spoločnosť. Spravuje úspory sporiteľov v druhom dôchodkovom pilieri.",
+   "zdroj": {
+    "nazov": "Wikipédia: Starobné dôchodkové sporenie",
+    "url": "https://sk.wikipedia.org/wiki/Starobn%C3%A9_d%C3%B4chodkov%C3%A9_sporenie"
+   }
+  },
+  {
+   "slovo": "duálne vzdelávanie",
+   "vysvetlenie": "Štúdium na strednej alebo vysokej škole spojené s praktickou prípravou priamo u zamestnávateľa.",
+   "zdroj": {
+    "nazov": "Cedefop",
+    "url": "https://www.cedefop.europa.eu/en/print/pdf/node/150937"
+   }
+  },
+  {
+   "slovo": "DÚR",
+   "vysvetlenie": "Dokumentácia pre územné rozhodnutie. Projekt, na základe ktorého úrad povoľuje, kde a čo sa môže stavať.",
+   "zdroj": null
+  },
+  {
+   "slovo": "EBO",
+   "vysvetlenie": "Atómové elektrárne Jaslovské Bohunice. EBO V2 sú ich bloky, ktoré sú v prevádzke.",
+   "zdroj": {
+    "nazov": "Wikipédia: Atómové elektrárne Bohunice",
+    "url": "https://sk.wikipedia.org/wiki/At%C3%B3mov%C3%A9_elektr%C3%A1rne_Bohunice"
+   }
+  },
+  {
+   "slovo": "EBU",
+   "vysvetlenie": "Európska vysielacia únia, združenie verejnoprávnych rozhlasov a televízií.",
+   "zdroj": {
+    "nazov": "Wikipédia: Európska vysielacia únia",
+    "url": "https://sk.wikipedia.org/wiki/Eur%C3%B3pska_vysielacia_%C3%BAnia"
+   }
+  },
+  {
+   "slovo": "ECMO",
+   "vysvetlenie": "Mimotelový obeh s okysličovaním krvi. Prístroj dočasne nahrádza pľúca alebo srdce.",
+   "zdroj": {
+    "nazov": "Wikipédia: Mimotelová membránová oxygenácia",
+    "url": "https://sk.wikipedia.org/wiki/Mimotelov%C3%A1_membr%C3%A1nov%C3%A1_oxygen%C3%A1cia"
+   }
+  },
+  {
+   "slovo": "EDA",
+   "vysvetlenie": "Európska obranná agentúra, ktorá koordinuje vyzbrojovanie a obranný výskum štátov EÚ.",
+   "zdroj": {
+    "nazov": "Wikipédia: Agentúry Európskej únie",
+    "url": "https://sk.wikipedia.org/wiki/Agent%C3%BAry_Eur%C3%B3pskej_%C3%BAnie"
+   }
+  },
+  {
+   "slovo": "EIA",
+   "vysvetlenie": "Posudzovanie vplyvov na životné prostredie. Proces pred povolením väčších stavieb a projektov.",
+   "zdroj": {
+    "nazov": "Wikipédia: Posudzovanie vplyvov na životné prostredie",
+    "url": "https://sk.wikipedia.org/wiki/Posudzovanie_vplyvov_na_%C5%BEivotn%C3%A9_prostredie"
+   }
+  },
+  {
+   "slovo": "EK",
+   "vysvetlenie": "Európska komisia, výkonný orgán EÚ.",
+   "zdroj": {
+    "nazov": "Wikipédia: Európska komisia",
+    "url": "https://sk.wikipedia.org/wiki/Eur%C3%B3pska_komisia"
+   }
+  },
+  {
+   "slovo": "eKASA",
+   "vysvetlenie": "Systém online pokladníc, ktoré posielajú údaje o predaji priamo finančnej správe.",
+   "zdroj": {
+    "nazov": "Slov-Lex",
+    "url": "https://static.slov-lex.sk/static/SK/ZZ/2025/384/vyhlasene_znenie.html"
+   }
+  },
+  {
+   "slovo": "ENQA",
+   "vysvetlenie": "Európska asociácia pre zabezpečovanie kvality vo vysokom školstve.",
+   "zdroj": {
+    "nazov": "ENQA",
+    "url": "https://www.enqa.eu/"
+   }
+  },
+  {
+   "slovo": "EP",
+   "vysvetlenie": "Európsky parlament.",
+   "zdroj": {
+    "nazov": "Wikipédia: Európsky parlament",
+    "url": "https://sk.wikipedia.org/wiki/Eur%C3%B3psky_parlament"
+   }
+  },
+  {
+   "slovo": "EQAR",
+   "vysvetlenie": "Európsky register agentúr, ktoré hodnotia kvalitu vysokých škôl.",
+   "zdroj": null
+  },
+  {
+   "slovo": "ESF",
+   "vysvetlenie": "Európsky sociálny fond. Fond EÚ na podporu zamestnanosti, vzdelávania a sociálneho začlenenia.",
+   "zdroj": {
+    "nazov": "Wikipédia: Európsky sociálny fond",
+    "url": "https://sk.wikipedia.org/wiki/Eur%C3%B3psky_soci%C3%A1lny_fond"
+   }
+  },
+  {
+   "slovo": "ESIF",
+   "vysvetlenie": "Európske štrukturálne a investičné fondy, teda hlavné eurofondy. V textoch aj ako EŠIF.",
+   "zdroj": {
+    "nazov": "Európska komisia",
+    "url": "https://ec.europa.eu/regional_policy/sources/funding/financial-instruments/efsi_esif_summary_sk.pdf"
+   }
+  },
+  {
+   "slovo": "ETS",
+   "vysvetlenie": "Systém EÚ na obchodovanie s emisiami. Firmy v ňom platia za vypúšťané skleníkové plyny.",
+   "zdroj": {
+    "nazov": "Wikipédia: Obchodovanie s emisiami",
+    "url": "https://sk.wikipedia.org/wiki/Obchodovanie_s_emisiami"
+   }
+  },
+  {
+   "slovo": "EÚ",
+   "vysvetlenie": "Európska únia.",
+   "zdroj": {
+    "nazov": "Wikipédia: Európska únia",
+    "url": "https://sk.wikipedia.org/wiki/Eur%C3%B3pska_%C3%BAnia"
+   }
+  },
+  {
+   "slovo": "eurofondy",
+   "vysvetlenie": "Peniaze z rozpočtu EÚ určené na rozvoj členských štátov a ich regiónov.",
+   "zdroj": null
+  },
+  {
+   "slovo": "EuroHPC",
+   "vysvetlenie": "Európsky spoločný podnik pre superpočítače. V textoch aj ako EuroHPC JU.",
+   "zdroj": {
+    "nazov": "EuroHPC JU",
+    "url": "https://www.eurohpc-ju.europa.eu:443/select-language?destination=/node/1"
+   }
+  },
+  {
+   "slovo": "F2F",
+   "vysvetlenie": "Stratégia „Z farmy na stôl“ (Farm to Fork). Plán EÚ pre udržateľnejšie poľnohospodárstvo a potraviny, napríklad menej pesticídov.",
+   "zdroj": null
+  },
+  {
+   "slovo": "FVE",
+   "vysvetlenie": "Fotovoltická elektráreň, ktorá vyrába elektrinu zo slnečného svetla.",
+   "zdroj": {
+    "nazov": "Wikipédia: Solárna elektráreň",
+    "url": "https://sk.wikipedia.org/wiki/Sol%C3%A1rna_elektr%C3%A1re%C5%88"
+   }
+  },
+  {
+   "slovo": "GDI",
+   "vysvetlenie": "Index protikorupčnej integrity v obrane (Government Defence Integrity Index) od Transparency International.",
+   "zdroj": {
+    "nazov": "Transparency International Defence & Security",
+    "url": "https://ti-defence.org/gdi/about/"
+   }
+  },
+  {
+   "slovo": "GDS",
+   "vysvetlenie": "Government Digital Service. Britský vládny útvar, ktorý vytvára digitálne služby štátu.",
+   "zdroj": {
+    "nazov": "GOV.UK",
+    "url": "https://www.gov.uk/government/organisations/government-digital-service"
+   }
+  },
+  {
+   "slovo": "GES",
+   "vysvetlenie": "Garantovaná energetická služba. Firma zrealizuje úsporné opatrenia a platí sa jej z ušetrených nákladov na energie.",
+   "zdroj": null
+  },
+  {
+   "slovo": "GIBS",
+   "vysvetlenie": "Generálna inšpekcia bezpečnostných zložiek. Český úrad, ktorý vyšetruje trestné činy policajtov; slúži ako vzor pre podobný orgán na Slovensku.",
+   "zdroj": {
+    "nazov": "Generální inspekce bezpečnostních sborů (ČR)",
+    "url": "https://gibs.gov.cz/"
+   }
+  },
+  {
+   "slovo": "GMO",
+   "vysvetlenie": "Geneticky modifikované organizmy, najmä plodiny s umelo upravenou dedičnou informáciou.",
+   "zdroj": {
+    "nazov": "Wikipédia: Geneticky modifikovaný organizmus",
+    "url": "https://sk.wikipedia.org/wiki/Geneticky_modifikovan%C3%BD_organizmus"
+   }
+  },
+  {
+   "slovo": "gold-plating",
+   "vysvetlenie": "Keď štát pri preberaní práva EÚ pridá prísnejšie povinnosti, než EÚ vyžaduje.",
+   "zdroj": {
+    "nazov": "Ministerstvo hospodárstva SR",
+    "url": "https://www.economy.gov.sk/uploads/files/JwrOdKQu.pdf"
+   }
+  },
+  {
+   "slovo": "GOVNET",
+   "vysvetlenie": "Vládna dátová sieť, ktorá prepája úrady štátnej správy.",
+   "zdroj": null
+  },
+  {
+   "slovo": "GRECO",
+   "vysvetlenie": "Skupina štátov proti korupcii pri Rade Európy. Hodnotí, ako štáty bojujú s korupciou.",
+   "zdroj": {
+    "nazov": "Úrad vlády SR (boj proti korupcii)",
+    "url": "https://www.bojprotikorupcii.gov.sk/data/files/7073_navrh-opatreni-greco.pdf"
+   }
+  },
+  {
+   "slovo": "HaZZ",
+   "vysvetlenie": "Hasičský a záchranný zbor, profesionálni štátni hasiči.",
+   "zdroj": {
+    "nazov": "Wikipédia: Hasičský a záchranný zbor",
+    "url": "https://sk.wikipedia.org/wiki/Hasi%C4%8Dsk%C3%BD_a_z%C3%A1chrann%C3%BD_zbor"
+   }
+  },
+  {
+   "slovo": "HDP",
+   "vysvetlenie": "Hrubý domáci produkt. Hodnota všetkého, čo sa v krajine vyrobí za rok; ukazuje veľkosť ekonomiky.",
+   "zdroj": {
+    "nazov": "Wikipédia: Hrubý domáci produkt",
+    "url": "https://sk.wikipedia.org/wiki/Hrub%C3%BD_dom%C3%A1ci_produkt"
+   }
+  },
+  {
+   "slovo": "HLAS – SD",
+   "vysvetlenie": "Hlas – sociálna demokracia. Politická strana založená v roku 2020.",
+   "zdroj": {
+    "nazov": "HLAS – sociálna demokracia",
+    "url": "https://strana-hlas.sk/"
+   }
+  },
+  {
+   "slovo": "hmotná núdza",
+   "vysvetlenie": "Stav, keď príjem domácnosti nestačí na základné životné potreby a môže dostať štátnu dávku.",
+   "zdroj": {
+    "nazov": "Ministerstvo práce, sociálnych vecí a rodiny SR",
+    "url": "https://employment.gov.sk/sk/rodina-socialna-pomoc/hmotna-nudza/"
+   }
+  },
+  {
+   "slovo": "HND",
+   "vysvetlenie": "Hrubý národný dôchodok. Súčet príjmov obyvateľov a firiem krajiny vrátane príjmov zo zahraničia; v textoch aj ako HNP (hrubý národný produkt).",
+   "zdroj": {
+    "nazov": "Wikipédia: Hrubý národný dôchodok",
+    "url": "https://sk.wikipedia.org/wiki/Hrub%C3%BD_n%C3%A1rodn%C3%BD_d%C3%B4chodok"
+   }
+  },
+  {
+   "slovo": "HTA",
+   "vysvetlenie": "Hodnotenie zdravotníckych technológií (health technology assessment). Posudzuje, či sa nový liek alebo prístroj oplatí platiť z verejných zdrojov.",
+   "zdroj": null
+  },
+  {
+   "slovo": "HZS",
+   "vysvetlenie": "Horská záchranná služba.",
+   "zdroj": {
+    "nazov": "Horská záchranná služba",
+    "url": "https://hzs.sk/"
+   }
+  },
+  {
+   "slovo": "CHZJD",
+   "vysvetlenie": "Chemické závody Juraja Dimitrova v Bratislave. Po bývalom podniku ostala toxická skládka vo Vrakuni.",
+   "zdroj": {
+    "nazov": "Wikipédia: Istrochem",
+    "url": "https://sk.wikipedia.org/wiki/Istrochem"
+   }
+  },
+  {
+   "slovo": "INHOPE",
+   "vysvetlenie": "Medzinárodná sieť liniek na nahlasovanie nezákonného obsahu na internete, najmä zneužívania detí.",
+   "zdroj": {
+    "nazov": "INHOPE",
+    "url": "https://www.inhope.org/"
+   }
+  },
+  {
+   "slovo": "inklúzia",
+   "vysvetlenie": "Začleňovanie všetkých ľudí, napríklad detí so znevýhodnením, do bežných škôl a spoločnosti.",
+   "zdroj": {
+    "nazov": "Slovník súčasného slovenského jazyka (JÚĽŠ SAV)",
+    "url": "https://slovnik.juls.savba.sk/?w=inkl%C3%BAzia"
+   }
+  },
+  {
+   "slovo": "INSAFE",
+   "vysvetlenie": "Európska sieť centier pre bezpečnejší internet pre deti.",
+   "zdroj": {
+    "nazov": "Európska komisia: Better Internet for Kids",
+    "url": "https://better-internet-for-kids.europa.eu/en"
+   }
+  },
+  {
+   "slovo": "IPCEI",
+   "vysvetlenie": "Dôležité projekty spoločného európskeho záujmu. Veľké cezhraničné projekty, ktoré môžu štáty EÚ výnimočne podporiť štátnou pomocou.",
+   "zdroj": {
+    "nazov": "Európska komisia",
+    "url": "https://competition-policy.ec.europa.eu/state-aid/ipcei_en"
+   }
+  },
+  {
+   "slovo": "IROP",
+   "vysvetlenie": "Integrovaný regionálny operačný program. Eurofondový program na rozvoj regiónov z obdobia 2014 – 2020.",
+   "zdroj": null
+  },
+  {
+   "slovo": "ISCED",
+   "vysvetlenie": "Medzinárodná klasifikácia stupňov vzdelania. Napríklad ISCED 2 zodpovedá druhému stupňu základnej školy.",
+   "zdroj": {
+    "nazov": "Eurostat",
+    "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php/Glossary:International_standard_classification_of_education_(ISCED)"
+   }
+  },
+  {
+   "slovo": "ISOH",
+   "vysvetlenie": "Informačný systém odpadového hospodárstva, ktorý má sledovať toky odpadov.",
+   "zdroj": {
+    "nazov": "Ministerstvo životného prostredia SR",
+    "url": "https://www.isoh.gov.sk/en/about.html"
+   }
+  },
+  {
+   "slovo": "Istanbulský dohovor",
+   "vysvetlenie": "Dohovor Rady Európy o predchádzaní násiliu na ženách a domácemu násiliu.",
+   "zdroj": {
+    "nazov": "Wikipédia: Dohovor Rady Európy o predchádzaní násiliu na ženách a domácemu násiliu a o boji proti nemu",
+    "url": "https://sk.wikipedia.org/wiki/Dohovor_Rady_Eur%C3%B3py_o_predch%C3%A1dzan%C3%AD_n%C3%A1siliu_na_%C5%BEen%C3%A1ch_a_dom%C3%A1cemu_n%C3%A1siliu_a_o_boji_proti_nemu"
+   }
+  },
+  {
+   "slovo": "ISTAR",
+   "vysvetlenie": "Vojenské spôsobilosti na spravodajstvo, sledovanie, vyhľadávanie cieľov a prieskum.",
+   "zdroj": null
+  },
+  {
+   "slovo": "ITP",
+   "vysvetlenie": "Informačno-technické prostriedky, napríklad odpočúvanie telefónov alebo obrazové sledovanie.",
+   "zdroj": null
+  },
+  {
+   "slovo": "IUCN",
+   "vysvetlenie": "Medzinárodná únia na ochranu prírody. Vydáva aj kategórie chránených území a zoznam ohrozených druhov.",
+   "zdroj": {
+    "nazov": "IUCN",
+    "url": "https://iucn.org/"
+   }
+  },
+  {
+   "slovo": "IZS",
+   "vysvetlenie": "Integrovaný záchranný systém. Spoločné fungovanie hasičov, záchranky, polície a ďalších zložiek, napríklad cez linku 112.",
+   "zdroj": {
+    "nazov": "Wikipédia: Integrovaný záchranný systém",
+    "url": "https://sk.wikipedia.org/wiki/Integrovan%C3%BD_z%C3%A1chrann%C3%BD_syst%C3%A9m"
+   }
+  },
+  {
+   "slovo": "jeden-krát a dosť",
+   "vysvetlenie": "Zásada, že občan poskytne štátu údaj len raz a úrady si ho ďalej vymieňajú samy.",
+   "zdroj": null
+  },
+  {
+   "slovo": "JESS",
+   "vysvetlenie": "Jadrová energetická spoločnosť Slovenska. Pripravuje výstavbu nového jadrového zdroja v Jaslovských Bohuniciach.",
+   "zdroj": {
+    "nazov": "Wikipédia: Nový jadrový zdroj",
+    "url": "https://sk.wikipedia.org/wiki/Nov%C3%BD_jadrov%C3%BD_zdroj"
+   }
+  },
+  {
+   "slovo": "kapitácia",
+   "vysvetlenie": "Pravidelná platba poisťovne lekárovi za každého pacienta, ktorého má v starostlivosti, bez ohľadu na počet návštev.",
+   "zdroj": {
+    "nazov": "Slovník súčasného slovenského jazyka (JÚĽŠ SAV)",
+    "url": "https://slovnik.juls.savba.sk/?w=kapit%C3%A1cia"
+   }
+  },
+  {
+   "slovo": "kategorizácia liekov",
+   "vysvetlenie": "Rozhodovanie o tom, ktoré lieky sa hradia z verejného zdravotného poistenia a koľko si pacient dopláca.",
+   "zdroj": {
+    "nazov": "Wikipédia: Liek",
+    "url": "https://sk.wikipedia.org/wiki/Liek"
+   }
+  },
+  {
+   "slovo": "KDH",
+   "vysvetlenie": "Kresťanskodemokratické hnutie. Politická strana.",
+   "zdroj": {
+    "nazov": "KDH",
+    "url": "https://kdh.sk/"
+   }
+  },
+  {
+   "slovo": "KKP",
+   "vysvetlenie": "Kultúrny a kreatívny priemysel, napríklad film, hudba, dizajn, architektúra či reklama.",
+   "zdroj": null
+  },
+  {
+   "slovo": "KOCR",
+   "vysvetlenie": "Krajská organizácia cestovného ruchu, ktorá v kraji podporuje turizmus.",
+   "zdroj": null
+  },
+  {
+   "slovo": "konsolidácia verejných financií",
+   "vysvetlenie": "Znižovanie schodku štátu šetrením vo výdavkoch alebo zvyšovaním príjmov, napríklad daní.",
+   "zdroj": {
+    "nazov": "Slovník súčasného slovenského jazyka (JÚĽŠ SAV)",
+    "url": "https://slovnik.juls.savba.sk/?w=konsolid%C3%A1cia"
+   }
+  },
+  {
+   "slovo": "KPI",
+   "vysvetlenie": "Kľúčové ukazovatele výkonnosti (key performance indicators). Merateľné čísla, podľa ktorých sa hodnotí, či sa plnia ciele.",
+   "zdroj": {
+    "nazov": "Wikipédia: Kľúčový ukazovateľ výkonnosti",
+    "url": "https://sk.wikipedia.org/wiki/K%C4%BE%C3%BA%C4%8Dov%C3%BD_ukazovate%C4%BE_v%C3%BDkonnosti"
+   }
+  },
+  {
+   "slovo": "LBC",
+   "vysvetlenie": "Cytológia z tekutého média (liquid-based cytology). Presnejšia metóda vyšetrenia na rakovinu krčka maternice.",
+   "zdroj": null
+  },
+  {
+   "slovo": "LGBTI",
+   "vysvetlenie": "Označenie pre lesby, gejov, bisexuálnych, transrodových a intersexuálnych ľudí. V textoch aj LGBTQIA+.",
+   "zdroj": {
+    "nazov": "Wikipédia: LGBT",
+    "url": "https://sk.wikipedia.org/wiki/LGBT"
+   }
+  },
+  {
+   "slovo": "LIFE",
+   "vysvetlenie": "Program EÚ na financovanie projektov v oblasti životného prostredia a klímy.",
+   "zdroj": {
+    "nazov": "Európska komisia (CINEA)",
+    "url": "https://cinea.ec.europa.eu/programmes/life_en"
+   }
+  },
+  {
+   "slovo": "LNG",
+   "vysvetlenie": "Skvapalnený zemný plyn, ktorý sa dá prevážať loďami.",
+   "zdroj": {
+    "nazov": "Wikipédia: Skvapalnený zemný plyn",
+    "url": "https://sk.wikipedia.org/wiki/Skvapalnen%C3%BD_zemn%C3%BD_plyn"
+   }
+  },
+  {
+   "slovo": "MAS",
+   "vysvetlenie": "Miestna akčná skupina. Združenie obcí, podnikateľov a občanov, ktoré rozdeľuje časť eurofondov na rozvoj vidieka.",
+   "zdroj": null
+  },
+  {
+   "slovo": "MIRRI",
+   "vysvetlenie": "Ministerstvo investícií, regionálneho rozvoja a informatizácie.",
+   "zdroj": {
+    "nazov": "MIRRI SR",
+    "url": "https://mirri.gov.sk/"
+   }
+  },
+  {
+   "slovo": "MK SR",
+   "vysvetlenie": "Ministerstvo kultúry Slovenskej republiky.",
+   "zdroj": {
+    "nazov": "Ministerstvo kultúry SR",
+    "url": "https://www.culture.gov.sk/sk"
+   }
+  },
+  {
+   "slovo": "MNO",
+   "vysvetlenie": "Mimovládne neziskové organizácie.",
+   "zdroj": {
+    "nazov": "Wikipédia: Mimovládna organizácia",
+    "url": "https://sk.wikipedia.org/wiki/Mimovl%C3%A1dna_organiz%C3%A1cia"
+   }
+  },
+  {
+   "slovo": "MO SR",
+   "vysvetlenie": "Ministerstvo obrany Slovenskej republiky.",
+   "zdroj": {
+    "nazov": "Ministerstvo obrany SR",
+    "url": "https://www.mosr.sk/"
+   }
+  },
+  {
+   "slovo": "MOHO",
+   "vysvetlenie": "Mobilný hospic. Tím, ktorý sa stará o nevyliečiteľne chorých v ich domácnosti.",
+   "zdroj": {
+    "nazov": "Wikipédia: Hospic",
+    "url": "https://sk.wikipedia.org/wiki/Hospic"
+   }
+  },
+  {
+   "slovo": "MONEYVAL",
+   "vysvetlenie": "Výbor expertov Rady Európy, ktorý hodnotí opatrenia proti praniu špinavých peňazí a financovaniu terorizmu.",
+   "zdroj": null
+  },
+  {
+   "slovo": "MPC",
+   "vysvetlenie": "Metodicko-pedagogické centrum, ktoré zabezpečovalo ďalšie vzdelávanie učiteľov.",
+   "zdroj": null
+  },
+  {
+   "slovo": "MPRV SR",
+   "vysvetlenie": "Ministerstvo pôdohospodárstva a rozvoja vidieka. V textoch aj ako MPaRV.",
+   "zdroj": {
+    "nazov": "Ministerstvo pôdohospodárstva a rozvoja vidieka SR",
+    "url": "https://www.mpsr.sk/"
+   }
+  },
+  {
+   "slovo": "MPSVaR",
+   "vysvetlenie": "Ministerstvo práce, sociálnych vecí a rodiny.",
+   "zdroj": {
+    "nazov": "Ministerstvo práce, sociálnych vecí a rodiny SR",
+    "url": "https://www.employment.gov.sk/sk/"
+   }
+  },
+  {
+   "slovo": "MRK",
+   "vysvetlenie": "Marginalizované rómske komunity.",
+   "zdroj": {
+    "nazov": "Ministerstvo vnútra SR",
+    "url": "https://www.minv.sk/swift_data/source/romovia/atlas_romskych_komunit_2019/EU%20SILC_MRK_web.pdf"
+   }
+  },
+  {
+   "slovo": "MSP",
+   "vysvetlenie": "Malé a stredné podniky.",
+   "zdroj": null
+  },
+  {
+   "slovo": "MŠ SR",
+   "vysvetlenie": "Ministerstvo školstva Slovenskej republiky.",
+   "zdroj": {
+    "nazov": "Ministerstvo školstva SR",
+    "url": "https://www.minedu.sk/"
+   }
+  },
+  {
+   "slovo": "MV SR",
+   "vysvetlenie": "Ministerstvo vnútra Slovenskej republiky.",
+   "zdroj": {
+    "nazov": "Ministerstvo vnútra SR",
+    "url": "https://www.minv.sk/"
+   }
+  },
+  {
+   "slovo": "MVE",
+   "vysvetlenie": "Malá vodná elektráreň.",
+   "zdroj": null
+  },
+  {
+   "slovo": "MVO",
+   "vysvetlenie": "Mimovládne organizácie.",
+   "zdroj": {
+    "nazov": "Wikipédia: Mimovládna organizácia",
+    "url": "https://sk.wikipedia.org/wiki/Mimovl%C3%A1dna_organiz%C3%A1cia"
+   }
+  },
+  {
+   "slovo": "MZ SR",
+   "vysvetlenie": "Ministerstvo zdravotníctva Slovenskej republiky.",
+   "zdroj": {
+    "nazov": "Ministerstvo zdravotníctva SR",
+    "url": "https://www.health.gov.sk/"
+   }
+  },
+  {
+   "slovo": "MZVEZ",
+   "vysvetlenie": "Ministerstvo zahraničných vecí a európskych záležitostí.",
+   "zdroj": {
+    "nazov": "Wikipédia: Ministerstvo zahraničných vecí a európskych záležitostí Slovenskej republiky",
+    "url": "https://sk.wikipedia.org/wiki/Ministerstvo_zahrani%C4%8Dn%C3%BDch_vec%C3%AD_a_eur%C3%B3pskych_z%C3%A1le%C5%BEitost%C3%AD_Slovenskej_republiky"
+   }
+  },
+  {
+   "slovo": "NADA",
+   "vysvetlenie": "Národná dopravná agentúra. Navrhovaný úrad, ktorý má plánovať a objednávať verejnú dopravu.",
+   "zdroj": null
+  },
+  {
+   "slovo": "NAKA",
+   "vysvetlenie": "Národná kriminálna agentúra. Útvar polície pre najzávažnejšiu kriminalitu v podobe, v akej fungoval v čase programov (2023).",
+   "zdroj": {
+    "nazov": "Wikipédia: Národná kriminálna agentúra Prezídia Policajného zboru",
+    "url": "https://sk.wikipedia.org/wiki/N%C3%A1rodn%C3%A1_krimin%C3%A1lna_agent%C3%BAra_Prez%C3%ADdia_Policajn%C3%A9ho_zboru"
+   }
+  },
+  {
+   "slovo": "NASES",
+   "vysvetlenie": "Národná agentúra pre sieťové a elektronické služby. Prevádzkuje napríklad portál slovensko.sk.",
+   "zdroj": {
+    "nazov": "Ústredný portál verejnej správy",
+    "url": "https://slovensko.sk/sk/Kontakt"
+   }
+  },
+  {
+   "slovo": "NATO",
+   "vysvetlenie": "Severoatlantická aliancia. Vojensko-politická organizácia kolektívnej obrany, ktorej je Slovensko členom.",
+   "zdroj": {
+    "nazov": "Wikipédia: Organizácia Severoatlantickej zmluvy",
+    "url": "https://sk.wikipedia.org/wiki/Organiz%C3%A1cia_Severoatlantickej_zmluvy"
+   }
+  },
+  {
+   "slovo": "NATURA 2000",
+   "vysvetlenie": "Sústava chránených území Európskej únie.",
+   "zdroj": {
+    "nazov": "Wikipédia: Natura 2000",
+    "url": "https://sk.wikipedia.org/wiki/Natura_2000"
+   }
+  },
+  {
+   "slovo": "NBAC",
+   "vysvetlenie": "Národné bezpečnostné analytické centrum, ktoré vyhodnocuje bezpečnostné hrozby.",
+   "zdroj": {
+    "nazov": "Úrad vlády SR",
+    "url": "https://vlada.gov.sk/site/assets/files/1765/statut_situacneho_centra_slovenskej_republiky.pdf"
+   }
+  },
+  {
+   "slovo": "NBS",
+   "vysvetlenie": "Národná banka Slovenska, centrálna banka a dohľad nad finančným trhom.",
+   "zdroj": {
+    "nazov": "Národná banka Slovenska",
+    "url": "https://www.nbs.sk/"
+   }
+  },
+  {
+   "slovo": "NBÚ",
+   "vysvetlenie": "Národný bezpečnostný úrad. Zodpovedá za utajované skutočnosti a kybernetickú bezpečnosť.",
+   "zdroj": {
+    "nazov": "Wikipédia: Národný bezpečnostný úrad",
+    "url": "https://sk.wikipedia.org/wiki/N%C3%A1rodn%C3%BD_bezpe%C4%8Dnostn%C3%BD_%C3%BArad"
+   }
+  },
+  {
+   "slovo": "NCZI",
+   "vysvetlenie": "Národné centrum zdravotníckych informácií. Spravuje zdravotnícke dáta a elektronické zdravotníctvo.",
+   "zdroj": {
+    "nazov": "Národné centrum zdravotníckych informácií",
+    "url": "https://www.nczisk.sk/Pages/default.aspx"
+   }
+  },
+  {
+   "slovo": "NDC",
+   "vysvetlenie": "Virtuálne (pomyselné) dôchodkové účty. Odvody sa evidujú na účte každého človeka a podľa nich sa vypočíta dôchodok.",
+   "zdroj": null
+  },
+  {
+   "slovo": "NDS",
+   "vysvetlenie": "Národná diaľničná spoločnosť, ktorá stavia a spravuje diaľnice a rýchlostné cesty.",
+   "zdroj": {
+    "nazov": "Národná diaľničná spoločnosť",
+    "url": "https://ndsas.sk/"
+   }
+  },
+  {
+   "slovo": "NEET",
+   "vysvetlenie": "Mladí ľudia, ktorí nepracujú, neštudujú ani sa nezúčastňujú odbornej prípravy.",
+   "zdroj": {
+    "nazov": "Eurostat",
+    "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php/Glossary:Young_people_neither_in_employment_nor_in_education_and_training_(NEET)"
+   }
+  },
+  {
+   "slovo": "NFP",
+   "vysvetlenie": "Nenávratný finančný príspevok, teda dotácia z eurofondov, ktorá sa pri splnení podmienok nevracia.",
+   "zdroj": null
+  },
+  {
+   "slovo": "NIHT",
+   "vysvetlenie": "Národný inštitút pre hodnotu a technológie v zdravotníctve. Hodnotí prínos a cenu liekov a zdravotníckych technológií.",
+   "zdroj": {
+    "nazov": "Slov-Lex",
+    "url": "https://static.slov-lex.sk/static/SK/ZZ/2021/358/20240101.html"
+   }
+  },
+  {
+   "slovo": "NIVaM",
+   "vysvetlenie": "Národný inštitút vzdelávania a mládeže.",
+   "zdroj": {
+    "nazov": "Štátny pedagogický ústav (statpedu.sk)",
+    "url": "https://www.statpedu.sk/sk/"
+   }
+  },
+  {
+   "slovo": "NKÚ",
+   "vysvetlenie": "Najvyšší kontrolný úrad. Nezávisle kontroluje hospodárenie s verejnými peniazmi a majetkom.",
+   "zdroj": {
+    "nazov": "Najvyšší kontrolný úrad SR",
+    "url": "https://www.nku.gov.sk/"
+   }
+  },
+  {
+   "slovo": "NPPC",
+   "vysvetlenie": "Národné poľnohospodárske a potravinárske centrum, rezortná výskumná organizácia.",
+   "zdroj": {
+    "nazov": "NPPC",
+    "url": "https://www.nppc.sk/"
+   }
+  },
+  {
+   "slovo": "NPPZ",
+   "vysvetlenie": "Národný program podpory zdravia.",
+   "zdroj": null
+  },
+  {
+   "slovo": "NR SR",
+   "vysvetlenie": "Národná rada Slovenskej republiky, teda parlament.",
+   "zdroj": {
+    "nazov": "Wikipédia: Národná rada Slovenskej republiky",
+    "url": "https://sk.wikipedia.org/wiki/N%C3%A1rodn%C3%A1_rada_Slovenskej_republiky"
+   }
+  },
+  {
+   "slovo": "NSPA",
+   "vysvetlenie": "Agentúra NATO pre podporu a obstarávanie, cez ktorú môžu štáty spoločne nakupovať výzbroj a služby.",
+   "zdroj": {
+    "nazov": "NATO",
+    "url": "https://www.nato.int/en/about-us/organization/nato-structure/nato-support-and-procurement-agency-nspa"
+   }
+  },
+  {
+   "slovo": "NŠC",
+   "vysvetlenie": "Národné športové centrum, štátna organizácia na podporu športu.",
+   "zdroj": {
+    "nazov": "Národné športové centrum",
+    "url": "https://www.narodnesportovecentrum.sk/"
+   }
+  },
+  {
+   "slovo": "NÚCEM",
+   "vysvetlenie": "Národný ústav certifikovaných meraní vzdelávania. Pripravoval celoštátne testovania a maturity.",
+   "zdroj": {
+    "nazov": "Wikipédia: Národný ústav certifikovaných meraní vzdelávania",
+    "url": "https://sk.wikipedia.org/wiki/N%C3%A1rodn%C3%BD_%C3%BAstav_certifikovan%C3%BDch_meran%C3%AD_vzdel%C3%A1vania"
+   }
+  },
+  {
+   "slovo": "OBSE",
+   "vysvetlenie": "Organizácia pre bezpečnosť a spoluprácu v Európe.",
+   "zdroj": {
+    "nazov": "Wikipédia: Organizácia pre bezpečnosť a spoluprácu v Európe",
+    "url": "https://sk.wikipedia.org/wiki/Organiz%C3%A1cia_pre_bezpe%C4%8Dnos%C5%A5_a_spolupr%C3%A1cu_v_Eur%C3%B3pe"
+   }
+  },
+  {
+   "slovo": "OECD",
+   "vysvetlenie": "Organizácia pre hospodársku spoluprácu a rozvoj. Združuje vyspelé štáty a porovnáva ich politiky.",
+   "zdroj": {
+    "nazov": "Wikipédia: Organizácia pre hospodársku spoluprácu a rozvoj",
+    "url": "https://sk.wikipedia.org/wiki/Organiz%C3%A1cia_pre_hospod%C3%A1rsku_spolupr%C3%A1cu_a_rozvoj"
+   }
+  },
+  {
+   "slovo": "OĽANO",
+   "vysvetlenie": "Obyčajní ľudia a nezávislé osobnosti. Hnutie, ktoré v roku 2023 kandidovalo ako OĽANO a priatelia a dnes sa volá Hnutie SLOVENSKO.",
+   "zdroj": {
+    "nazov": "Hnutie SLOVENSKO",
+    "url": "https://www.obycajniludia.sk/"
+   }
+  },
+  {
+   "slovo": "OOCR",
+   "vysvetlenie": "Oblastná organizácia cestovného ruchu, ktorá v regióne spája obce a podnikateľov pri rozvoji turizmu.",
+   "zdroj": {
+    "nazov": "Wikipédia: Cestovný ruch",
+    "url": "https://sk.wikipedia.org/wiki/Cestovn%C3%BD_ruch"
+   }
+  },
+  {
+   "slovo": "OP",
+   "vysvetlenie": "Operačný program. Plán, podľa ktorého sa v určitej oblasti čerpajú eurofondy.",
+   "zdroj": null
+  },
+  {
+   "slovo": "OS SR",
+   "vysvetlenie": "Ozbrojené sily Slovenskej republiky.",
+   "zdroj": {
+    "nazov": "Wikipédia: Ozbrojené sily Slovenskej republiky",
+    "url": "https://sk.wikipedia.org/wiki/Ozbrojen%C3%A9_sily_Slovenskej_republiky"
+   }
+  },
+  {
+   "slovo": "OSN",
+   "vysvetlenie": "Organizácia Spojených národov.",
+   "zdroj": {
+    "nazov": "Wikipédia: Organizácia Spojených národov",
+    "url": "https://sk.wikipedia.org/wiki/Organiz%C3%A1cia_Spojen%C3%BDch_n%C3%A1rodov"
+   }
+  },
+  {
+   "slovo": "OZE",
+   "vysvetlenie": "Obnoviteľné zdroje energie, napríklad slnko, vietor, voda a biomasa.",
+   "zdroj": {
+    "nazov": "Wikipédia: Obnoviteľný zdroj energie",
+    "url": "https://sk.wikipedia.org/wiki/Obnovite%C4%BEn%C3%BD_zdroj_energie"
+   }
+  },
+  {
+   "slovo": "paliatívna starostlivosť",
+   "vysvetlenie": "Starostlivosť o nevyliečiteľne chorých, ktorá zmierňuje bolesť a ťažkosti a zlepšuje kvalitu života.",
+   "zdroj": {
+    "nazov": "Wikipédia: Paliatívna medicína",
+    "url": "https://sk.wikipedia.org/wiki/Paliat%C3%ADvna_medic%C3%ADna"
+   }
+  },
+  {
+   "slovo": "PBHL",
+   "vysvetlenie": "Prírode blízke hospodárenie v lesoch, teda šetrnejšia ťažba a obnova lesa bez veľkých holorubov.",
+   "zdroj": null
+  },
+  {
+   "slovo": "PCT",
+   "vysvetlenie": "Zmluva o patentovej spolupráci. PCT prihláška umožňuje žiadať o ochranu vynálezu vo viacerých štátoch naraz.",
+   "zdroj": {
+    "nazov": "Wikipédia: Duševné vlastníctvo",
+    "url": "https://sk.wikipedia.org/wiki/Du%C5%A1evn%C3%A9_vlastn%C3%ADctvo"
+   }
+  },
+  {
+   "slovo": "PDCA",
+   "vysvetlenie": "Cyklus „naplánuj, urob, skontroluj, uprav“ (Plan-Do-Check-Act) na postupné zlepšovanie.",
+   "zdroj": {
+    "nazov": "Wikipédia: Manažérstvo kvality",
+    "url": "https://sk.wikipedia.org/wiki/Mana%C5%BE%C3%A9rstvo_kvality"
+   }
+  },
+  {
+   "slovo": "PEPP",
+   "vysvetlenie": "Celoeurópsky osobný dôchodkový produkt. Dobrovoľné sporenie na dôchodok s rovnakými základnými pravidlami v celej EÚ.",
+   "zdroj": {
+    "nazov": "Rada EÚ",
+    "url": "https://data.consilium.europa.eu/doc/document/PE-24-2019-INIT/sk/pdf"
+   }
+  },
+  {
+   "slovo": "PESCO",
+   "vysvetlenie": "Stála štruktúrovaná spolupráca. Spoločné obranné projekty štátov EÚ.",
+   "zdroj": {
+    "nazov": "Ministerstvo obrany SR",
+    "url": "https://www.mod.gov.sk/data/att/163884.pdf"
+   }
+  },
+  {
+   "slovo": "PIRLS",
+   "vysvetlenie": "Medzinárodné testovanie čitateľskej gramotnosti žiakov 4. ročníka.",
+   "zdroj": {
+    "nazov": "Wikipédia: Gramotnosť",
+    "url": "https://sk.wikipedia.org/wiki/Gramotnos%C5%A5"
+   }
+  },
+  {
+   "slovo": "PISA",
+   "vysvetlenie": "Medzinárodné testovanie 15-ročných žiakov z čítania, matematiky a prírodných vied, ktoré organizuje OECD.",
+   "zdroj": {
+    "nazov": "Ministerstvo školstva SR",
+    "url": "https://www.minedu.sk/komentar-pisa-2015/"
+   }
+  },
+  {
+   "slovo": "plán obnovy",
+   "vysvetlenie": "Plán obnovy a odolnosti. Peniaze EÚ po pandémii, ktoré štát dostáva za splnenie dohodnutých reforiem a investícií.",
+   "zdroj": {
+    "nazov": "Wikipédia: Plán obnovy a odolnosti Slovenskej republiky",
+    "url": "https://sk.wikipedia.org/wiki/Pl%C3%A1n_obnovy_a_odolnosti_Slovenskej_republiky"
+   }
+  },
+  {
+   "slovo": "PM10 a PM2,5",
+   "vysvetlenie": "Drobné prachové častice v ovzduší menšie ako 10, resp. 2,5 mikrometra, ktoré škodia zdraviu.",
+   "zdroj": null
+  },
+  {
+   "slovo": "PMÚ",
+   "vysvetlenie": "Protimonopolný úrad. Stráži hospodársku súťaž a zakazuje kartely a zneužívanie dominantného postavenia.",
+   "zdroj": {
+    "nazov": "Protimonopolný úrad SR",
+    "url": "https://www.antimon.gov.sk/"
+   }
+  },
+  {
+   "slovo": "PN",
+   "vysvetlenie": "Práceneschopnosť, ľudovo „péenka“.",
+   "zdroj": {
+    "nazov": "Krátky slovník slovenského jazyka (JÚĽŠ SAV)",
+    "url": "https://slovnik.juls.savba.sk/?w=pr%C3%A1ceneschopnos%C5%A5"
+   }
+  },
+  {
+   "slovo": "POCT",
+   "vysvetlenie": "Rýchle vyšetrenia priamo pri pacientovi (point-of-care testing), napríklad v lekárni alebo ambulancii.",
+   "zdroj": null
+  },
+  {
+   "slovo": "PPA",
+   "vysvetlenie": "Pôdohospodárska platobná agentúra. Vypláca poľnohospodárske dotácie.",
+   "zdroj": {
+    "nazov": "Pôdohospodárska platobná agentúra",
+    "url": "https://www.apa.sk/en/node/22298"
+   }
+  },
+  {
+   "slovo": "PPP",
+   "vysvetlenie": "Verejno-súkromné partnerstvo. Súkromná firma postaví alebo prevádzkuje verejnú vec a štát jej za to dlhodobo platí.",
+   "zdroj": null
+  },
+  {
+   "slovo": "PS",
+   "vysvetlenie": "Progresívne Slovensko. Politická strana.",
+   "zdroj": {
+    "nazov": "Progresívne Slovensko",
+    "url": "https://progresivne.sk/"
+   }
+  },
+  {
+   "slovo": "PUŠ",
+   "vysvetlenie": "Príspevok uznanému športu. Peniaze, ktoré štát rozdeľuje uznaným športovým zväzom.",
+   "zdroj": {
+    "nazov": "Ministerstvo školstva SR",
+    "url": "https://www.minedu.sk/data/files/12124_2024-pus-vysvetlenie-vypocet.pdf"
+   }
+  },
+  {
+   "slovo": "PZ SR",
+   "vysvetlenie": "Policajný zbor Slovenskej republiky.",
+   "zdroj": {
+    "nazov": "Wikipédia: Policajný zbor",
+    "url": "https://sk.wikipedia.org/wiki/Policajn%C3%BD_zbor"
+   }
+  },
+  {
+   "slovo": "QS",
+   "vysvetlenie": "Jeden z najznámejších svetových rebríčkov univerzít (QS World University Rankings).",
+   "zdroj": null
+  },
+  {
+   "slovo": "RePowerEU",
+   "vysvetlenie": "Plán EÚ na zníženie závislosti od ruských fosílnych palív pomocou úspor a obnoviteľných zdrojov.",
+   "zdroj": {
+    "nazov": "Wikipédia: Plán obnovy a odolnosti Slovenskej republiky",
+    "url": "https://sk.wikipedia.org/wiki/Pl%C3%A1n_obnovy_a_odolnosti_Slovenskej_republiky"
+   }
+  },
+  {
+   "slovo": "reverzná hypotéka",
+   "vysvetlenie": "Úver pre starších ľudí zabezpečený ich bývaním, ktorý sa spláca až neskôr, zvyčajne z predaja nehnuteľnosti.",
+   "zdroj": null
+  },
+  {
+   "slovo": "RIS3",
+   "vysvetlenie": "Stratégia výskumu a inovácií pre inteligentnú špecializáciu. Určuje, do ktorých oblastí sa prednostne investuje.",
+   "zdroj": {
+    "nazov": "VAIA, Úrad vlády SR",
+    "url": "https://vaia.gov.sk/wp-content/uploads/2022/12/Strategia-vyskumu-a-inovacii-pre-inteligentnu-specializaciu.pdf"
+   }
+  },
+  {
+   "slovo": "rovná daň",
+   "vysvetlenie": "Daň s rovnakou percentuálnou sadzbou pre všetkých bez ohľadu na výšku príjmu.",
+   "zdroj": {
+    "nazov": "Wikipédia: Rovná daň",
+    "url": "https://sk.wikipedia.org/wiki/Rovn%C3%A1_da%C5%88"
+   }
+  },
+  {
+   "slovo": "RRZ",
+   "vysvetlenie": "Rada pre rozpočtovú zodpovednosť. Nezávislý orgán, ktorý hodnotí stav verejných financií.",
+   "zdroj": {
+    "nazov": "Wikipédia: Rada pre rozpočtovú zodpovednosť",
+    "url": "https://sk.wikipedia.org/wiki/Rada_pre_rozpo%C4%8Dtov%C3%BA_zodpovednos%C5%A5"
+   }
+  },
+  {
+   "slovo": "RTVS",
+   "vysvetlenie": "Rozhlas a televízia Slovenska, verejnoprávne médium v čase programov (2023). Od roku 2024 ho nahradila STVR.",
+   "zdroj": {
+    "nazov": "Wikipédia: Slovenská televízia a rozhlas",
+    "url": "https://sk.wikipedia.org/wiki/Slovensk%C3%A1_telev%C3%ADzia_a_rozhlas"
+   }
+  },
+  {
+   "slovo": "RÚŠS",
+   "vysvetlenie": "Regionálny úrad školskej správy.",
+   "zdroj": {
+    "nazov": "Eurydice (Európska komisia)",
+    "url": "https://eurydice.eacea.ec.europa.eu/sk/eurypedia/slovakia/administracia-riadenie-na-centralnej-regionalnej-urovni"
+   }
+  },
+  {
+   "slovo": "RÚVZ",
+   "vysvetlenie": "Regionálny úrad verejného zdravotníctva.",
+   "zdroj": {
+    "nazov": "Wikipédia: Regionálny úrad verejného zdravotníctva so sídlom v Banskej Bystrici",
+    "url": "https://sk.wikipedia.org/wiki/Region%C3%A1lny_%C3%BArad_verejn%C3%A9ho_zdravotn%C3%ADctva_so_s%C3%ADdlom_v_Banskej_Bystrici"
+   }
+  },
+  {
+   "slovo": "SaaS",
+   "vysvetlenie": "Softvér ako služba (software as a service). Program sa používa cez internet, zvyčajne za predplatné.",
+   "zdroj": {
+    "nazov": "Wikipédia: Softvér ako služba",
+    "url": "https://sk.wikipedia.org/wiki/Softv%C3%A9r_ako_slu%C5%BEba"
+   }
+  },
+  {
+   "slovo": "SAAVŠ",
+   "vysvetlenie": "Slovenská akreditačná agentúra pre vysoké školstvo. Hodnotí kvalitu vysokých škôl a ich programov.",
+   "zdroj": {
+    "nazov": "SAAVŠ",
+    "url": "https://saavs.sk/sk/"
+   }
+  },
+  {
+   "slovo": "SAMRS",
+   "vysvetlenie": "Slovenská agentúra pre medzinárodnú rozvojovú spoluprácu.",
+   "zdroj": {
+    "nazov": "SlovakAid",
+    "url": "https://slovakaid.sk/wp-content/uploads/2020/12/Vyrocna-sprava-2023_SK.pdf"
+   }
+  },
+  {
+   "slovo": "SARIO",
+   "vysvetlenie": "Slovenská agentúra pre rozvoj investícií a obchodu.",
+   "zdroj": {
+    "nazov": "SARIO",
+    "url": "https://www.sario.sk/sk"
+   }
+  },
+  {
+   "slovo": "SaS",
+   "vysvetlenie": "Sloboda a Solidarita. Politická strana.",
+   "zdroj": {
+    "nazov": "SaS",
+    "url": "https://www.sas.sk/"
+   }
+  },
+  {
+   "slovo": "SAV",
+   "vysvetlenie": "Slovenská akadémia vied.",
+   "zdroj": {
+    "nazov": "Wikipédia: Slovenská akadémia vied",
+    "url": "https://sk.wikipedia.org/wiki/Slovensk%C3%A1_akad%C3%A9mia_vied"
+   }
+  },
+  {
+   "slovo": "SBA",
+   "vysvetlenie": "Slovak Business Agency. Agentúra na podporu malých a stredných podnikov.",
+   "zdroj": {
+    "nazov": "Ústredný portál verejnej správy",
+    "url": "https://www.slovensko.sk/sk/zivotne-situacie/zivotna-situacia/_podpora-podnikania1/"
+   }
+  },
+  {
+   "slovo": "SELFIE",
+   "vysvetlenie": "Bezplatný nástroj EÚ, ktorým si školy hodnotia, ako využívajú digitálne technológie.",
+   "zdroj": {
+    "nazov": "Európska komisia",
+    "url": "https://education.ec.europa.eu/selfie/introduction"
+   }
+  },
+  {
+   "slovo": "Schengen",
+   "vysvetlenie": "Priestor európskych štátov bez bežných kontrol na spoločných hraniciach.",
+   "zdroj": {
+    "nazov": "Wikipédia: Schengenský priestor",
+    "url": "https://sk.wikipedia.org/wiki/Schengensk%C3%BD_priestor"
+   }
+  },
+  {
+   "slovo": "SICAV",
+   "vysvetlenie": "Investičná spoločnosť s premenlivým základným imaním. Forma investičného fondu, do ktorého investori vstupujú a vystupujú.",
+   "zdroj": null
+  },
+  {
+   "slovo": "SIEA",
+   "vysvetlenie": "Slovenská inovačná a energetická agentúra.",
+   "zdroj": {
+    "nazov": "Wikipédia: Slovenská inovačná a energetická agentúra",
+    "url": "https://sk.wikipedia.org/wiki/Slovensk%C3%A1_inova%C4%8Dn%C3%A1_a_energetick%C3%A1_agent%C3%BAra"
+   }
+  },
+  {
+   "slovo": "SIH",
+   "vysvetlenie": "Slovak Investment Holding. Štátna spoločnosť, ktorá investuje eurofondy formou úverov a kapitálových vkladov.",
+   "zdroj": {
+    "nazov": "Slovak Investment Holding",
+    "url": "https://www.sih.sk/en/stranky/o-nas/o-spolocnosti"
+   }
+  },
+  {
+   "slovo": "SIS",
+   "vysvetlenie": "Slovenská informačná služba, civilná spravodajská služba.",
+   "zdroj": {
+    "nazov": "Wikipédia: Slovenská informačná služba",
+    "url": "https://sk.wikipedia.org/wiki/Slovensk%C3%A1_informa%C4%8Dn%C3%A1_slu%C5%BEba"
+   }
+  },
+  {
+   "slovo": "SITI",
+   "vysvetlenie": "Slovenský inštitút technológií a inovácií. Navrhovaná verejno-súkromná inštitúcia na podporu výskumu.",
+   "zdroj": null
+  },
+  {
+   "slovo": "SLK",
+   "vysvetlenie": "Slovenská lekárska komora, profesijná organizácia lekárov.",
+   "zdroj": {
+    "nazov": "Wikipédia: Slovenská lekárska komora",
+    "url": "https://sk.wikipedia.org/wiki/Slovensk%C3%A1_lek%C3%A1rska_komora"
+   }
+  },
+  {
+   "slovo": "SMER – SSD",
+   "vysvetlenie": "SMER – slovenská sociálna demokracia. Politická strana.",
+   "zdroj": {
+    "nazov": "Wikipédia: SMER – sociálna demokracia",
+    "url": "https://sk.wikipedia.org/wiki/SMER_%E2%80%93_soci%C3%A1lna_demokracia"
+   }
+  },
+  {
+   "slovo": "SND",
+   "vysvetlenie": "Slovenské národné divadlo.",
+   "zdroj": {
+    "nazov": "Slovenské národné divadlo",
+    "url": "https://snd.sk/"
+   }
+  },
+  {
+   "slovo": "SNP",
+   "vysvetlenie": "Slovenské národné povstanie z roku 1944.",
+   "zdroj": {
+    "nazov": "Wikipédia: Slovenské národné povstanie",
+    "url": "https://sk.wikipedia.org/wiki/Slovensk%C3%A9_n%C3%A1rodn%C3%A9_povstanie"
+   }
+  },
+  {
+   "slovo": "SNS",
+   "vysvetlenie": "Slovenská národná strana.",
+   "zdroj": {
+    "nazov": "Slovenská národná strana",
+    "url": "https://www.sns.sk/"
+   }
+  },
+  {
+   "slovo": "SOI",
+   "vysvetlenie": "Slovenská obchodná inšpekcia. Kontroluje dodržiavanie práv spotrebiteľov.",
+   "zdroj": {
+    "nazov": "Wikipédia: Slovenská obchodná inšpekcia",
+    "url": "https://sk.wikipedia.org/wiki/Slovensk%C3%A1_obchodn%C3%A1_in%C5%A1pekcia"
+   }
+  },
+  {
+   "slovo": "SOŠV",
+   "vysvetlenie": "Slovenský olympijský a športový výbor.",
+   "zdroj": {
+    "nazov": "Slovenský olympijský a športový výbor",
+    "url": "https://www.olympic.sk/"
+   }
+  },
+  {
+   "slovo": "SP (stavebné povolenie)",
+   "vysvetlenie": "Rozhodnutie stavebného úradu, ktoré dovoľuje začať stavbu.",
+   "zdroj": {
+    "nazov": "Wikipédia: Stavebné konanie",
+    "url": "https://sk.wikipedia.org/wiki/Stavebn%C3%A9_konanie"
+   }
+  },
+  {
+   "slovo": "SPF",
+   "vysvetlenie": "Slovenský pozemkový fond. Spravuje štátnu pôdu a pozemky neznámych vlastníkov.",
+   "zdroj": {
+    "nazov": "Najvyšší kontrolný úrad SR",
+    "url": "https://nku.gov.sk/documents/d/nku/sprava_nku_riadenie_spf"
+   }
+  },
+  {
+   "slovo": "SPP",
+   "vysvetlenie": "Slovenský plynárenský priemysel, štátna firma dodávajúca plyn.",
+   "zdroj": {
+    "nazov": "SPP",
+    "url": "https://www.spp.sk/"
+   }
+  },
+  {
+   "slovo": "SR",
+   "vysvetlenie": "Slovenská republika.",
+   "zdroj": {
+    "nazov": "Wikipédia: Slovensko",
+    "url": "https://sk.wikipedia.org/wiki/Slovensko"
+   }
+  },
+  {
+   "slovo": "SRRI",
+   "vysvetlenie": "Syntetický ukazovateľ rizika a výnosu investičného fondu na stupnici od 1 do 7.",
+   "zdroj": null
+  },
+  {
+   "slovo": "SSC",
+   "vysvetlenie": "Slovenská správa ciest, ktorá spravuje cesty prvej triedy.",
+   "zdroj": {
+    "nazov": "Slovenská správa ciest",
+    "url": "https://www.ssc.sk/sk/Aktualne.ssc"
+   }
+  },
+  {
+   "slovo": "SŠ",
+   "vysvetlenie": "Stredné školy.",
+   "zdroj": {
+    "nazov": "Wikipédia: Stredná škola",
+    "url": "https://sk.wikipedia.org/wiki/Stredn%C3%A1_%C5%A1kola"
+   }
+  },
+  {
+   "slovo": "startup",
+   "vysvetlenie": "Mladá firma s novým nápadom a ambíciou rýchlo rásť.",
+   "zdroj": {
+    "nazov": "Wikipédia: Startup",
+    "url": "https://sk.wikipedia.org/wiki/Startup"
+   }
+  },
+  {
+   "slovo": "STK",
+   "vysvetlenie": "Stanica technickej kontroly vozidiel.",
+   "zdroj": null
+  },
+  {
+   "slovo": "stratifikácia",
+   "vysvetlenie": "Rozdelenie nemocníc alebo iných inštitúcií do úrovní podľa toho, aké úlohy a výkony majú zabezpečovať.",
+   "zdroj": {
+    "nazov": "Slovník cudzích slov (JÚĽŠ SAV)",
+    "url": "https://slovnik.juls.savba.sk/?w=stratifik%C3%A1cia"
+   }
+  },
+  {
+   "slovo": "sunset klauzula",
+   "vysvetlenie": "Ustanovenie, podľa ktorého zákon alebo povinnosť po určitom čase zanikne, ak ju parlament nepredĺži.",
+   "zdroj": null
+  },
+  {
+   "slovo": "superodpočet",
+   "vysvetlenie": "Daňová úľava, pri ktorej si firma môže z daňového základu odpočítať určité výdavky, napríklad na výskum, viackrát.",
+   "zdroj": null
+  },
+  {
+   "slovo": "SZČO",
+   "vysvetlenie": "Samostatne zárobkovo činná osoba, napríklad živnostník.",
+   "zdroj": {
+    "nazov": "Wikipédia: Samostatná zárobková činnosť",
+    "url": "https://sk.wikipedia.org/wiki/Samostatn%C3%A1_z%C3%A1robkov%C3%A1_%C4%8Dinnos%C5%A5"
+   }
+  },
+  {
+   "slovo": "ŠAS",
+   "vysvetlenie": "Špecializovaná ambulantná starostlivosť, teda ambulancie lekárov špecialistov.",
+   "zdroj": null
+  },
+  {
+   "slovo": "ŠCP",
+   "vysvetlenie": "Športové centrum polície, ktoré podporuje vrcholových športovcov.",
+   "zdroj": null
+  },
+  {
+   "slovo": "ŠDTP",
+   "vysvetlenie": "Štandardné diagnostické a terapeutické postupy. Odporúčané postupy, ako chorobu zistiť a liečiť.",
+   "zdroj": null
+  },
+  {
+   "slovo": "ŠEH",
+   "vysvetlenie": "Štátny energetický holding. Navrhovaná spoločnosť, ktorá má združiť štátne podiely v energetike.",
+   "zdroj": null
+  },
+  {
+   "slovo": "ŠFRB",
+   "vysvetlenie": "Štátny fond rozvoja bývania. Poskytuje zvýhodnené úvery na bývanie.",
+   "zdroj": {
+    "nazov": "Ministerstvo práce, sociálnych vecí a rodiny SR",
+    "url": "https://www.employment.gov.sk/sk/rodina-socialna-pomoc/socialne-sluzby/podpora-zariadeni-socialnych-sluzieb-zo-statneho-fondu-rozvoja-byvania/"
+   }
+  },
+  {
+   "slovo": "ŠIOV",
+   "vysvetlenie": "Štátny inštitút odborného vzdelávania.",
+   "zdroj": {
+    "nazov": "ŠIOV",
+    "url": "https://siov.sk/"
+   }
+  },
+  {
+   "slovo": "ŠPÚ",
+   "vysvetlenie": "Štátny pedagogický ústav, ktorý pripravoval obsah vzdelávania.",
+   "zdroj": {
+    "nazov": "Wikipédia: Štátny pedagogický ústav",
+    "url": "https://sk.wikipedia.org/wiki/%C5%A0t%C3%A1tny_pedagogick%C3%BD_%C3%BAstav"
+   }
+  },
+  {
+   "slovo": "ŠVPS",
+   "vysvetlenie": "Štátna veterinárna a potravinová správa. Kontroluje potraviny a zdravie zvierat; v textoch aj ŠVaPS.",
+   "zdroj": {
+    "nazov": "Štátna veterinárna a potravinová správa SR",
+    "url": "https://svps.sk/?p=833"
+   }
+  },
+  {
+   "slovo": "TASR",
+   "vysvetlenie": "Tlačová agentúra Slovenskej republiky.",
+   "zdroj": {
+    "nazov": "TASR",
+    "url": "https://www.tasr.sk/"
+   }
+  },
+  {
+   "slovo": "THC",
+   "vysvetlenie": "Tetrahydrokanabinol, hlavná psychoaktívna látka v konope.",
+   "zdroj": null
+  },
+  {
+   "slovo": "TIMSS",
+   "vysvetlenie": "Medzinárodné testovanie žiakov z matematiky a prírodných vied.",
+   "zdroj": {
+    "nazov": "Wikipédia: Národný ústav certifikovaných meraní vzdelávania",
+    "url": "https://sk.wikipedia.org/wiki/N%C3%A1rodn%C3%BD_%C3%BAstav_certifikovan%C3%BDch_meran%C3%AD_vzdel%C3%A1vania"
+   }
+  },
+  {
+   "slovo": "TPS",
+   "vysvetlenie": "Tarifa za prevádzkovanie systému. Poplatok v účte za elektrinu, z ktorého sa platí napríklad podpora niektorých zdrojov.",
+   "zdroj": null
+  },
+  {
+   "slovo": "TRL",
+   "vysvetlenie": "Úroveň technologickej pripravenosti (technology readiness level). Stupnica od 1 do 9, od základnej myšlienky po overený produkt.",
+   "zdroj": null
+  },
+  {
+   "slovo": "ÚDZS",
+   "vysvetlenie": "Úrad pre dohľad nad zdravotnou starostlivosťou. Kontroluje zdravotné poisťovne a poskytovateľov.",
+   "zdroj": {
+    "nazov": "Úrad pre dohľad nad zdravotnou starostlivosťou",
+    "url": "https://www.udzs-sk.sk/urad/zakladne-informacie/"
+   }
+  },
+  {
+   "slovo": "ÚGKK SR",
+   "vysvetlenie": "Úrad geodézie, kartografie a katastra. Spravuje aj kataster nehnuteľností.",
+   "zdroj": {
+    "nazov": "Úrad geodézie, kartografie a katastra SR",
+    "url": "https://www.skgeodesy.sk/sk/"
+   }
+  },
+  {
+   "slovo": "uhlíková stopa / neutralita",
+   "vysvetlenie": "Uhlíková stopa je množstvo skleníkových plynov z určitej činnosti; neutralita znamená, že sa nevypustí viac, než sa dokáže pohltiť.",
+   "zdroj": null
+  },
+  {
+   "slovo": "ÚHP",
+   "vysvetlenie": "Útvar hodnoty za peniaze na Ministerstve financií. Analyzuje, či sa verejné peniaze míňajú účelne.",
+   "zdroj": null
+  },
+  {
+   "slovo": "UNESCO",
+   "vysvetlenie": "Organizácia OSN pre vzdelávanie, vedu a kultúru. Vedie aj zoznam svetového dedičstva.",
+   "zdroj": {
+    "nazov": "Wikipédia: Organizácia Spojených národov pre vzdelávanie, vedu a kultúru",
+    "url": "https://sk.wikipedia.org/wiki/Organiz%C3%A1cia_Spojen%C3%BDch_n%C3%A1rodov_pre_vzdel%C3%A1vanie%2C_vedu_a_kult%C3%BAru"
+   }
+  },
+  {
+   "slovo": "UNITAS",
+   "vysvetlenie": "Projekt na zjednotenie výberu daní, ciel a odvodov na jednom mieste.",
+   "zdroj": null
+  },
+  {
+   "slovo": "ÚPSVaR",
+   "vysvetlenie": "Ústredie (úrady) práce, sociálnych vecí a rodiny. V textoch aj ÚPSVAR a ÚPSVR.",
+   "zdroj": {
+    "nazov": "Ministerstvo práce, sociálnych vecí a rodiny SR",
+    "url": "https://employment.gov.sk/sk/organizacie-ministerstva/ustredie-prace-socialnych-veci-rodiny/"
+   }
+  },
+  {
+   "slovo": "ÚPVS",
+   "vysvetlenie": "Ústredný portál verejnej správy, teda slovensko.sk.",
+   "zdroj": {
+    "nazov": "Wikipédia: Ústredný portál verejnej správy",
+    "url": "https://sk.wikipedia.org/wiki/%C3%9Astredn%C3%BD_port%C3%A1l_verejnej_spr%C3%A1vy"
+   }
+  },
+  {
+   "slovo": "ÚRSO",
+   "vysvetlenie": "Úrad pre reguláciu sieťových odvetví. Reguluje ceny energií a vody.",
+   "zdroj": {
+    "nazov": "Úrad pre reguláciu sieťových odvetví",
+    "url": "https://www.urso.gov.sk/alternative-dispute-resolution-adr"
+   }
+  },
+  {
+   "slovo": "ÚVO",
+   "vysvetlenie": "Úrad pre verejné obstarávanie. Dohliada na to, ako verejné inštitúcie nakupujú tovary, služby a stavby.",
+   "zdroj": {
+    "nazov": "Wikipédia: Úrad pre verejné obstarávanie",
+    "url": "https://sk.wikipedia.org/wiki/%C3%9Arad_pre_verejn%C3%A9_obstar%C3%A1vanie"
+   }
+  },
+  {
+   "slovo": "ÚVZ",
+   "vysvetlenie": "Úrad verejného zdravotníctva.",
+   "zdroj": {
+    "nazov": "Úrad verejného zdravotníctva SR",
+    "url": "https://www.uvzsr.sk/"
+   }
+  },
+  {
+   "slovo": "V4",
+   "vysvetlenie": "Vyšehradská štvorka, teda spolupráca Slovenska, Česka, Poľska a Maďarska.",
+   "zdroj": {
+    "nazov": "Wikipédia: Vyšehradská skupina",
+    "url": "https://sk.wikipedia.org/wiki/Vy%C5%A1ehradsk%C3%A1_skupina"
+   }
+  },
+  {
+   "slovo": "valorizácia",
+   "vysvetlenie": "Pravidelné zvyšovanie dôchodkov, platov alebo dávok, napríklad podľa inflácie.",
+   "zdroj": {
+    "nazov": "Slovník cudzích slov (JÚĽŠ SAV)",
+    "url": "https://slovnik.juls.savba.sk/?w=valoriz%C3%A1cia"
+   }
+  },
+  {
+   "slovo": "VaV",
+   "vysvetlenie": "Výskum a vývoj.",
+   "zdroj": {
+    "nazov": "Wikipédia: Výskum",
+    "url": "https://sk.wikipedia.org/wiki/V%C3%BDskum"
+   }
+  },
+  {
+   "slovo": "VEGA",
+   "vysvetlenie": "Grantová agentúra ministerstva školstva a SAV, ktorá financuje základný výskum.",
+   "zdroj": {
+    "nazov": "Wikipédia: Vedecká grantová agentúra",
+    "url": "https://sk.wikipedia.org/wiki/Vedeck%C3%A1_grantov%C3%A1_agent%C3%BAra"
+   }
+  },
+  {
+   "slovo": "VER",
+   "vysvetlenie": "Verifikácia excelentnosti výskumu. Periodické hodnotenie vedeckých inštitúcií.",
+   "zdroj": null
+  },
+  {
+   "slovo": "VLD",
+   "vysvetlenie": "Všeobecný lekár pre dospelých.",
+   "zdroj": {
+    "nazov": "Ústredný portál verejnej správy",
+    "url": "https://www.slovensko.sk/sk/zivotne-situacie/zivotna-situacia/_poskytovanie-zdravotnej-staros/"
+   }
+  },
+  {
+   "slovo": "VLDaD",
+   "vysvetlenie": "Všeobecný lekár pre deti a dorast.",
+   "zdroj": {
+    "nazov": "Ústredný portál verejnej správy",
+    "url": "https://www.slovensko.sk/sk/zivotne-situacie/zivotna-situacia/_poskytovanie-zdravotnej-staros/"
+   }
+  },
+  {
+   "slovo": "VO",
+   "vysvetlenie": "Verejné obstarávanie, teda nákupy štátu, samospráv a ďalších verejných inštitúcií.",
+   "zdroj": {
+    "nazov": "Wikipédia: Úrad pre verejné obstarávanie",
+    "url": "https://sk.wikipedia.org/wiki/%C3%9Arad_pre_verejn%C3%A9_obstar%C3%A1vanie"
+   }
+  },
+  {
+   "slovo": "VOD",
+   "vysvetlenie": "Verejná osobná doprava, napríklad vlaky a autobusy.",
+   "zdroj": null
+  },
+  {
+   "slovo": "VŠ",
+   "vysvetlenie": "Vysoké školy.",
+   "zdroj": {
+    "nazov": "Wikipédia: Vysoká škola",
+    "url": "https://sk.wikipedia.org/wiki/Vysok%C3%A1_%C5%A1kola"
+   }
+  },
+  {
+   "slovo": "VšZP",
+   "vysvetlenie": "Všeobecná zdravotná poisťovňa, najväčšia a štátna zdravotná poisťovňa.",
+   "zdroj": {
+    "nazov": "Všeobecná zdravotná poisťovňa",
+    "url": "https://www.vszp.sk/"
+   }
+  },
+  {
+   "slovo": "VÚC",
+   "vysvetlenie": "Vyšší územný celok, teda samosprávny kraj.",
+   "zdroj": {
+    "nazov": "Wikipédia: Samosprávny kraj",
+    "url": "https://sk.wikipedia.org/wiki/Samospr%C3%A1vny_kraj"
+   }
+  },
+  {
+   "slovo": "VUPOP",
+   "vysvetlenie": "Výskumný ústav pôdoznalectva a ochrany pôdy.",
+   "zdroj": {
+    "nazov": "VÚPOP",
+    "url": "https://www.vupop.sk/"
+   }
+  },
+  {
+   "slovo": "VVI",
+   "vysvetlenie": "Veda, výskum a inovácie.",
+   "zdroj": null
+  },
+  {
+   "slovo": "VVP",
+   "vysvetlenie": "Vojenský výcvikový priestor, napríklad Lešť.",
+   "zdroj": null
+  },
+  {
+   "slovo": "výdavkové limity",
+   "vysvetlenie": "Zákonom dané stropy, koľko najviac môže štát v jednotlivých rokoch minúť.",
+   "zdroj": {
+    "nazov": "Wikipédia: Rada pre rozpočtovú zodpovednosť",
+    "url": "https://sk.wikipedia.org/wiki/Rada_pre_rozpo%C4%8Dtov%C3%BA_zodpovednos%C5%A5"
+   }
+  },
+  {
+   "slovo": "VZZS",
+   "vysvetlenie": "Vrtuľníková záchranná zdravotná služba.",
+   "zdroj": {
+    "nazov": "Wikipédia: Vrtuľníková záchranná zdravotná služba",
+    "url": "https://sk.wikipedia.org/wiki/Vrtu%C4%BEn%C3%ADkov%C3%A1_z%C3%A1chrann%C3%A1_zdravotn%C3%A1_slu%C5%BEba"
+   }
+  },
+  {
+   "slovo": "WTO",
+   "vysvetlenie": "Svetová obchodná organizácia, ktorá stanovuje pravidlá medzinárodného obchodu.",
+   "zdroj": {
+    "nazov": "Wikipédia: Svetová obchodná organizácia",
+    "url": "https://sk.wikipedia.org/wiki/Svetov%C3%A1_obchodn%C3%A1_organiz%C3%A1cia"
+   }
+  },
+  {
+   "slovo": "ZBGIS",
+   "vysvetlenie": "Štátna databáza máp a priestorových údajov Slovenska.",
+   "zdroj": {
+    "nazov": "Úrad geodézie, kartografie a katastra SR",
+    "url": "https://www.skgeodesy.sk/files/gku/produkty-sluzby/na-stiahnutie/gku_produkty_8_2022.pdf"
+   }
+  },
+  {
+   "slovo": "ZSS",
+   "vysvetlenie": "Zariadenia sociálnych služieb, napríklad domovy pre seniorov.",
+   "zdroj": null
+  },
+  {
+   "slovo": "ZSSK",
+   "vysvetlenie": "Železničná spoločnosť Slovensko, štátny osobný železničný dopravca. V textoch aj ako ŽSSK.",
+   "zdroj": {
+    "nazov": "Wikipédia: Železničná spoločnosť Slovensko",
+    "url": "https://sk.wikipedia.org/wiki/%C5%BDelezni%C4%8Dn%C3%A1_spolo%C4%8Dnos%C5%A5_Slovensko"
+   }
+  },
+  {
+   "slovo": "ZŠ",
+   "vysvetlenie": "Základné školy.",
+   "zdroj": {
+    "nazov": "Wikipédia: Základná škola",
+    "url": "https://sk.wikipedia.org/wiki/Z%C3%A1kladn%C3%A1_%C5%A1kola"
+   }
+  },
+  {
+   "slovo": "ZŤP",
+   "vysvetlenie": "Osoba s ťažkým zdravotným postihnutím.",
+   "zdroj": {
+    "nazov": "Wikipédia: Prístupnosť",
+    "url": "https://sk.wikipedia.org/wiki/Pr%C3%ADstupnos%C5%A5"
+   }
+  },
+  {
+   "slovo": "ZZS",
+   "vysvetlenie": "Záchranná zdravotná služba.",
+   "zdroj": {
+    "nazov": "Wikipédia: Záchranná zdravotná služba",
+    "url": "https://sk.wikipedia.org/wiki/Z%C3%A1chrann%C3%A1_zdravotn%C3%A1_slu%C5%BEba"
+   }
+  },
+  {
+   "slovo": "životné minimum",
+   "vysvetlenie": "Zákonom určená hranica príjmu, od ktorej sa odvíjajú mnohé dávky a sumy.",
+   "zdroj": {
+    "nazov": "Wikipédia: Životné minimum",
+    "url": "https://sk.wikipedia.org/wiki/%C5%BDivotn%C3%A9_minimum"
+   }
+  },
+  {
+   "slovo": "ŽO",
+   "vysvetlenie": "Žitný ostrov, veľká zásobáreň podzemnej pitnej vody na juhozápade Slovenska.",
+   "zdroj": {
+    "nazov": "Wikipédia: Žitný ostrov",
+    "url": "https://sk.wikipedia.org/wiki/%C5%BDitn%C3%BD_ostrov"
+   }
+  },
+  {
+   "slovo": "ŽSR",
+   "vysvetlenie": "Železnice Slovenskej republiky. Spravujú koľaje a železničnú infraštruktúru.",
+   "zdroj": {
+    "nazov": "Železnice Slovenskej republiky",
+    "url": "https://www.zsr.sk/"
+   }
+  }
+ ]
+}
