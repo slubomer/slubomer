@@ -1,49 +1,48 @@
-import { useId, type ComponentProps } from 'react'
-import { ExclamationCircleIcon } from '@heroicons/react/20/solid'
+import type { ComponentProps } from 'react'
 import { cx } from '../../lib/cx'
+import { Field, fieldRingClass, type FieldLabelProps } from './Field'
 
-export type TextareaProps = ComponentProps<'textarea'> & {
-  label: string
-  hideLabel?: boolean
-  optional?: boolean
-  hint?: string
-  error?: string
-}
+export type TextareaProps = ComponentProps<'textarea'> &
+  FieldLabelProps & {
+    /** With `maxLength`: shows "123 / 5000" under the field and says so when the limit is reached. */
+    showCount?: boolean
+  }
+
+const numbers = new Intl.NumberFormat('sk-SK')
 
 /** Multi-line twin of Input (Figma Objection form): label, hint, error wired to the field. */
-export function Textarea({ label, hideLabel = false, optional = false, hint, error, id, className, rows = 4, ...rest }: TextareaProps) {
-  const autoId = useId()
-  const fieldId = id ?? autoId
-  const hintId = hint ? `${fieldId}-hint` : undefined
-  const errorId = error ? `${fieldId}-error` : undefined
+export function Textarea({ label, hideLabel, optional, hint, error, id, className, rows = 4, showCount = false, 'aria-describedby': describedBy, ...rest }: TextareaProps) {
+  const max = rest.maxLength
+  const length = typeof rest.value === 'string' ? rest.value.length : 0
+  const counted = showCount && max !== undefined
+  const full = counted && length >= max
   return (
-    <div className={className}>
-      <label htmlFor={fieldId} className={cx('mb-2 flex items-baseline gap-2 text-[15px] font-semibold text-ink', hideLabel && 'sr-only')}>
-        {label}
-        {optional && <span className="text-[13px] font-normal text-muted">nepovinné</span>}
-      </label>
-      <textarea
-        {...rest}
-        id={fieldId}
-        rows={rows}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={[hintId, errorId].filter(Boolean).join(' ') || undefined}
-        className={cx(
-          'w-full resize-none rounded-2xl bg-white px-4 py-3.5 text-base text-ink outline-none ring-1 ring-line transition placeholder:text-muted focus:ring-2 focus:ring-brand',
-          error && 'ring-2 ring-coral-ink focus:ring-coral-ink',
-        )}
-      />
-      {hint && (
-        <p id={hintId} className="mt-2 text-[13px] text-muted">
-          {hint}
-        </p>
+    <Field label={label} hideLabel={hideLabel} optional={optional} hint={hint} error={error} id={id} describedBy={describedBy} className={className}>
+      {control => (
+        <>
+          <textarea
+            {...rest}
+            {...control}
+            aria-describedby={counted ? [control['aria-describedby'], `${control.id}-count`].filter(Boolean).join(' ') : control['aria-describedby']}
+            rows={rows}
+            className={cx(
+              'w-full resize-none rounded-2xl bg-white px-4 py-3.5 text-base text-ink outline-none transition placeholder:text-muted',
+              fieldRingClass(Boolean(error)),
+            )}
+          />
+          {counted && (
+            <>
+              <p id={`${control.id}-count`} className={cx('mt-1.5 text-right text-[13px] tabular-nums', full ? 'font-semibold text-coral-ink' : 'text-muted')}>
+                {numbers.format(length)} / {numbers.format(max)} znakov
+              </p>
+              {/* Said once when the limit is reached (typing or pasting more does nothing then). */}
+              <p aria-live="polite" className="sr-only">
+                {full ? `Dosiahnutý limit ${numbers.format(max)} znakov.` : ''}
+              </p>
+            </>
+          )}
+        </>
       )}
-      {error && (
-        <p id={errorId} className="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-coral-ink">
-          <ExclamationCircleIcon aria-hidden="true" className="size-4 shrink-0" />
-          {error}
-        </p>
-      )}
-    </div>
+    </Field>
   )
 }

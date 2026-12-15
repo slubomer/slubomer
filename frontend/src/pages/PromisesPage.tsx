@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDownIcon } from '@heroicons/react/20/solid'
+import { useEffect, useMemo, useRef } from 'react'
 import { api as defaultApi, type SlubomerApi } from '../api/endpoints'
 import { promiseVerdictKey } from '../api/verdicts'
 
@@ -8,12 +7,14 @@ import { ErrorState } from '../components/ui/ErrorState'
 import type { FilterOption } from '../components/ui/FilterOptions'
 import { LoadingState } from '../components/ui/LoadingState'
 import { PageHeader } from '../components/ui/PageHeader'
+import { PageSizeSelect } from '../components/ui/PageSizeSelect'
 import { Pagination } from '../components/ui/Pagination'
 import { PromiseCard } from '../components/ui/PromiseCard'
 import { SearchInput } from '../components/ui/SearchInput'
 import { promiseTypeList } from '../constants/promiseTypes'
 import { verdictList } from '../constants/verdicts'
 import { useApiResource } from '../hooks/useApiResource'
+import { useDebouncedSearch } from '../hooks/useDebouncedSearch'
 import { useLocationHash } from '../hooks/useLocationHash'
 import { categoryImageUrl } from '../lib/categoryImage'
 import { cx } from '../lib/cx'
@@ -48,6 +49,8 @@ export const PAGE_SIZE = DEFAULT_PAGE_SIZE
 const loadingNote = 'Načítavam možnosti…'
 const errorNote = 'Možnosti sa nepodarilo načítať.'
 
+const pageSizeOptions = PAGE_SIZES.map(size => ({ value: size as number, label: String(size) }))
+
 /** F-06: list of promises with search, filters and paging (Figma screen "Sľuby"). Filters live in the URL. */
 export function PromisesPage({ api = defaultApi, searchDelayMs = 300 }: PromisesPageProps) {
   const hash = useLocationHash()
@@ -65,18 +68,7 @@ export function PromisesPage({ api = defaultApi, searchDelayMs = 300 }: Promises
     navigate(promisesHref({ ...filters, page: 1, ...patch }), options)
 
   // Search: the field updates at once, the URL (and the request) after a short pause.
-  const [query, setQuery] = useState(filters.q)
-  useEffect(() => {
-    // The URL changed from outside (Back, a link): show its search text.
-    setQuery(current => (current.trim() === filters.q ? current : filters.q))
-  }, [filters.q])
-  useEffect(() => {
-    const text = query.trim()
-    if (text === filters.q) return
-    const timer = setTimeout(() => update({ q: text }, { replace: true }), searchDelayMs)
-    return () => clearTimeout(timer)
-    // Only typing should restart the timer.
-  }, [query])
+  const [query, setQuery] = useDebouncedSearch(filters.q, text => update({ q: text }, { replace: true }), searchDelayMs)
 
   // A page past the end (e.g. after narrowing the filters in another tab) goes to the last page.
   const data = results.data
@@ -131,24 +123,7 @@ export function PromisesPage({ api = defaultApi, searchDelayMs = 300 }: Promises
               </>
             )}
           </p>
-          <label className="flex shrink-0 items-center gap-2 text-sm text-muted">
-            Na stránke
-            {/* Own chevron instead of the browser arrow, so the spacing around it is ours. */}
-            <span className="relative inline-flex">
-              <select
-                value={filters.size}
-                onChange={event => update({ size: Number(event.target.value) })}
-                className="h-10 cursor-pointer appearance-none rounded-xl bg-white pl-3 pr-9 text-sm font-semibold text-ink ring-1 ring-line transition hover:ring-brand/40 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              >
-                {PAGE_SIZES.map(size => (
-                  <option key={size} value={size}>
-                    {size}
-                  </option>
-                ))}
-              </select>
-              <ChevronDownIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink opacity-70" />
-            </span>
-          </label>
+          <PageSizeSelect value={filters.size} options={pageSizeOptions} onChange={size => update({ size })} />
         </div>
 
         {results.status === 'error' && (

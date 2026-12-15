@@ -1,4 +1,5 @@
 export { api, checkHealth, createSlubomerApi, type SlubomerApi } from './endpoints'
+export { adminApi, createAdminApi, type AdminApi, type TeamMember } from './admin'
 export {
   authApi,
   authDetails,
@@ -15,7 +16,7 @@ export {
   type TotpSetup,
   type UserRole,
 } from './auth'
-export { buildUrl, createApiClient, type ApiClient, type ApiClientOptions, type QueryValue, type RequestOptions } from './client'
+export { buildUrl, createApiClient, createSessionClient, type ApiClient, type ApiClientOptions, type QueryValue, type RequestOptions } from './client'
 export { API_BASE_URL, API_PREFIX, DEFAULT_TIMEOUT_MS, resolveApiBaseUrl } from './config'
 export { ApiError, errorMessages, httpErrorMessage, isAbortError, isApiError, type ApiErrorKind } from './errors'
 export {

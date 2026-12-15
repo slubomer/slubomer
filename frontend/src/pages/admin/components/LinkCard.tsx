@@ -5,7 +5,8 @@ import { cx } from '../../../lib/cx'
 const variants = {
   default: {
     card: 'bg-white ring-1 ring-line hover:ring-brand/40 lg:p-5',
-    icon: 'size-11 rounded-2xl bg-mint text-brand',
+    icon: 'size-11 rounded-2xl',
+    iconTone: 'bg-mint text-brand',
     title: '',
     text: 'text-muted',
     chevron: 'text-muted',
@@ -13,7 +14,8 @@ const variants = {
   // Call to action, e.g. "turn on 2FA".
   warning: {
     card: 'bg-sun-soft ring-2 ring-transparent hover:ring-sun',
-    icon: 'text-sun-ink',
+    icon: '',
+    iconTone: 'text-sun-ink',
     title: 'text-sun-deep',
     text: 'text-ink/75',
     chevron: 'text-sun-deep',
@@ -25,16 +27,18 @@ export type LinkCardProps = {
   title: string
   text: string
   icon: HeroIcon
+  /** Colours of the icon tile (default variant), e.g. per section. */
+  iconTone?: string
   variant?: keyof typeof variants
   className?: string
 }
 
 /** Whole-card link: icon, title, one line of text and a chevron. */
-export function LinkCard({ href, title, text, icon: Icon, variant = 'default', className }: LinkCardProps) {
+export function LinkCard({ href, title, text, icon: Icon, iconTone, variant = 'default', className }: LinkCardProps) {
   const style = variants[variant]
   return (
     <a href={href} className={cx('flex items-center gap-3.5 rounded-3xl p-4 transition', style.card, className)}>
-      <span aria-hidden="true" className={cx('flex shrink-0 items-center justify-center', style.icon)}>
+      <span aria-hidden="true" className={cx('flex shrink-0 items-center justify-center', style.icon, iconTone ?? style.iconTone)}>
         <Icon className="size-6" />
       </span>
       <span className="min-w-0 flex-1">

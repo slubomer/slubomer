@@ -24,8 +24,13 @@ export type AuthContextValue = {
   logout: () => Promise<void>
   /** New data of the logged-in user, e.g. after turning on 2FA or changing the password. */
   updateUser: (user: AuthUser) => void
-  /** For errors of authenticated requests: a 401 "Prihlás sa" ends the session here too. Returns true if handled. */
+  /**
+   * For errors of requests where a 401 can also mean something else (e.g. a wrong current
+   * password): only the backend's "Prihlás sa" ends the session here too. Returns true if handled.
+   */
   handleSessionError: (error: unknown) => boolean
+  /** The backend no longer accepts the session: show the login page with "your login expired". */
+  expireSession: () => void
   /** Asks `/auth/me` again after an error. */
   retry: () => void
 }
@@ -102,11 +107,16 @@ export function AuthProvider({ api, children }: { api: AuthApi; children: ReactN
 
   const updateUser = useCallback((user: AuthUser) => setState({ status: 'authenticated', user }), [])
 
-  const handleSessionError = useCallback((error: unknown) => {
-    if (!isSessionExpired(error)) return false
-    setState({ status: 'anonymous', notice: 'expired' })
-    return true
-  }, [])
+  const expireSession = useCallback(() => setState({ status: 'anonymous', notice: 'expired' }), [])
+
+  const handleSessionError = useCallback(
+    (error: unknown) => {
+      if (!isSessionExpired(error)) return false
+      expireSession()
+      return true
+    },
+    [expireSession],
+  )
 
   const retry = useCallback(() => {
     setState({ status: 'loading' })
@@ -114,8 +124,8 @@ export function AuthProvider({ api, children }: { api: AuthApi; children: ReactN
   }, [])
 
   const value = useMemo(
-    () => ({ state, api, login, logout, updateUser, handleSessionError, retry }),
-    [state, api, login, logout, updateUser, handleSessionError, retry],
+    () => ({ state, api, login, logout, updateUser, handleSessionError, expireSession, retry }),
+    [state, api, login, logout, updateUser, handleSessionError, expireSession, retry],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
