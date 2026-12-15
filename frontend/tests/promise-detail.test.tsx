@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event'
 import { ApiError } from '../src/api/errors.ts'
 import type { GlossaryTermOut, PromiseDetail } from '../src/api/types.ts'
 import { listLocation, promisesRoute, rememberListLocation } from '../src/nav.ts'
+import { termsInTexts } from '../src/lib/promiseDetail.ts'
 import { PromiseDetailPage, type PromiseDetailApi } from '../src/pages/PromiseDetailPage.tsx'
 import { assertAbsent, assertFocused } from './assert-dom.ts'
 
@@ -41,9 +42,9 @@ const detail: PromiseDetail = {
 }
 
 const glossary: GlossaryTermOut[] = [
-  { slug: 'statny-rozpocet', name: 'Štátny rozpočet', short: 'Plán štátnych príjmov a výdavkov.', long: null, example: '', wiki_url: null, stems: ['štátn\\p{L}* rozpoč', 'rozpoč'] },
-  { slug: 'parlament', name: 'Parlament', short: 'Prijíma zákony.', long: null, example: '', wiki_url: null, stems: ['parlament'] },
-  { slug: 'zly', name: 'Zlý vzor', short: '', long: null, example: '', wiki_url: null, stems: ['(nezatvorené'] },
+  { slug: 'statny-rozpocet', name: 'Štátny rozpočet', short: 'Plán štátnych príjmov a výdavkov.', long: null, example: '', wiki_url: null, source_name: null, stems: ['štátn\\p{L}* rozpoč', 'rozpoč'] },
+  { slug: 'parlament', name: 'Parlament', short: 'Prijíma zákony.', long: null, example: '', wiki_url: null, source_name: null, stems: ['parlament'] },
+  { slug: 'zly', name: 'Zlý vzor', short: '', long: null, example: '', wiki_url: null, source_name: null, stems: ['(nezatvorené'] },
 ]
 
 function fakeApi(overrides: Partial<PromiseDetailApi> = {}) {
@@ -124,4 +125,14 @@ test('a missing promise shows "Sľub sa nenašiel" with a way back', async () =>
   assert.match(alert.textContent ?? '', /Sľub sa nenašiel/)
   assertAbsent(within(alert).queryByRole('button'), 'A retry button for a 404')
   assert.ok(screen.getByRole('link', { name: 'Späť na sľuby' }))
+})
+
+test('abbreviations match only exactly, words also in other forms', () => {
+  const term = (name: string, stems: string[]): GlossaryTermOut => ({ slug: name, name, short: '', long: null, example: null, wiki_url: null, source_name: null, stems })
+  const terms = [term('VO', []), term('SP (stavebné povolenie)', []), term('dlhová brzda', ['dlhov\\p{L}*\\s+brzd'])]
+  const found = (text: string) => termsInTexts(terms, text).map(t => t.name)
+
+  assert.deepEqual(found('Voda vo vodovode, VOP a spolu.'), [])
+  assert.deepEqual(found('Zrýchlime VO, vydáme SP.'), ['VO', 'SP (stavebné povolenie)'])
+  assert.deepEqual(found('Podľa dlhovej brzdy.'), ['dlhová brzda'])
 })

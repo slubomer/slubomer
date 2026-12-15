@@ -68,7 +68,7 @@ Tabuľky zo zámeru (subjekt, dokument, sľub, dôkaz, verdikt, ai_beh, audit) d
 | `ai_run` | log jedného AI kroku | `step` (dôkazy / verdikt), `prompt_name`, `prompt_version`, `model`, `input`, `output`, `confidence`, `tokens`, `duration_ms`, `error` |
 | `job` | úloha na pozadí | `kind`, `payload`, `status`, `attempts`, `error` |
 | `audit_log` | kto, čo a kedy zmenil | `actor_id`, `action`, `entity`, `entity_id`, `before`, `after`, `reason`, `created_at` |
-| `glossary_term` | pojem v slovníku | `slug`, `name`, `short`, `long`, `example`, `wiki_url`, `stems` |
+| `glossary_term` | pojem v slovníku | `slug`, `name`, `short`, `long`, `example`, `wiki_url`, `source_name`, `stems` |
 | `objection` | námietka od verejnosti | `promise_id`, `type` (verdikt / dôkaz / citácia / iné), `text`, `link`, `email`, `state`, `resolution`, `closed_at` (kto ju vybavil, je v audite) |
 | `user` | člen redakcie | `email`, `password_hash`, `role` (redaktor / overovateľ / admin), `totp_secret`, `is_active` |
 
@@ -255,7 +255,7 @@ Sľuby sa nahrávajú ako JSON, nie z PDF (rozhodnutie tímu z 25. 11. 2026). Fo
 2. Sľub s citáciou, stranou a programom sa hneď zverejní (`schvaleny`), bez zdroja ostane návrh (`navrh`). Opakovaný import duplikáty preskočí, rovnako ako príkaz v termináli. Existujúcemu sľubu doplní len prázdne polia a nové dôkazy.
 3. Import vyplní doslovnú citáciu, stranu a zdrojový program (dokument založí alebo nájde), tému ako kategóriu a typ.
 4. `stav` a `zdovodnenie` sa uložia ako publikovaný AI verdikt, ktorý politológ môže overiť (B-12). Hodnoty sú 4 stavy z [metodiky hodnotenia](metodika-hodnotenia.md). Zmenený stav pri opakovanom importe pridá novú verziu, verdikt overený politológom však neprepíše.
-5. `vyhodnotenie` sa uloží ako dôkazy: hlasovanie (dokument `hlasovanie`, počty v `vote`) a web (dokument `web`, len tip).
+5. `vyhodnotenie` sa uloží ako dôkazy: hlasovanie (dokument `hlasovanie`, počty v `vote`), uznesenie vlády, zmluva, tender a zákon.
 6. Výsledok: počet nových, aktualizovaných a preskočených sľubov, nových verdiktov a dôkazov. Import ide do auditu (B-09).
 7. Príkaz v termináli a endpoint používajú tú istú službu (`app/services/promise_import_service.py`).
 8. Testy: platný súbor, chybný súbor, opakovaný import, nový stav, oprávnenia a platnosť skutočného `data/sluby.json`.

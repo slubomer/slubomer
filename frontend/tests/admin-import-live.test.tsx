@@ -202,7 +202,7 @@ test(
                         confidence: 0.5,
                         vyhodnotenie: [
                             {
-                                typ: 'web',
+                                typ: 'zakon',
                                 zdroj: `https://example.invalid/${marker}`,
                                 datum: '2026-01-01',
                             },

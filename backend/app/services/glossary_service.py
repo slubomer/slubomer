@@ -11,7 +11,7 @@ from app.services import audit
 from app.services.errors import Conflict, Invalid, NotFound
 
 # Fields a term must always have.
-REQUIRED_FIELDS = ("name", "short", "example")
+REQUIRED_FIELDS = ("name", "short")
 
 
 def list_terms(db: Session) -> list[GlossaryTerm]:

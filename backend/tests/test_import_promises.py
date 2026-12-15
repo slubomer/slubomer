@@ -83,7 +83,7 @@ FILE = {
                         "pritomnych": 140,
                     },
                 },
-                {"typ": "web", "zdroj": "https://www.teraz.sk/clanok", "datum": "2024-03-01"},
+                {"typ": "zakon", "zdroj": "https://www.slov-lex.sk/1", "datum": "2024-03-01"},
             ],
         },
         # Same text as above, different title: a duplicate, skipped.
@@ -180,19 +180,19 @@ def test_verdict_without_evidence_stays_draft(factory):
         assert verdict.state == VerdictState.NAVRH and verdict.published_at is None
 
 
-def test_import_stores_votes_and_web_pages_as_evidence(factory):
+def test_import_stores_votes_and_laws_as_evidence(factory):
     with factory() as db:
         result = run(db)
 
         assert result.evidence == 2
         rows = db.scalars(select(Evidence).order_by(Evidence.id)).all()
-        vote, web = rows
+        vote, law = rows
         assert vote.document.kind == DocumentKind.HLASOVANIE
         assert vote.document.url == VOTE_URL
         assert vote.document.title == "Hlasovanie NR SR 13. 02. 2024"
         assert vote.vote["strana_za"] == 20 and vote.quote is None
-        assert web.document.kind == DocumentKind.WEB
-        assert web.document.title == "teraz.sk" and web.vote is None
+        assert law.document.kind == DocumentKind.ZAKON
+        assert law.document.title == "Zákon 01. 03. 2024" and law.vote is None
 
 
 @pytest.mark.parametrize(
@@ -221,12 +221,20 @@ def test_import_stores_official_documents_as_evidence(factory, typ, kind, title)
         assert verdict_service.verify_problem(verdict.value, [evidence]) is None
 
 
-@pytest.mark.parametrize("typ", ["uznesenie_vlady", "zmluva", "tender", "zakon", "web"])
+@pytest.mark.parametrize("typ", ["uznesenie_vlady", "zmluva", "tender", "zakon"])
 def test_only_votes_may_have_vote_counts(typ):
     data = copy.deepcopy(FILE)
     data["sluby"][1]["vyhodnotenie"][0]["typ"] = typ  # keeps its "hlasovanie" object
 
     with pytest.raises(ValidationError, match=f"dôkaz typu '{typ}' nemá pole 'hlasovanie'"):
+        PromiseImportFile.model_validate(data)
+
+
+def test_web_evidence_is_refused():
+    data = copy.deepcopy(FILE)
+    data["sluby"][1]["vyhodnotenie"] = [{"typ": "web", "zdroj": "https://www.teraz.sk/clanok"}]
+
+    with pytest.raises(ValidationError):
         PromiseImportFile.model_validate(data)
 
 

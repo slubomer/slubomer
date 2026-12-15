@@ -108,7 +108,7 @@ test('preserves metadata, verdicts and evidence', () => {
                 zdovodnenie: 'Testovacie odôvodnenie.',
                 vyhodnotenie: [
                     {
-                        typ: 'web',
+                        typ: 'zakon',
                         zdroj: 'https://example.com',
                     },
                 ],

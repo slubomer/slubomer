@@ -46,8 +46,8 @@ services:
     volumes:
       - ./backend:/app
       - ./data:/data:ro
-    # Local dev also imports the promises from data/sluby.json and the glossary (safe to repeat).
-    command: sh -c "alembic upgrade head && python -m app.import_promises /data/sluby.json && python -m app.seed glossary && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    # Local dev also imports the promises and the glossary from data/ (safe to repeat).
+    command: sh -c "alembic upgrade head && python -m app.import_promises /data/sluby.json && python -m app.seed glossary && python -m app.import_glossary /data/slovnik.json && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
 
   # Catches every e-mail the backend sends locally, nothing reaches a real inbox.
   mailpit:

@@ -148,8 +148,7 @@ Pole `vyhodnotenie` môže obsahovať dôkazy typu:
 - uznesenie_vlady,
 - zmluva,
 - tender (verejné obstarávanie),
-- zakon,
-- web (len dočasne, v nových dátach sa už nepoužíva).
+- zakon.
 
 Každý dôkaz musí obsahovať `typ` a `zdroj`.
 Pole `datum` je voliteľné a používa formát RRRR-MM-DD.

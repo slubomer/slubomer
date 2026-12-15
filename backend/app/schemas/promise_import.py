@@ -25,8 +25,7 @@ class VoteIn(BaseModel):
     pritomnych: int = Field(ge=0)
 
 
-# "web" stays only until data/sluby.json no longer uses it.
-EvidenceType = Literal["hlasovanie", "uznesenie_vlady", "zmluva", "tender", "zakon", "web"]
+EvidenceType = Literal["hlasovanie", "uznesenie_vlady", "zmluva", "tender", "zakon"]
 
 
 class EvidenceIn(BaseModel):

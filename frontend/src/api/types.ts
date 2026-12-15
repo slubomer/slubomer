@@ -177,8 +177,9 @@ export type GlossaryTermOut = {
   name: string
   short: string
   long: string | null
-  example: string
+  example: string | null
   wiki_url: string | null
+  source_name: string | null
   stems: string[]
 }
 

@@ -170,7 +170,7 @@ Redaktor tu dopĺňa a kontroluje sľuby. Overovateľ smie redakčné dáta len 
 | `POST /api/v1/admin/promises/{id}/approve` | Schváli sľub, objaví sa na webe. Sľub musí mať doslovnú citáciu, stranu a dokument, inak 422 |
 | `POST /api/v1/admin/promises/{id}/reject` | Zamietne sľub (napr. nie je to sľub, duplikát). Dôvod je povinný |
 | `POST /api/v1/admin/promises/import` | Import sľubov z JSON (formát `data/sluby.json`). Sľuby so zdrojom a AI verdikty sa hneď zverejnia. Chybný súbor vráti 422 a nič neuloží |
-| `POST /api/v1/admin/promises/{id}/evidence` | Pridá dôkaz: citát z dokumentu so stranou. Importované dôkazy z hlasovaní a webu citát nemajú, hlasovanie má počty v `vote` |
+| `POST /api/v1/admin/promises/{id}/evidence` | Pridá dôkaz: citát z dokumentu so stranou. Importované dôkazy citát nemajú, hlasovanie má počty v `vote` |
 | `DELETE /api/v1/admin/promises/{id}/evidence/{eid}?reason=` | Zmaže dôkaz. Dôvod je povinný, celý dôkaz ostane v audite. Podklad (`podklad`) publikovaného verdiktu sa zmazať nedá (409) |
 | `GET/POST /api/v1/admin/documents` | Evidencia dokumentov (druh, názov, URL, dátum). Nahrávanie súboru a hash prídu s B-10 |
 | `GET/POST /api/v1/admin/categories`, `PATCH .../{id}` | Správa kategórií. Slug sa pri premenovaní nemení |
@@ -278,7 +278,8 @@ Typy dôkazov vo `vyhodnotenie`:
 | `zmluva` | `zmluva` |
 | `tender` | `tender` (verejné obstarávanie) |
 | `zakon` | `zakon` |
-| `web` | `web`, len dočasne, kým ho používa `data/sluby.json` |
+
+Články z médií (`web`) import od 15. 12. 2026 neprijíma. Druh dokumentu `web` ostáva, redaktor ho môže pridať ručne.
 
 - Stavy sú tie isté 4 hodnoty ako v API: `splnene`, `ciastocne`, `porusene`, `nesplnene`. Podľa čoho sa určujú, popisuje [metodika hodnotenia](metodika-hodnotenia.md).
 - Sľub s citáciou, stranou a programom je hneď **schválený** (`schvaleny`) a verdikt hneď **publikovaný** ako AI verdikt (`ai_generated`, `verified: false`). Politológ ho môže neskôr overiť (B-12). Sľub bez zdroja ostane návrh (`navrh`), kým ho redaktor nedoplní. Zamietnutý sľub import nezverejní.
@@ -287,7 +288,30 @@ Typy dôkazov vo `vyhodnotenie`:
 - Import sa dá spustiť opakovane. Sľub, ktorý už v databáze je (rovnaká strana a rovnaký text), dostane len to, čo je nové: vyplní sa prázdne pole (vyplnené sa nikdy neprepíše), pribudnú nové dôkazy (podľa URL) a ak sa zmenil stav alebo zdôvodnenie, vznikne nová publikovaná verzia verdiktu a stará sa označí ako `nahradeny`. Verdikt **overený politológom** import nikdy neprepíše: nový výsledok AI pribudne len ako návrh (`navrh`), ktorý politológ uvidí vo fronte. Duplikáty v jednom súbore sa preskočia. Stačí teda nahradiť `data/sluby.json` novou verziou a import spustiť znova.
 - Výsledok vráti počty `created`, `updated`, `skipped`, `verdicts` a `evidence`. Celý import je jeden záznam v audite aj s `meta` súboru.
 
-Docker Compose spúšťa import pri štarte sám, spolu so slovníkom pojmov (`python -m app.seed glossary`).
+Docker Compose spúšťa import pri štarte sám, spolu so slovníkom pojmov.
+
+### Slovník pojmov
+
+Slovník má 21 vstavaných pojmov (`python -m app.seed glossary`) a pojmy z `data/slovnik.json`. Docker Compose nahrá pri štarte oboje. Formát súboru je v `app/schemas/glossary_import.py`:
+
+```json
+{"meta": {"generovane_ai": true},
+ "slova": [{"slovo": "AED", "vysvetlenie": "...", "zdroj": {"nazov": "Wikipédia: ...", "url": "https://..."}}]}
+```
+
+```bash
+python -m app.import_glossary ../data/slovnik.json
+```
+
+| Pole v JSON | Kam sa uloží (`glossary_term`) |
+| --- | --- |
+| `slovo` | `name`, z neho `slug` a `stems` |
+| `vysvetlenie` | `short` |
+| `zdroj.nazov`, `zdroj.url` (nepovinné) | `source_name`, `wiki_url` |
+
+- Import len pridáva nové pojmy, dá sa spustiť opakovane. Existujúci pojem (rovnaký `slug`) neprepíše a pojem, ktorý redakcia zmazala, nevráti. Zmenu vysvetlenia v súbore preto treba spraviť aj v redakcii.
+- `stems` sú začiatky slov, aby web našiel pojem aj v inom tvare („dlhová brzda“ → „dlhovej brzdy“). Skratky `stems` nemajú a hľadajú sa presne, aby „VO“ nenašlo slovo „vo“.
+- Príklad (`example`) je nepovinný, v súbore nie je.
 
 ### Skúšobné dáta z prototypu
 
