@@ -5,7 +5,7 @@
  * sends it, JavaScript can't read it, and nothing about the login is kept in localStorage.
  * After a reload `me()` tells whether the cookie is still valid.
  */
-import { createApiClient, type ApiClient, type RequestOptions } from './client'
+import { createSessionClient, type ApiClient, type RequestOptions } from './client'
 import { isApiError } from './errors'
 
 /** Backend `UserRole`: the editor (`redaktor`), the political scientist (`overovatel`) and the admin. */
@@ -29,7 +29,7 @@ export type TotpSetup = { secret: string; otpauth_uri: string }
 
 type CallOptions = Pick<RequestOptions, 'signal' | 'timeoutMs'>
 
-export function createAuthApi(client: ApiClient = createApiClient({ credentials: 'include' })) {
+export function createAuthApi(client: ApiClient = createSessionClient()) {
   return {
     /** `POST /auth/login` – sets the session cookie. Needs `totpCode` once 2FA is on. */
     login: ({ email, password, totpCode }: LoginInput) =>
