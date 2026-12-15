@@ -1,13 +1,16 @@
 """Shared test setup: an in-memory SQLite database filled with the sample data.
 
-The API code is database-agnostic, so tests run without PostgreSQL (also in CI).
+The API code is database-agnostic, so most tests run without PostgreSQL. Tests of
+row locks use the postgres_factory fixture and are skipped without TEST_DATABASE_URL.
 """
 
+import os
+import secrets
 from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -68,3 +71,24 @@ def empty_factory() -> Iterator[sessionmaker[Session]]:
     _use_database(factory)
     yield factory
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def postgres_factory() -> Iterator[sessionmaker[Session]]:
+    """Empty tables in real PostgreSQL, in their own schema, so existing data stays untouched."""
+    url = os.environ.get("TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("TEST_DATABASE_URL is not set")
+    schema = f"test_{secrets.token_hex(8)}"
+    admin_engine = create_engine(url)
+    engine = create_engine(url, connect_args={"options": f"-csearch_path={schema}"})
+    with admin_engine.begin() as connection:
+        connection.execute(text(f"CREATE SCHEMA {schema}"))
+    try:
+        Base.metadata.create_all(engine)
+        yield sessionmaker(bind=engine, expire_on_commit=False)
+    finally:
+        engine.dispose()
+        with admin_engine.begin() as connection:
+            connection.execute(text(f"DROP SCHEMA {schema} CASCADE"))
+        admin_engine.dispose()

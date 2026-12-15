@@ -178,7 +178,11 @@ def reset_password(db: Session, token: str, new_password: str) -> None:
     2FA stays on, so the next login still needs the code from the app.
     """
     user_id = security.password_reset_user_id(token)
-    user = db.get(User, user_id) if user_id is not None else None
+    if user_id is None:
+        raise ServiceError(INVALID_RESET_LINK)
+    # Lock the row until commit: a second request with the same link waits here,
+    # then sees the new password hash and is refused.
+    user = db.scalar(select(User).where(User.id == user_id).with_for_update())
     if (
         user is None
         or not user.is_active
