@@ -9,7 +9,6 @@ from sqlalchemy import select
 
 from app.models import AuditLog, GlossaryTerm
 from app.schemas.glossary_import import GlossaryImportFile
-from app.seed import seed_glossary
 from app.services import glossary_service
 from app.services.glossary_import_service import import_glossary, stems_for
 from tests.test_admin_promises import editor  # noqa: F401
@@ -87,16 +86,9 @@ def test_invalid_file_is_refused():
         GlossaryImportFile.model_validate({"slova": [{"slovo": "AI"}]})
 
 
-def test_data_file_is_added_to_the_built_in_terms(empty_factory):
+def test_data_file_imports_every_term(empty_factory):
     data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
     with empty_factory() as db:
-        seed_glossary(db)
-        built_in = {slug: t.short for slug, t in terms(db).items()}
-
-        created = run(db, data)
-
-        found = terms(db)
-        assert created > 0 and len(found) == len(built_in) + created
-        assert all(found[slug].short == short for slug, short in built_in.items())
-        assert len(glossary_service.list_terms(db)) == len(found)
+        assert run(db, data) == len(data["slova"]) > 0
+        assert len(glossary_service.list_terms(db)) == len(data["slova"])
         assert run(db, data) == 0

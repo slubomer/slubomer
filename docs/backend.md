@@ -292,7 +292,7 @@ Docker Compose spúšťa import pri štarte sám, spolu so slovníkom pojmov.
 
 ### Slovník pojmov
 
-Slovník má 21 vstavaných pojmov (`python -m app.seed glossary`) a pojmy z `data/slovnik.json`. Docker Compose nahrá pri štarte oboje. Formát súboru je v `app/schemas/glossary_import.py`:
+Pojmy sú v `data/slovnik.json`, Docker Compose ich nahrá pri štarte. Formát súboru je v `app/schemas/glossary_import.py`:
 
 ```json
 {"meta": {"generovane_ai": true},
@@ -315,7 +315,7 @@ python -m app.import_glossary ../data/slovnik.json
 
 ### Skúšobné dáta z prototypu
 
-`python -m app.seed` nahrá vymyslené dáta z prototypu vo Figme: 3 anonymné subjekty, 4 kategórie, 16 sľubov s verdiktami a dôkazmi a 21 pojmov slovníka. Dokumenty sú označené ako „ukážka“. Používajú sa v testoch a na lokálne skúšanie verdiktov a dôkazov, ktoré skutočné dáta zatiaľ nemajú. Príkaz sa dá spustiť opakovane. `python -m app.seed glossary` nahrá iba slovník (skutočné vysvetlenia pojmov), ten sa nahráva aj v Dockeri.
+`python -m app.seed` nahrá vymyslené dáta z prototypu vo Figme: 3 anonymné subjekty, 4 kategórie, 16 sľubov s verdiktami a dôkazmi a 21 pojmov slovníka. Dokumenty sú označené ako „ukážka“. Používajú sa v testoch a na lokálne skúšanie verdiktov a dôkazov, ktoré skutočné dáta zatiaľ nemajú. Príkaz sa dá spustiť opakovane. Pojmy slovníka sú tu len zástupné, skutočné sú v `data/slovnik.json`.
 
 ## Testy a kontrola štýlu
 
