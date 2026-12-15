@@ -17,7 +17,7 @@ from app.schemas.catalog import CategoryOut, SubjectOut
 from app.schemas.common import ApiModel
 from app.schemas.promise import DocumentOut, VoteOut
 
-# A reason that goes to the audit log: short, but not empty (spaces don't count).
+# A reason that goes to the audit log: short, but not empty (spaces alone don't count).
 Reason = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=1000)]
 Title = Annotated[str, Field(min_length=1, max_length=300)]
 Page = Annotated[int, Field(ge=1)]
@@ -55,6 +55,7 @@ class VerdictAdminOut(ApiModel):
     state: VerdictState
     confidence: float | None
     ai_generated: bool
+    verified: bool  # verified by a political scientist
     reviewer_role: str | None
     review_reason: str | None
     created_at: datetime

@@ -1,6 +1,7 @@
 import { promiseVerdictKey } from '../api/verdicts'
 import { verdictKeys, type VerdictKey } from '../constants/verdicts'
 import type { PromiseListItem, SubjectStats } from '../types/promise'
+import { pluralize } from './plural'
 
 function emptyCounts(): Record<VerdictKey, number> {
   return Object.fromEntries(verdictKeys.map(key => [key, 0])) as Record<VerdictKey, number>
@@ -33,6 +34,5 @@ export function fulfilledPercent(stats: Pick<SubjectStats, 'splnene' | 'total'>)
 
 /** Slovak plural of "sľub": 1 sľub, 2–4 sľuby, 5+ sľubov. */
 export function pluralPromises(count: number): string {
-  const word = count === 1 ? 'sľub' : count >= 2 && count <= 4 ? 'sľuby' : 'sľubov'
-  return `${count} ${word}`
+  return pluralize(count, ['sľub', 'sľuby', 'sľubov'])
 }
