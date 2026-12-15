@@ -6,6 +6,7 @@ from fastapi import APIRouter, Query, status
 
 from app.api.deps import AdminUser
 from app.core.db import DbSession
+from app.schemas.admin import Reason
 from app.schemas.user import UserCreate, UserOut, UserUpdate
 from app.services import user_service
 
@@ -39,7 +40,7 @@ def delete_user(
     user_id: int,
     admin: AdminUser,
     db: DbSession,
-    reason: Annotated[str, Query(min_length=3, max_length=1000, description="Prečo sa účet maže")],
+    reason: Annotated[Reason, Query(description="Prečo sa účet maže")],
 ) -> None:
     """Remove the account. Its personal data is wiped and it can't log in again.
 

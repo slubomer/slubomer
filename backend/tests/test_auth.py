@@ -206,6 +206,7 @@ def test_admin_deletes_user(empty_factory):
     url = f"/api/v1/admin/users/{user.id}"
 
     assert browser.delete(url).status_code == 422  # the reason is required
+    assert browser.delete(url, params={"reason": "     "}).status_code == 422  # only spaces
     assert browser.delete(url, params={"reason": "Odišiel z tímu."}).status_code == 204
 
     # Logged out, can't log in, gone from the list, and can't be edited any more.
