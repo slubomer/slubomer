@@ -60,7 +60,7 @@ Tabuľky zo zámeru (subjekt, dokument, sľub, dôkaz, verdikt, ai_beh, audit) d
 | --- | --- | --- |
 | `subject` | politická strana alebo hnutie | `name`, `short_name`, `slug` |
 | `category` | téma sľubu | `slug`, `label`, `tagline` |
-| `document` | programový dokument alebo dôkaz | `subject_id`, `kind` (program / zákon / uznesenie / rozpočet / zmluva / iné), `title`, `url`, `archived_path`, `sha256`, `published_at`, `fetched_at` |
+| `document` | programový dokument alebo dôkaz | `subject_id`, `kind` (program / zákon / uznesenie / rozpočet / zmluva / tender / iné), `title`, `url`, `archived_path`, `sha256`, `published_at`, `fetched_at` |
 | `document_chunk` | text dokumentu po stranách a embedding pre vyhľadávanie | `document_id`, `page`, `text`, `embedding` (pgvector) |
 | `promise` | sľub | `slug`, `subject_id`, `document_id`, `category_id`, `title`, `quote` (doslovne), `page`, `type` (konkrétny / zákon / stavba / vágny), `state` (návrh / schválený / zamietnutý), `ai_run_id` |
 | `evidence` | dôkaz k sľubu | `promise_id`, `document_id`, `page`, `quote`, `role` (zdroj sľubu / podklad k hodnoteniu), `ai_run_id`, `added_by` |

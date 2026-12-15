@@ -25,10 +25,14 @@ class VoteIn(BaseModel):
     pritomnych: int = Field(ge=0)
 
 
-class EvidenceIn(BaseModel):
-    """One item of "vyhodnotenie": a vote or a web page."""
+# "web" stays only until data/sluby.json no longer uses it.
+EvidenceType = Literal["hlasovanie", "uznesenie_vlady", "zmluva", "tender", "zakon", "web"]
 
-    typ: Literal["hlasovanie", "web"]
+
+class EvidenceIn(BaseModel):
+    """One item of "vyhodnotenie": a vote, government resolution, contract, tender or law."""
+
+    typ: EvidenceType
     zdroj: Url
     datum: date | None = None
     hlasovanie: VoteIn | None = None
@@ -37,8 +41,8 @@ class EvidenceIn(BaseModel):
     def _vote_matches_type(self) -> Self:
         if self.typ == "hlasovanie" and self.hlasovanie is None:
             raise ValueError("dôkaz typu 'hlasovanie' potrebuje pole 'hlasovanie'")
-        if self.typ == "web" and self.hlasovanie is not None:
-            raise ValueError("dôkaz typu 'web' nemá pole 'hlasovanie'")
+        if self.typ != "hlasovanie" and self.hlasovanie is not None:
+            raise ValueError(f"dôkaz typu '{self.typ}' nemá pole 'hlasovanie'")
         return self
 
 
