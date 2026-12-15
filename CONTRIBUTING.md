@@ -19,7 +19,7 @@ Formát: `typ/<číslo-issue>-kratky-popis`
 | `fix/` | oprava chyby | `fix/31-filter-strana` |
 | `docs/` | dokumentácia | `docs/8-readme` |
 | `data/` | zdroje, import, testovacie sady | `data/15-import-pvv` |
-| `ai/` | prompty, schémy, vyhodnotenie | `ai/20-prompt-dokazy-v2` |
+| `ai/` | skills, dáta (JSON výstupy) | `ai/20-skill-dokazy` |
 | `chore/` | nastavenie repozitára, CI, závislosti | `chore/5-ci` |
 
 Vetvy sú krátkodobé – merge do pár dní, potom sa zmažú.
@@ -42,6 +42,7 @@ Malé commity, jedna logická zmena = jeden commit.
 
 - Názov ako commit (`feat: ...`), v popise `Closes #<číslo>`.
 - PR je malý – ideálne do ~400 riadkov zmien. Veľké veci rozdeľ.
+  Výnimka: súbory skills a vygenerované JSON výstupy v `ai/` sa do limitu nezapočítavajú.
 - Pred otvorením: lokálne prejdú testy a linter, vetva je aktuálna voči `main`.
 - Reviewer odpovie do **48 hodín** (cez víkend neplatí).
 - Merge: **Squash and merge**. Po merge zmaž vetvu.
@@ -52,7 +53,6 @@ Malé commity, jedna logická zmena = jeden commit.
 - [ ] Closes #
 - [ ] Testy prechádzajú / pridal som nové
 - [ ] Žiadne heslá, API kľúče ani .env v commite
-- [ ] Ak meníš prompt alebo model: nová verzia + výsledok testu presnosti
 - [ ] Ak meníš UI: stav nie je označený iba farbou (WCAG 2.1 AA)
 ```
 
@@ -62,12 +62,11 @@ Malé commity, jedna logická zmena = jeden commit.
 - Lokálne nastavenia sú v `.env` (je v `.gitignore`). Do repozitára ide len `.env.example` s prázdnymi hodnotami.
 - Ak niečo uniklo: hneď povedz v tímovom chate, kľúč sa **zneplatní a vymení**. Zmazanie commitu nestačí.
 
-## 6. AI a prompty
+## 6. AI a skills
 
-- Prompty sú v `ai/prompts/` ako súbory, nie natvrdo v kóde.
-- Každá zmena promptu alebo modelu = **nová verzia** (napr. `suggest_verdict_v3.md`) a **nový test presnosti**; výsledok ide do PR.
-- Prompty **neobsahujú názvy strán ani hodnotiace slová**. Jeden prompt pre všetky strany, žiadne výnimky v kóde.
-- Výstup AI je JSON podľa schémy, teplota 0.
+- Skills, podľa ktorých AI pracuje, sú v `ai/skills/` ako súbory.
+- V repozitári sú uložené len JSON súbory s výstupmi, ktoré vznikli podľa týchto skills, v `ai/output/`.
+- Skills **neobsahujú názvy strán ani hodnotiace slová**. Jeden postup pre všetky strany, žiadne výnimky v kóde.
 
 ## 7. Dáta
 
@@ -90,7 +89,7 @@ Malé commity, jedna logická zmena = jeden commit.
 
 | Oblasť | Zodpovedný | Priečinok |
 | --- | --- | --- |
-| AI | Richard Balog | `ai/` |
+| AI | Richard Balog | `ai/` (`ai/skills/`, `ai/output/`) |
 | Backend | Patrik Lihan | `backend/` |
 | Frontend | Samuel Zapotocký | `frontend/` |
 | Dáta a testovanie | Adam Melničák | `data/`, `tests/` |
