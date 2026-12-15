@@ -244,7 +244,7 @@ Pravidlá:
         {"typ": "hlasovanie", "zdroj": "https://www.nrsr.sk/...", "datum": "2024-02-13",
          "hlasovanie": {"faza": "finalne", "vysledok": "Návrh prešiel", "strana_za": 39,
                         "clenov_strany": 42, "celkom_za": 76, "pritomnych": 134}},
-        {"typ": "web", "zdroj": "https://...", "datum": "2025-10-22"}
+        {"typ": "uznesenie_vlady", "zdroj": "https://rokovania.gov.sk/...", "datum": "2024-11-20"}
       ]
     }
   ]
@@ -266,8 +266,19 @@ python -m app.import_promises ../data/sluby.json
 | `tema` | kategória (vytvorí sa pri prvom výskyte) |
 | `typ` | `type` (`konkretny`, `zakon`, `stavba`, `vagny`) |
 | `stav`, `zdovodnenie`, `confidence` | publikovaný AI verdikt: `value`, `explanation`, `confidence` |
-| `vyhodnotenie` | dôkazy (`evidence`, rola `podklad`): hlasovanie ako dokument `hlasovanie` s počtami v `vote`, web ako dokument `web` |
+| `vyhodnotenie` | dôkazy (`evidence`, rola `podklad`): každý ako samostatný dokument, druh podľa tabuľky nižšie. Počty hlasov sú v `vote` |
 | `meta.generovane_ai` | príznak `ai_generated` pri sľube, dôkazoch aj verdikte (AI Act) |
+
+Typy dôkazov vo `vyhodnotenie`:
+
+| `typ` v JSON | Druh dokumentu (`document.kind`) |
+| --- | --- |
+| `hlasovanie` | `hlasovanie`, jediný typ s objektom `hlasovanie` (povinný) |
+| `uznesenie_vlady` | `uznesenie` |
+| `zmluva` | `zmluva` |
+| `tender` | `tender` (verejné obstarávanie) |
+| `zakon` | `zakon` |
+| `web` | `web`, len dočasne, kým ho používa `data/sluby.json` |
 
 - Stavy sú tie isté 4 hodnoty ako v API: `splnene`, `ciastocne`, `porusene`, `nesplnene`. Podľa čoho sa určujú, popisuje [metodika hodnotenia](metodika-hodnotenia.md).
 - Sľub s citáciou, stranou a programom je hneď **schválený** (`schvaleny`) a verdikt hneď **publikovaný** ako AI verdikt (`ai_generated`, `verified: false`). Politológ ho môže neskôr overiť (B-12). Sľub bez zdroja ostane návrh (`navrh`), kým ho redaktor nedoplní. Zamietnutý sľub import nezverejní.

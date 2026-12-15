@@ -94,7 +94,7 @@ Je určený na použitie v lokálnom testovacom prostredí.
       "confidence": 0.5,
       "vyhodnotenie": [
         {
-          "typ": "web",
+          "typ": "zakon",
           "zdroj": "https://example.invalid/dokaz",
           "datum": "2026-01-01"
         }
@@ -144,8 +144,12 @@ spracovanie a nezverejňuje sa ako verejný verdikt.
 
 Pole `vyhodnotenie` môže obsahovať dôkazy typu:
 
-- web,
-- hlasovanie.
+- hlasovanie,
+- uznesenie_vlady,
+- zmluva,
+- tender (verejné obstarávanie),
+- zakon,
+- web (len dočasne, v nových dátach sa už nepoužíva).
 
 Každý dôkaz musí obsahovať `typ` a `zdroj`.
 Pole `datum` je voliteľné a používa formát RRRR-MM-DD.
@@ -170,7 +174,7 @@ Dôkaz typu `hlasovanie` musí obsahovať aj objekt
 ```
 
 Počty hlasujúcich musia byť nezáporné celé čísla.
-Dôkaz typu `web` nesmie obsahovať vyplnený objekt
+Ostatné typy dôkazov nesmú obsahovať vyplnený objekt
 `hlasovanie`.
 
 ### Metadáta

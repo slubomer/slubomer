@@ -63,6 +63,7 @@ class DocumentKind(StrEnum):
     UZNESENIE = "uznesenie"
     ROZPOCET = "rozpocet"
     ZMLUVA = "zmluva"
+    TENDER = "tender"  # public procurement
     HLASOVANIE = "hlasovanie"  # a vote in the National Council (nrsr.sk)
     WEB = "web"  # news article or ministry page, only a tip, not a published document
     INE = "ine"
