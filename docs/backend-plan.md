@@ -60,7 +60,7 @@ Tabuľky zo zámeru (subjekt, dokument, sľub, dôkaz, verdikt, ai_beh, audit) d
 | --- | --- | --- |
 | `subject` | politická strana alebo hnutie | `name`, `short_name`, `slug` |
 | `category` | téma sľubu | `slug`, `label`, `tagline` |
-| `document` | programový dokument alebo dôkaz | `subject_id`, `kind` (program / zákon / uznesenie / rozpočet / zmluva / iné), `title`, `url`, `archived_path`, `sha256`, `published_at`, `fetched_at` |
+| `document` | programový dokument alebo dôkaz | `subject_id`, `kind` (program / zákon / uznesenie / rozpočet / zmluva / tender / iné), `title`, `url`, `archived_path`, `sha256`, `published_at`, `fetched_at` |
 | `document_chunk` | text dokumentu po stranách a embedding pre vyhľadávanie | `document_id`, `page`, `text`, `embedding` (pgvector) |
 | `promise` | sľub | `slug`, `subject_id`, `document_id`, `category_id`, `title`, `quote` (doslovne), `page`, `type` (konkrétny / zákon / stavba / vágny), `state` (návrh / schválený / zamietnutý), `ai_run_id` |
 | `evidence` | dôkaz k sľubu | `promise_id`, `document_id`, `page`, `quote`, `role` (zdroj sľubu / podklad k hodnoteniu), `ai_run_id`, `added_by` |
@@ -68,8 +68,8 @@ Tabuľky zo zámeru (subjekt, dokument, sľub, dôkaz, verdikt, ai_beh, audit) d
 | `ai_run` | log jedného AI kroku | `step` (dôkazy / verdikt), `prompt_name`, `prompt_version`, `model`, `input`, `output`, `confidence`, `tokens`, `duration_ms`, `error` |
 | `job` | úloha na pozadí | `kind`, `payload`, `status`, `attempts`, `error` |
 | `audit_log` | kto, čo a kedy zmenil | `actor_id`, `action`, `entity`, `entity_id`, `before`, `after`, `reason`, `created_at` |
-| `glossary_term` | pojem v slovníku | `slug`, `name`, `short`, `long`, `example`, `wiki_url`, `stems` |
-| `objection` | námietka od verejnosti | `promise_id`, `type` (verdikt / dôkaz / citácia / iné), `text`, `link`, `email`, `status`, `resolution`, `handled_by` |
+| `glossary_term` | pojem v slovníku | `slug`, `name`, `short`, `long`, `example`, `wiki_url`, `source_name`, `stems` |
+| `objection` | námietka od verejnosti | `promise_id`, `type` (verdikt / dôkaz / citácia / iné), `text`, `link`, `email`, `state`, `resolution`, `closed_at` (kto ju vybavil, je v audite) |
 | `user` | člen redakcie | `email`, `password_hash`, `role` (redaktor / overovateľ / admin), `totp_secret`, `is_active` |
 
 **Hodnoty verdiktu** (`value`): `splnene`, `ciastocne`, `porusene`, `nesplnene`. Sú to tie isté 4 stavy ako v importovanom JSON (`data/sluby.json`), pôvodné 3 stavy prototypu (`splneny`, `nesplneny`, `v_procese`) nahradili 27. 11. 2026 (migrácia 0007). Kedy dostane sľub ktorý stav, popisuje [metodika hodnotenia](metodika-hodnotenia.md). Prípady ako „mimo kompetencie“ alebo „nemerateľný“ dostanú jeden z týchto 4 stavov a dôvod sa vysvetlí v texte verdiktu (`explanation`). Frontend a prototyp potrebujú doplniť stav „Porušený“.
@@ -149,7 +149,7 @@ Tabuľky z kapitoly 3 a skúšobné dáta, s ktorými môže frontend hneď prac
 - `POST /api/v1/promises/{slug}/objections` (bez prihlásenia)
 - `GET/PATCH /api/v1/admin/objections` (redakcia, až po B-08)
 
-1. Validácia: typ je povinný, text má 10 až 2000 znakov, odkaz musí byť URL, e-mail je nepovinný.
+1. Validácia: typ je povinný, text má 10 až 2000 znakov, odkaz musí byť URL (najviac 2000 znakov), e-mail je nepovinný.
 2. Ochrana pred spamom: limit na IP (napr. 5 za hodinu) a skryté pole proti robotom.
 3. GDPR: e-mail sa použije len na odpoveď a po vybavení sa po 90 dňoch zmaže (úloha na pozadí).
 4. Stavy: nová → v riešení → vyriešená / zamietnutá. Zmena stavu ide do auditu.
@@ -255,7 +255,7 @@ Sľuby sa nahrávajú ako JSON, nie z PDF (rozhodnutie tímu z 25. 11. 2026). Fo
 2. Sľub s citáciou, stranou a programom sa hneď zverejní (`schvaleny`), bez zdroja ostane návrh (`navrh`). Opakovaný import duplikáty preskočí, rovnako ako príkaz v termináli. Existujúcemu sľubu doplní len prázdne polia a nové dôkazy.
 3. Import vyplní doslovnú citáciu, stranu a zdrojový program (dokument založí alebo nájde), tému ako kategóriu a typ.
 4. `stav` a `zdovodnenie` sa uložia ako publikovaný AI verdikt, ktorý politológ môže overiť (B-12). Hodnoty sú 4 stavy z [metodiky hodnotenia](metodika-hodnotenia.md). Zmenený stav pri opakovanom importe pridá novú verziu, verdikt overený politológom však neprepíše.
-5. `vyhodnotenie` sa uloží ako dôkazy: hlasovanie (dokument `hlasovanie`, počty v `vote`) a web (dokument `web`, len tip).
+5. `vyhodnotenie` sa uloží ako dôkazy: hlasovanie (dokument `hlasovanie`, počty v `vote`), uznesenie vlády, zmluva, tender a zákon.
 6. Výsledok: počet nových, aktualizovaných a preskočených sľubov, nových verdiktov a dôkazov. Import ide do auditu (B-09).
 7. Príkaz v termináli a endpoint používajú tú istú službu (`app/services/promise_import_service.py`).
 8. Testy: platný súbor, chybný súbor, opakovaný import, nový stav, oprávnenia a platnosť skutočného `data/sluby.json`.

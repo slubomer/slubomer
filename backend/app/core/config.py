@@ -25,6 +25,26 @@ class Settings(BaseSettings):
     max_failed_logins: int = 5
     lockout_minutes: int = 15
 
+    # --- Forgotten password ---
+    # Signs the password reset links. In production set a long random value, e.g.
+    # python -c "import secrets; print(secrets.token_urlsafe(48))". Empty = a new random
+    # key on every start, so older links stop working (fine for local dev).
+    secret_key: str = ""
+    password_reset_ttl_minutes: int = 60
+    # How often one account may ask for a reset e-mail.
+    password_reset_cooldown_minutes: int = 2
+    # The link in the e-mail: {frontend_url}/admin/obnovenie-hesla?token=...
+    frontend_url: str = "http://localhost:3000"
+
+    # --- E-mail (SMTP) ---
+    # Empty host = e-mails are only written to the log (local dev without Docker).
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_starttls: bool = True
+    mail_from: str = "Sľubomer <noreply@localhost>"
+
     # Comma-separated origins allowed to call the API from a browser,
     # e.g. "http://localhost:3000,https://slubomer.sk". Empty = no CORS.
     cors_origins: str = ""

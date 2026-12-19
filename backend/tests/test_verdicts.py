@@ -8,21 +8,14 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from app.main import app
-from app.models import AuditLog, Promise, Verdict
-from app.models.enums import UserRole, VerdictState
+from app.models import AuditLog, Document, Promise, Verdict
+from app.models.enums import DocumentKind, UserRole, VerdictState
 from app.schemas.promise_import import PromiseImportFile
 from app.services.promise_import_service import import_file
 from tests.test_auth import login, make_user
 from tests.test_import_promises import FILE
 
 API = "/api/v1/admin/verdicts"
-
-
-def web_only_file() -> dict:
-    """The "splnene" promise rests only on a news article."""
-    data = copy.deepcopy(FILE)
-    data["sluby"][1]["vyhodnotenie"] = [data["sluby"][1]["vyhodnotenie"][1]]
-    return data
 
 
 @pytest.fixture
@@ -134,8 +127,16 @@ def test_verify_audit_keeps_old_explanation(imported, verifier, empty_factory):
         assert entry.after["explanation"] == "Nový text od politológa."
 
 
-def test_news_article_is_not_enough_to_verify(imported, verifier):
-    imported(web_only_file())
+def test_news_article_is_not_enough_to_verify(imported, verifier, empty_factory):
+    data = copy.deepcopy(FILE)
+    data["sluby"][1]["vyhodnotenie"] = [data["sluby"][1]["vyhodnotenie"][1]]
+    imported(data)
+    # The import takes no news articles, but an editor can add one.
+    with empty_factory() as db:
+        db.scalar(
+            select(Document).where(Document.kind == DocumentKind.ZAKON)
+        ).kind = DocumentKind.WEB
+        db.commit()
     verdict = current_verdict(verifier, "lacnejsie-lieky")
 
     response = verifier.post(f"{API}/{verdict['id']}/verify", json={"reason": "Súhlasím."})

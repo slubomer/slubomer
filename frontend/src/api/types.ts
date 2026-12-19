@@ -17,7 +17,7 @@ export type ApiVerdictValue = VerdictKey | 'nedostatok_informacii' | 'splneny' |
 
 export type PromiseType = 'konkretny' | 'zakon' | 'stavba' | 'vagny'
 
-export type DocumentKind = 'program' | 'zakon' | 'uznesenie' | 'rozpocet' | 'zmluva' | 'hlasovanie' | 'web' | 'ine'
+export type DocumentKind = 'program' | 'zakon' | 'uznesenie' | 'rozpocet' | 'zmluva' | 'tender' | 'hlasovanie' | 'web' | 'ine'
 
 export type EvidenceRole = 'zdroj' | 'podklad'
 
@@ -177,8 +177,9 @@ export type GlossaryTermOut = {
   name: string
   short: string
   long: string | null
-  example: string
+  example: string | null
   wiki_url: string | null
+  source_name: string | null
   stems: string[]
 }
 

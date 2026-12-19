@@ -128,11 +128,7 @@ def seed(db: Session) -> None:
                 )
             )
 
-    seed_glossary(db)
-
-
-def seed_glossary(db: Session) -> None:
-    """Glossary terms only. Real content (not made up), so it is loaded in Docker too."""
+    # Placeholder terms. The real glossary comes from data/slovnik.json (app/import_glossary.py).
     for t in data.GLOSSARY:
         _get_or_create(db, GlossaryTerm, {"slug": slugify(t["name"])}, t)
     db.commit()

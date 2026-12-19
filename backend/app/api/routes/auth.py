@@ -1,6 +1,6 @@
 """Login, logout and the current user's own account (2FA, password)."""
 
-from fastapi import APIRouter, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Request, Response, status
 
 from app.api.deps import CurrentUser, session_token
 from app.core.config import settings
@@ -9,11 +9,13 @@ from app.models import User
 from app.schemas.user import (
     LoginRequest,
     PasswordChangeRequest,
+    PasswordForgotRequest,
+    PasswordResetRequest,
     TotpConfirmRequest,
     TotpSetupOut,
     UserOut,
 )
-from app.services import auth_service
+from app.services import auth_service, mail
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -72,3 +74,26 @@ def change_password(
     auth_service.change_password(db, user, body.current_password, body.new_password)
     _set_session_cookie(response, db, user)
     return user
+
+
+@router.post("/password/forgot", status_code=status.HTTP_204_NO_CONTENT)
+def forgot_password(
+    body: PasswordForgotRequest, background: BackgroundTasks, db: DbSession
+) -> None:
+    """Send a password reset link to the e-mail, if an active account has it.
+
+    Always 204, whether the account exists or not. One account gets at most one
+    e-mail every few minutes. The e-mail goes out after the response.
+    """
+    message = auth_service.request_password_reset(db, body.email)
+    if message:
+        background.add_task(mail.send, *message)
+
+
+@router.post("/password/reset", status_code=status.HTTP_204_NO_CONTENT)
+def reset_password(body: PasswordResetRequest, db: DbSession) -> None:
+    """Set a new password with the token from the e-mail link (valid once, for an hour).
+
+    Logs out all sessions. The user then logs in normally, with 2FA if enabled.
+    """
+    auth_service.reset_password(db, body.token, body.new_password)

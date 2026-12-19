@@ -9,6 +9,7 @@ from app.models.category import Category
 from app.models.document import Document
 from app.models.evidence import Evidence
 from app.models.glossary_term import GlossaryTerm
+from app.models.objection import Objection
 from app.models.promise import Promise
 from app.models.promise_comment import PromiseComment
 from app.models.subject import Subject
@@ -22,6 +23,7 @@ __all__ = [
     "Document",
     "Evidence",
     "GlossaryTerm",
+    "Objection",
     "Promise",
     "PromiseComment",
     "Subject",

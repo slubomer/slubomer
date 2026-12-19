@@ -8,7 +8,8 @@ AI-rated promises go public right away (team decision 25. 11. 2026):
 - "stav" + "zdovodnenie" become a published AI verdict. A political scientist can
   verify it later (verdict_service.verify). Values that may not go public, or a
   verdict without evidence (except "nesplnene"), stay a draft.
-- "vyhodnotenie" becomes evidence: votes and web pages, each with its own document.
+- "vyhodnotenie" becomes evidence: votes, resolutions, contracts, tenders and laws,
+  each with its own document.
 - Safe to run repeatedly. A promise already in the database (same party and text)
   only gets what is new: empty fields filled in, new evidence, and a new verdict
   version when the state or reason changed. Filled-in fields are never overwritten,
@@ -17,7 +18,6 @@ AI-rated promises go public right away (team decision 25. 11. 2026):
 """
 
 from datetime import UTC, datetime
-from urllib.parse import urlparse
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
@@ -38,6 +38,15 @@ from app.services.verdict_service import publish_problem
 FILLABLE_FIELDS = ("quote", "page", "document", "type", "category")
 # What a promise needs before it goes public: where it comes from.
 SOURCE_FIELDS = ("quote", "page", "document")
+
+# Evidence "typ" in the file -> kind and title of its document.
+EVIDENCE_DOCUMENTS = {
+    "hlasovanie": (DocumentKind.HLASOVANIE, "Hlasovanie NR SR"),
+    "uznesenie_vlady": (DocumentKind.UZNESENIE, "Uznesenie vlády SR"),
+    "zmluva": (DocumentKind.ZMLUVA, "Zmluva"),
+    "tender": (DocumentKind.TENDER, "Verejné obstarávanie"),
+    "zakon": (DocumentKind.ZAKON, "Zákon"),
+}
 
 
 class _Importer:
@@ -113,13 +122,9 @@ class _Importer:
         return self.document(DocumentKind.PROGRAM, title, record.program_url)
 
     def evidence_document(self, item: EvidenceIn) -> Document:
-        if item.typ == "hlasovanie":
-            kind, title = DocumentKind.HLASOVANIE, "Hlasovanie NR SR"
-            if item.datum:
-                title += f" {item.datum.strftime('%d. %m. %Y')}"
-        else:
-            kind = DocumentKind.WEB
-            title = urlparse(item.zdroj).netloc.removeprefix("www.") or item.zdroj
+        kind, title = EVIDENCE_DOCUMENTS[item.typ]
+        if item.datum:
+            title += f" {item.datum.strftime('%d. %m. %Y')}"
         return self.document(kind, title, item.zdroj, published_at=item.datum)
 
     # --- One record ---------------------------------------------------------

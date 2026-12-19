@@ -1,4 +1,4 @@
-# Local development: database + backend.
+# Local development: database, backend and a test mailbox.
 # Values come from .env in the repo root (template: .env.example).
 
 services:
@@ -26,17 +26,34 @@ services:
       # Local dev runs on http://, so the session cookie must not require HTTPS.
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       CORS_ORIGINS: ${CORS_ORIGINS:-}
+      # E-mails (password reset) go to Mailpit: http://localhost:8025
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      SECRET_KEY: ${SECRET_KEY:-}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
     ports:
       - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     # Mount the code and reload on change, so you don't rebuild after every edit.
     volumes:
       - ./backend:/app
       - ./data:/data:ro
-    # Local dev also imports the promises from data/sluby.json and the glossary (safe to repeat).
-    command: sh -c "alembic upgrade head && python -m app.import_promises /data/sluby.json && python -m app.seed glossary && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    # Local dev also imports the promises and the glossary from data/ (safe to repeat).
+    command: sh -c "alembic upgrade head && python -m app.import_promises /data/sluby.json && python -m app.import_glossary /data/slovnik.json && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+
+  # Catches every e-mail the backend sends locally, nothing reaches a real inbox.
+  mailpit:
+    image: axllent/mailpit:v1.20.0
+    ports:
+      - "8025:8025"  # web inbox
 
 volumes:
   db-data:

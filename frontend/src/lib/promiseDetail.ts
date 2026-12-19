@@ -7,6 +7,7 @@ export const documentKindLabels: Record<DocumentKind, string> = {
   uznesenie: 'Uznesenie vlády',
   rozpocet: 'Štátny rozpočet',
   zmluva: 'Zmluva',
+  tender: 'Verejné obstarávanie',
   hlasovanie: 'Hlasovanie v NR SR',
   web: 'Webový zdroj',
   ine: 'Iný dokument',
@@ -19,19 +20,25 @@ export function formatDate(value: string | null | undefined): string {
   return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('sk-SK', { day: 'numeric', month: 'numeric', year: 'numeric' })
 }
 
+const escapeRegExp = (text: string) => text.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&')
+
 /**
  * Glossary terms that appear in the given texts, in order of first appearance.
  * Each term's `stems` are word starts (regex sources) that also match inflected forms,
- * as in the Figma prototype (e.g. "rozpoč" → rozpočet, rozpočte…).
+ * as in the Figma prototype (e.g. "rozpoč" → rozpočet, rozpočte…). A term without stems
+ * is an abbreviation: only the exact name counts, so "VO" doesn't match the word "vo".
+ * A note in brackets is not part of it: "SP (stavebné povolenie)" → "SP".
  */
 export function termsInTexts(terms: GlossaryTermOut[], ...texts: (string | null | undefined)[]): GlossaryTermOut[] {
   const text = texts.filter(Boolean).join(' \n ')
   const found: { term: GlossaryTermOut; index: number }[] = []
   for (const term of terms) {
-    if (term.stems.length === 0) continue
     let pattern: RegExp
     try {
-      pattern = new RegExp(`(?<!\\p{L})(?:${term.stems.join('|')})\\p{L}*`, 'iu')
+      pattern =
+        term.stems.length > 0
+          ? new RegExp(`(?<!\\p{L})(?:${term.stems.join('|')})\\p{L}*`, 'iu')
+          : new RegExp(`(?<![\\p{L}\\d])${escapeRegExp(term.name.replace(/\s*\(.*?\)/g, ''))}(?![\\p{L}\\d])`, 'u')
     } catch {
       continue // a broken stem from the API must not break the page
     }

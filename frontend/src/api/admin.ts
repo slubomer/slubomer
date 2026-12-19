@@ -144,6 +144,65 @@ export type EvidenceCreateInput = {
   page?: number | null
 }
 
+
+// --- Promise import (schemas/promise_import.py) ------------------
+
+export type PromiseImportVote = {
+  faza: string
+  vysledok: string
+  strana_za: number
+  clenov_strany: number
+  celkom_za: number
+  pritomnych: number
+}
+
+export type PromiseImportEvidence = {
+  typ: 'hlasovanie' | 'uznesenie_vlady' | 'zmluva' | 'tender' | 'zakon'
+  zdroj: string
+  datum?: string | null
+  hlasovanie?: PromiseImportVote | null
+}
+
+export type PromiseImportItem = {
+  strana: string
+  nazov: string
+  telo: string
+  citacia?: string | null
+  strana_programu?: number | null
+  zdroj?: string | null
+  program_url?: string | null
+  tema?: string | null
+  typ?: PromiseType | null
+  stav?:
+      | 'splnene'
+      | 'ciastocne'
+      | 'porusene'
+      | 'nesplnene'
+      | 'nedostatok_informacii'
+      | null
+  zdovodnenie?: string | null
+  confidence?: number | null
+  vyhodnotenie?: PromiseImportEvidence[]
+}
+
+export type PromiseImportFile = {
+  meta?: Record<string, unknown> & {
+    schema_verzia?: string | null
+    generovane_ai?: boolean
+    aktualizovane?: string | null
+  }
+  sluby: PromiseImportItem[]
+}
+
+export type PromiseImportResult = {
+  created: number
+  updated: number
+  skipped: number
+  verdicts: number
+  evidence: number
+}
+
+
 /** `CategoryAdminOut` (`GET /admin/categories`). */
 export type CategoryAdmin = CategoryOut & { id: number }
 
@@ -175,13 +234,24 @@ export function createAdminApi(client: ApiClient = createSessionClient()) {
 
     /** `GET /admin/promises` – drafts and rejected ones too, oldest first. Editor and political scientist. */
     listPromises: (query: AdminPromiseQuery, options?: CallOptions) =>
-      client.get<Page<PromiseAdminItem>>('/admin/promises', { ...options, query: { ...query, without_category: query.without_category || undefined } }),
+        client.get<Page<PromiseAdminItem>>('/admin/promises', { ...options, query: { ...query, without_category: query.without_category || undefined } }),
 
     /** `GET /admin/promises/{id}` – with evidence, every verdict version and comments. */
     getPromise: (id: number, options?: CallOptions) => client.get<PromiseAdminDetail>(`/admin/promises/${id}`, options),
 
     /** `POST /admin/promises` – a new draft. Editor only. */
     createPromise: (input: PromiseCreateInput) => client.post<PromiseAdminDetail>('/admin/promises', input),
+
+    /** POST /admin/promises/import – imports promises, verdicts and evidence. */
+    importPromises: (
+        input: PromiseImportFile,
+        options?: CallOptions,
+    ) =>
+        client.post<PromiseImportResult>(
+            '/admin/promises/import',
+            input,
+            options,
+        ),
 
     /** `PATCH /admin/promises/{id}` – only the sent fields. Editor only. */
     updatePromise: (id: number, input: PromiseUpdateInput) => client.patch<PromiseAdminDetail>(`/admin/promises/${id}`, input),
@@ -224,21 +294,21 @@ export function createAdminApi(client: ApiClient = createSessionClient()) {
 
     /** `PATCH /admin/promises/{id}/comments/{commentId}` – only the author (or an admin). */
     updateComment: (id: number, commentId: number, text: string) =>
-      client.patch<PromiseAdminDetail>(`/admin/promises/${id}/comments/${commentId}`, { text }),
+        client.patch<PromiseAdminDetail>(`/admin/promises/${id}/comments/${commentId}`, { text }),
 
     /** `DELETE /admin/promises/{id}/comments/{commentId}` – only the author (or an admin). */
     deleteComment: (id: number, commentId: number) => client.delete<PromiseAdminDetail>(`/admin/promises/${id}/comments/${commentId}`),
 
     /** `GET /admin/audit` for one promise – its change history, newest first. */
     promiseHistory: (id: number, options?: CallOptions) =>
-      client.get<Page<AuditEntry>>('/admin/audit', { ...options, query: { entity: 'promise', entity_id: id, page_size: 100 } }),
+        client.get<Page<AuditEntry>>('/admin/audit', { ...options, query: { entity: 'promise', entity_id: id, page_size: 100 } }),
 
     /**
      * `GET /admin/audit?actor_id=…` – the newest change by one person. Its `actor.name` is how the
      * editorial team learns a comment author's name (comments carry only the id and the public role).
      */
     latestChangeBy: (actorId: number, options?: CallOptions) =>
-      client.get<Page<AuditEntry>>('/admin/audit', { ...options, query: { actor_id: actorId, page_size: 1 } }),
+        client.get<Page<AuditEntry>>('/admin/audit', { ...options, query: { actor_id: actorId, page_size: 1 } }),
 
     /** `GET /admin/documents` – sources to quote from, newest first. */
     listDocuments: (options?: CallOptions) => client.get<DocumentOut[]>('/admin/documents', options),
