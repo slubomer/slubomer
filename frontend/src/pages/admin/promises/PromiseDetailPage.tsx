@@ -26,6 +26,8 @@ import { isExplained } from './commentAuthors'
 import { PromiseComments } from './PromiseComments'
 import { DocumentLink, EvidenceList, VerdictList } from './PromiseRecords'
 import { adminPromisesListLocation, editPromiseHref } from './promiseRoutes'
+import { AddEvidenceForm } from './AddEvidenceForm'
+import { DeleteEvidenceAction } from './DeleteEvidenceAction'
 
 const typeLabels = Object.fromEntries(promiseTypeList.map(type => [type.key, type.label]))
 
@@ -67,11 +69,15 @@ export function PromiseDetailPage({ id }: { id: number }) {
     setFlash(null)
     setDialog(which)
   }
+  const refreshPromiseAndHistory = () => {
+    promise.reload()
+    setHistoryVersion(value => value + 1)
+  }
+
   const done = (message: string) => {
     setDialog(null)
     setFlash(message)
-    promise.reload()
-    setHistoryVersion(value => value + 1)
+    refreshPromiseAndHistory()
   }
   const confirmApprove = async () => {
     if (await approve.run()) done('Sľub je schválený a zobrazuje sa na verejnom webe.')
@@ -199,7 +205,44 @@ export function PromiseDetailPage({ id }: { id: number }) {
 
                   <div className="flex flex-col gap-4">
                     <AdminCard title={`Dôkazy (${data.evidence.length})`}>
-                      <EvidenceList items={data.evidence} />
+                      <EvidenceList
+                          items={data.evidence}
+                          renderAction={
+                            editor
+                                ? evidence => (
+                                    <DeleteEvidenceAction
+                                        promiseId={data.id}
+                                        evidence={evidence}
+                                        locked={
+                                            evidence.role === 'podklad' &&
+                                            data.verdicts.some(
+                                                verdict =>
+                                                    verdict.state === 'publikovany',
+                                            )
+                                        }
+                                        onOpen={() => setFlash(null)}
+                                        onDeleted={() =>
+                                            done(
+                                                'Dôkaz bol úspešne odstránený.',
+                                            )
+                                        }
+                                        onRefresh={refreshPromiseAndHistory}
+                                    />
+                                )
+                                : undefined
+                          }
+                      />
+
+                      {editor && (
+                          <AddEvidenceForm
+                              promiseId={data.id}
+                              documents={documents}
+                              onAdded={() =>
+                                  done('Dôkaz bol úspešne pridaný.')
+                              }
+                              onRefresh={refreshPromiseAndHistory}
+                          />
+                      )}
                     </AdminCard>
                     <AdminCard title="Verdikty">
                       <VerdictList items={data.verdicts} />

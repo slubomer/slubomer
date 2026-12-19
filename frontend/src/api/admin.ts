@@ -7,7 +7,18 @@
  */
 import type { AuthUser, UserRole } from './auth'
 import { createSessionClient, type ApiClient, type RequestOptions } from './client'
-import type { ApiVerdictValue, CategoryOut, DocumentOut, EvidenceRole, Page, PromiseType, SubjectOut, SubjectWithCount, VoteOut } from './types'
+import type {
+  ApiVerdictValue,
+  CategoryOut,
+  DocumentKind,
+  DocumentOut,
+  EvidenceRole,
+  Page,
+  PromiseType,
+  SubjectOut,
+  SubjectWithCount,
+  VoteOut,
+} from './types'
 
 type CallOptions = Pick<RequestOptions, 'signal' | 'timeoutMs'>
 
@@ -115,6 +126,24 @@ export type PromiseCreateInput = {
 /** `PromiseUpdate`: only the sent fields change. Changing a filled-in quote or page needs `reason`. */
 export type PromiseUpdateInput = Partial<PromiseCreateInput> & { reason?: string }
 
+// --- Documents and evidence (schemas/admin.py) ------------------
+
+/** Metadata of a new source document. File upload is not supported yet. */
+export type DocumentCreateInput = {
+  kind: DocumentKind
+  title: string
+  url?: string | null
+  published_at?: string | null
+}
+
+/** A quoted passage from an existing document attached to a promise. */
+export type EvidenceCreateInput = {
+  document_id: number
+  role: EvidenceRole
+  quote: string
+  page?: number | null
+}
+
 
 // --- Promise import (schemas/promise_import.py) ------------------
 
@@ -205,7 +234,7 @@ export function createAdminApi(client: ApiClient = createSessionClient()) {
 
     /** `GET /admin/promises` – drafts and rejected ones too, oldest first. Editor and political scientist. */
     listPromises: (query: AdminPromiseQuery, options?: CallOptions) =>
-      client.get<Page<PromiseAdminItem>>('/admin/promises', { ...options, query: { ...query, without_category: query.without_category || undefined } }),
+        client.get<Page<PromiseAdminItem>>('/admin/promises', { ...options, query: { ...query, without_category: query.without_category || undefined } }),
 
     /** `GET /admin/promises/{id}` – with evidence, every verdict version and comments. */
     getPromise: (id: number, options?: CallOptions) => client.get<PromiseAdminDetail>(`/admin/promises/${id}`, options),
@@ -233,29 +262,67 @@ export function createAdminApi(client: ApiClient = createSessionClient()) {
     /** `POST /admin/promises/{id}/reject` – hides it from the public; the reason goes to the audit log. */
     rejectPromise: (id: number, reason: string) => client.post<PromiseAdminDetail>(`/admin/promises/${id}/reject`, { reason }),
 
+    /** `POST /admin/promises/{id}/evidence` – attach evidence. Editor only. */
+    addEvidence: (
+        id: number,
+        input: EvidenceCreateInput,
+        options?: CallOptions,
+    ) =>
+        client.post<PromiseAdminDetail>(
+            `/admin/promises/${id}/evidence`,
+            input,
+            options,
+        ),
+
+    /** `DELETE /admin/promises/{id}/evidence/{evidenceId}` – reason required. */
+    deleteEvidence: (
+        id: number,
+        evidenceId: number,
+        reason: string,
+        options?: CallOptions,
+    ) =>
+        client.delete<PromiseAdminDetail>(
+            `/admin/promises/${id}/evidence/${evidenceId}`,
+            {
+              ...options,
+              query: { reason },
+            },
+        ),
+
     /** `POST /admin/promises/{id}/comments` – a public comment (shown with the role only). Political scientist only. */
     addComment: (id: number, text: string) => client.post<PromiseAdminDetail>(`/admin/promises/${id}/comments`, { text }),
 
     /** `PATCH /admin/promises/{id}/comments/{commentId}` – only the author (or an admin). */
     updateComment: (id: number, commentId: number, text: string) =>
-      client.patch<PromiseAdminDetail>(`/admin/promises/${id}/comments/${commentId}`, { text }),
+        client.patch<PromiseAdminDetail>(`/admin/promises/${id}/comments/${commentId}`, { text }),
 
     /** `DELETE /admin/promises/{id}/comments/{commentId}` – only the author (or an admin). */
     deleteComment: (id: number, commentId: number) => client.delete<PromiseAdminDetail>(`/admin/promises/${id}/comments/${commentId}`),
 
     /** `GET /admin/audit` for one promise – its change history, newest first. */
     promiseHistory: (id: number, options?: CallOptions) =>
-      client.get<Page<AuditEntry>>('/admin/audit', { ...options, query: { entity: 'promise', entity_id: id, page_size: 100 } }),
+        client.get<Page<AuditEntry>>('/admin/audit', { ...options, query: { entity: 'promise', entity_id: id, page_size: 100 } }),
 
     /**
      * `GET /admin/audit?actor_id=…` – the newest change by one person. Its `actor.name` is how the
      * editorial team learns a comment author's name (comments carry only the id and the public role).
      */
     latestChangeBy: (actorId: number, options?: CallOptions) =>
-      client.get<Page<AuditEntry>>('/admin/audit', { ...options, query: { actor_id: actorId, page_size: 1 } }),
+        client.get<Page<AuditEntry>>('/admin/audit', { ...options, query: { actor_id: actorId, page_size: 1 } }),
 
     /** `GET /admin/documents` – sources to quote from, newest first. */
     listDocuments: (options?: CallOptions) => client.get<DocumentOut[]>('/admin/documents', options),
+
+    /** `POST /admin/documents` – register document metadata. Editor only. */
+    createDocument: (
+        input: DocumentCreateInput,
+        options?: CallOptions,
+    ) =>
+        client.post<DocumentOut>(
+            '/admin/documents',
+            input,
+            options,
+        ),
 
     /** `GET /admin/categories`. */
     listCategories: (options?: CallOptions) => client.get<CategoryAdmin[]>('/admin/categories', options),
