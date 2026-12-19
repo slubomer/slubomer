@@ -6,6 +6,7 @@ import { Badge } from '../../../components/ui/Badge'
 import { VerdictBadge } from '../../../components/ui/VerdictBadge'
 import { verdictStates } from '../../../constants/promiseStates'
 import { formatDateTime } from '../../../lib/dates'
+import { safeDocumentUrl } from '../documents/documentUtils'
 
 const evidenceRoles = { zdroj: 'Zdroj sľubu', podklad: 'Podklad verdiktu' } as const
 
@@ -19,15 +20,36 @@ function AiNote() {
 }
 
 /** A document's title, as a link to the original when it has a web address. */
-export function DocumentLink({ document }: { document: DocumentOut }) {
-  if (!document.url) return <>{document.title}</>
-  return (
-    <a href={document.url} target="_blank" rel="noreferrer" className="inline-flex items-baseline gap-1 text-brand underline underline-offset-4">
-      {document.title}
-      <ArrowTopRightOnSquareIcon aria-hidden="true" className="size-4 shrink-0 self-center" />
-      <span className="sr-only">(otvorí sa v novom okne)</span>
-    </a>
-  )
+export function DocumentLink({
+                                 document,
+                             }: {
+    document: DocumentOut
+}) {
+    const url = safeDocumentUrl(document.url)
+
+    if (!url) {
+        return <>{document.title}</>
+    }
+
+    return (
+        <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-baseline gap-1 text-brand underline underline-offset-4"
+        >
+            {document.title}
+
+            <ArrowTopRightOnSquareIcon
+                aria-hidden="true"
+                className="size-4 shrink-0 self-center"
+            />
+
+            <span className="sr-only">
+                (otvorí sa v novom okne)
+            </span>
+        </a>
+    )
 }
 
 function Empty({ children }: { children: string }) {

@@ -26,6 +26,7 @@ import { isExplained } from './commentAuthors'
 import { PromiseComments } from './PromiseComments'
 import { DocumentLink, EvidenceList, VerdictList } from './PromiseRecords'
 import { adminPromisesListLocation, editPromiseHref } from './promiseRoutes'
+import { AddEvidenceForm } from './AddEvidenceForm'
 
 const typeLabels = Object.fromEntries(promiseTypeList.map(type => [type.key, type.label]))
 
@@ -200,6 +201,23 @@ export function PromiseDetailPage({ id }: { id: number }) {
                   <div className="flex flex-col gap-4">
                     <AdminCard title={`Dôkazy (${data.evidence.length})`}>
                       <EvidenceList items={data.evidence} />
+
+                      {editor && (
+                          <AddEvidenceForm
+                              promiseId={data.id}
+                              documents={documents}
+                              onAdded={() =>
+                                  done('Dôkaz bol úspešne pridaný.')
+                              }
+                              onRefresh={() => {
+                                promise.reload()
+
+                                setHistoryVersion(
+                                    value => value + 1,
+                                )
+                              }}
+                          />
+                      )}
                     </AdminCard>
                     <AdminCard title="Verdikty">
                       <VerdictList items={data.verdicts} />
