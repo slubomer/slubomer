@@ -1,4 +1,10 @@
-import { documentHref } from './documentRoutes'
+import {
+    documentHref,
+    newDocumentHref,
+} from './documentRoutes'
+
+import { useCurrentUser } from '../../../auth/AuthProvider'
+import { canAccess, EDITOR_ROLES } from '../adminAccess'
 import {
     ArrowTopRightOnSquareIcon,
     DocumentTextIcon,
@@ -248,6 +254,9 @@ function DocumentTable({
 export function DocumentListPage(
     props: DocumentFilterProps,
 ) {
+    const canCreate =
+        canAccess(useCurrentUser(), EDITOR_ROLES)
+
     const documents = useAdminResource(
         (api, signal) =>
             api.listDocuments({ signal }),
@@ -259,6 +268,15 @@ export function DocumentListPage(
                 Volebné programy a ďalšie zdrojové dokumenty
                 politických sľubov.
             </AdminPageTitle>
+
+            {canCreate && (
+                <a
+                    href={newDocumentHref}
+                    className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-brand px-5 font-semibold text-white"
+                >
+                    Pridať dokument
+                </a>
+            )}
 
             <div className="mt-8">
                 <AdminResource

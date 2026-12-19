@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 
 import { useLocationHash } from '../../../hooks/useLocationHash'
@@ -9,6 +8,8 @@ import {
 } from './DocumentDetailPage'
 
 import { DocumentListPage } from './DocumentListPage'
+import { NewDocumentPage } from './NewDocumentPage'
+
 import { documentsRoute } from './documentRoutes'
 
 import type {
@@ -34,6 +35,9 @@ export function DocumentsSection() {
                     onFiltersChange={setFilters}
                 />
             )
+
+        case 'new':
+            return <NewDocumentPage />
 
         case 'detail':
             return (

@@ -714,3 +714,212 @@ test('a failed document detail request can be retried', async () => {
         ['documents', 'documents'],
     )
 })
+
+
+const createHash = '#/admin/dokumenty/novy'
+
+test('editor opens the form and saves a document with metadata', async () => {
+    const { user, adminBackend } = openDocuments()
+
+    await user.click(
+        await screen.findByRole('link', {
+            name: 'Pridať dokument',
+        }),
+    )
+
+    await user.type(
+        await screen.findByLabelText('Názov dokumentu'),
+        '  Nový zákon  ',
+    )
+
+    await user.selectOptions(
+        screen.getByLabelText('Typ dokumentu'),
+        'zakon',
+    )
+
+    await user.type(
+        screen.getByLabelText(/URL zdroja/),
+        'https://example.org/zakon',
+    )
+
+    await user.type(
+        screen.getByLabelText(/Dátum zverejnenia/),
+        '2026-12-01',
+    )
+
+    await user.click(
+        screen.getByRole('button', {
+            name: 'Uložiť dokument',
+        }),
+    )
+
+    assert.ok(
+        await screen.findByRole('heading', {
+            name: 'Nový zákon',
+        }),
+    )
+
+    const [row] =
+        await adminBackend.api.listDocuments()
+
+    assert.equal(
+        row.url,
+        'https://example.org/zakon',
+    )
+
+    assert.equal(row.kind, 'zakon')
+    assert.equal(row.published_at, '2026-12-01')
+
+    assert.equal(
+        window.location.hash,
+        documentHref(row.id),
+    )
+})
+
+test('administrator can create a document without optional metadata', async () => {
+    const { user, adminBackend } = openDocuments(
+        admin({ totp_enabled: true }),
+        { hash: createHash },
+    )
+
+    await user.type(
+        await screen.findByLabelText('Názov dokumentu'),
+        'Nová zmluva',
+    )
+
+    await user.selectOptions(
+        screen.getByLabelText('Typ dokumentu'),
+        'zmluva',
+    )
+
+    await user.click(
+        screen.getByRole('button', {
+            name: 'Uložiť dokument',
+        }),
+    )
+
+    assert.ok(
+        await screen.findByRole('heading', {
+            name: 'Nová zmluva',
+        }),
+    )
+
+    const [row] =
+        await adminBackend.api.listDocuments()
+
+    assert.equal(row.url, null)
+    assert.equal(row.published_at, null)
+})
+
+test('political scientist cannot open the creation form directly', async () => {
+    const { adminBackend } = openDocuments(
+        politolog(),
+        { hash: createHash },
+    )
+
+    assert.ok(
+        await screen.findByText('Sem nemáš prístup'),
+    )
+
+    assert.equal(
+        screen.queryByLabelText('Názov dokumentu'),
+        null,
+    )
+
+    assert.deepEqual(adminBackend.calls, [])
+})
+
+test('political scientist sees no create link in the registry', async () => {
+    openDocuments(politolog())
+
+    await documentTable()
+
+    assert.equal(
+        screen.queryByRole('link', {
+            name: 'Pridať dokument',
+        }),
+        null,
+    )
+})
+
+test('whitespace and unsupported source protocols never reach the API', async () => {
+    const { user, adminBackend } = openDocuments(
+        redaktor(),
+        { hash: createHash },
+    )
+
+    const title =
+        await screen.findByLabelText('Názov dokumentu')
+
+    await user.type(title, '   ')
+
+    await user.selectOptions(
+        screen.getByLabelText('Typ dokumentu'),
+        'ine',
+    )
+
+    const save = screen.getByRole('button', {
+        name: 'Uložiť dokument',
+    })
+
+    await user.click(save)
+
+    assert.ok(
+        await screen.findByText(/Zadaj názov/),
+    )
+
+    await user.type(title, 'Zdroj')
+
+    await user.type(
+        screen.getByLabelText(/URL zdroja/),
+        'ftp://example.org/doc',
+    )
+
+    await user.click(save)
+
+    assert.ok(
+        await screen.findByText(/Zadaj platnú HTTP/),
+    )
+
+    assert.deepEqual(adminBackend.calls, [])
+})
+
+test('an uncertain response prevents a duplicate submission', async () => {
+    const { user, adminBackend } = openDocuments(
+        redaktor(),
+        { hash: createHash },
+    )
+
+    await user.type(
+        await screen.findByLabelText('Názov dokumentu'),
+        'Zákon',
+    )
+
+    await user.selectOptions(
+        screen.getByLabelText('Typ dokumentu'),
+        'zakon',
+    )
+
+    adminBackend.failNext(
+        httpError(503, 'Unavailable'),
+    )
+
+    const save = screen.getByRole('button', {
+        name: 'Uložiť dokument',
+    })
+
+    await user.click(save)
+
+    assert.ok(
+        await screen.findByText(
+            /Uloženie sa nepodarilo potvrdiť/,
+        ),
+    )
+
+    await user.click(save)
+
+    assert.deepEqual(
+        adminBackend.calls,
+        ['create document'],
+    )
+})
