@@ -30,6 +30,11 @@ import {
     type Account,
 } from './admin-fakes.ts'
 
+import type {
+    EvidenceAdmin,
+    VerdictAdmin,
+} from '../src/api/admin.ts'
+
 function openEvidence(
     account: Account = redaktor(),
     promises = samplePromises(),
@@ -481,6 +486,457 @@ test('an uncertain response prevents repeated evidence submission', async () => 
     assert.ok(
         await screen.findByRole('button', {
             name: 'Pridať dôkaz',
+        }),
+    )
+})
+
+function testEvidence(
+    extra: Partial<EvidenceAdmin> = {},
+): EvidenceAdmin {
+    return {
+        id: 21,
+        role: 'podklad',
+        quote: 'Citácia testovacieho dôkazu.',
+        page: 5,
+        ai_generated: false,
+        document: documents[0],
+        vote: null,
+        ...extra,
+    }
+}
+
+function publishedTestVerdict(): VerdictAdmin {
+    return {
+        id: 501,
+        version: 1,
+        value: 'splnene',
+        explanation: 'Testovací publikovaný verdikt.',
+        state: 'publikovany',
+        confidence: null,
+        ai_generated: false,
+        reviewer_role: 'politológ',
+        review_reason: null,
+        created_at: '2026-12-01T10:00:00Z',
+        published_at: '2026-12-01T12:00:00Z',
+    }
+}
+
+async function openDeleteDialog(
+    user: ReturnType<typeof userEvent.setup>,
+    evidenceId = 21,
+) {
+    await user.click(
+        await screen.findByRole('button', {
+            name: new RegExp(
+                `Odstrániť dôkaz č[.] ${evidenceId}:`,
+            ),
+        }),
+    )
+
+    return screen.findByRole('dialog', {
+        name: 'Odstrániť dôkaz?',
+    })
+}
+
+test('editor deletes the selected evidence with a trimmed reason', async () => {
+    const { user, adminBackend } = openEvidence(
+        redaktor(),
+        [
+            promiseDetail({
+                evidence: [
+                    testEvidence(),
+                    testEvidence({
+                        id: 22,
+                        document: documents[1],
+                    }),
+                ],
+            }),
+        ],
+    )
+
+    let sentReason = ''
+
+    const originalDelete =
+        adminBackend.api.deleteEvidence
+
+    adminBackend.api.deleteEvidence =
+        async (id, evidenceId, reason, options) => {
+            sentReason = reason
+
+            return originalDelete(
+                id,
+                evidenceId,
+                reason,
+                options,
+            )
+        }
+
+    const dialog = await openDeleteDialog(user, 22)
+
+    await user.type(
+        within(dialog).getByLabelText('Dôvod odstránenia'),
+        '  Nesprávne priradený dôkaz.  ',
+    )
+
+    await user.click(
+        within(dialog).getByRole('button', {
+            name: 'Odstrániť dôkaz',
+        }),
+    )
+
+    assert.ok(
+        await screen.findByText(
+            'Dôkaz bol úspešne odstránený.',
+        ),
+    )
+
+    assert.ok(
+        await screen.findByRole('region', {
+            name: 'Dôkazy (1)',
+        }),
+    )
+
+    assert.equal(
+        sentReason,
+        'Nesprávne priradený dôkaz.',
+    )
+
+    assert.deepEqual(
+        adminBackend.promises[0].evidence.map(
+            evidence => evidence.id,
+        ),
+        [21],
+    )
+
+    assert.ok(
+        adminBackend.calls.includes(
+            'delete evidence 22',
+        ),
+    )
+})
+
+test('deleting evidence requires a reason and cancellation sends no request', async () => {
+    const { user, adminBackend } = openEvidence(
+        redaktor(),
+        [
+            promiseDetail({
+                evidence: [testEvidence()],
+            }),
+        ],
+    )
+
+    const dialog = await openDeleteDialog(user)
+
+    const reason = within(dialog).getByLabelText(
+        'Dôvod odstránenia',
+    )
+
+    const confirm = within(dialog).getByRole('button', {
+        name: 'Odstrániť dôkaz',
+    })
+
+    await user.type(reason, '   ')
+    await user.click(confirm)
+
+    assert.ok(
+        await within(dialog).findByText(
+            /Napíš dôvod odstránenia/,
+        ),
+    )
+
+    await user.clear(reason)
+    await user.type(reason, 'ab')
+    await user.click(confirm)
+
+    assert.ok(
+        within(dialog).getByText(
+            /Napíš dôvod odstránenia/,
+        ),
+    )
+
+    await user.click(
+        within(dialog).getByRole('button', {
+            name: 'Zrušiť',
+        }),
+    )
+
+    assert.equal(
+        adminBackend.calls.includes(
+            'delete evidence 21',
+        ),
+        false,
+    )
+
+    assert.equal(
+        adminBackend.promises[0].evidence.length,
+        1,
+    )
+})
+
+test('administrator can delete source evidence even with a published verdict', async () => {
+    const { user, adminBackend } = openEvidence(
+        admin({ totp_enabled: true }),
+        [
+            promiseDetail({
+                evidence: [
+                    testEvidence({
+                        role: 'zdroj',
+                    }),
+                ],
+                verdicts: [
+                    publishedTestVerdict(),
+                ],
+            }),
+        ],
+    )
+
+    const dialog = await openDeleteDialog(user)
+
+    await user.type(
+        within(dialog).getByLabelText(
+            'Dôvod odstránenia',
+        ),
+        'Nesprávny zdroj.',
+    )
+
+    await user.click(
+        within(dialog).getByRole('button', {
+            name: 'Odstrániť dôkaz',
+        }),
+    )
+
+    assert.ok(
+        await screen.findByRole('region', {
+            name: 'Dôkazy (0)',
+        }),
+    )
+
+    assert.equal(
+        adminBackend.promises[0].evidence.length,
+        0,
+    )
+})
+
+test('political scientist cannot delete evidence', async () => {
+    const { adminBackend } = openEvidence(
+        politolog(),
+        [
+            promiseDetail({
+                evidence: [testEvidence()],
+            }),
+        ],
+    )
+
+    const region = await screen.findByRole('region', {
+        name: 'Dôkazy (1)',
+    })
+
+    assert.equal(
+        within(region).queryByRole('button', {
+            name: /Odstrániť dôkaz/,
+        }),
+        null,
+    )
+
+    assert.equal(
+        adminBackend.calls.includes(
+            'delete evidence 21',
+        ),
+        false,
+    )
+})
+
+test('evidence supporting a published verdict is protected from deletion', async () => {
+    const { adminBackend } = openEvidence(
+        redaktor(),
+        [
+            promiseDetail({
+                evidence: [testEvidence()],
+                verdicts: [
+                    publishedTestVerdict(),
+                ],
+            }),
+        ],
+    )
+
+    const region = await screen.findByRole('region', {
+        name: 'Dôkazy (1)',
+    })
+
+    assert.ok(
+        within(region).getByText(
+            'Podklad publikovaného verdiktu sa nedá odstrániť.',
+        ),
+    )
+
+    assert.equal(
+        within(region).queryByRole('button', {
+            name: /Odstrániť dôkaz/,
+        }),
+        null,
+    )
+
+    assert.equal(
+        adminBackend.calls.includes(
+            'delete evidence 21',
+        ),
+        false,
+    )
+})
+
+test('a backend conflict prevents repeated deletion', async () => {
+    const { user, adminBackend } = openEvidence(
+        redaktor(),
+        [
+            promiseDetail({
+                evidence: [testEvidence()],
+            }),
+        ],
+    )
+
+    const dialog = await openDeleteDialog(user)
+
+    await user.type(
+        within(dialog).getByLabelText(
+            'Dôvod odstránenia',
+        ),
+        'Nesprávny dôkaz.',
+    )
+
+    adminBackend.failNext(
+        httpError(
+            409,
+            'Podklad publikovaného verdiktu sa nedá zmazať',
+        ),
+    )
+
+    const confirm = within(dialog).getByRole('button', {
+        name: 'Odstrániť dôkaz',
+    }) as HTMLButtonElement
+
+    await user.click(confirm)
+
+    assert.ok(
+        await within(dialog).findByText(
+            'Podklad publikovaného verdiktu sa nedá zmazať',
+        ),
+    )
+
+    assert.equal(confirm.disabled, true)
+
+    await user.click(confirm)
+
+    assert.equal(
+        adminBackend.calls.filter(
+            call => call === 'delete evidence 21',
+        ).length,
+        1,
+    )
+
+    await user.click(
+        within(dialog).getByRole('button', {
+            name: 'Skontrolovať dôkazy',
+        }),
+    )
+
+    assert.ok(
+        await screen.findByRole('region', {
+            name: 'Dôkazy (1)',
+        }),
+    )
+})
+
+test('an uncertain deletion response prevents an immediate retry', async () => {
+    const { user, adminBackend } = openEvidence(
+        redaktor(),
+        [
+            promiseDetail({
+                evidence: [testEvidence()],
+            }),
+        ],
+    )
+
+    const dialog = await openDeleteDialog(user)
+
+    await user.type(
+        within(dialog).getByLabelText(
+            'Dôvod odstránenia',
+        ),
+        'Duplicitný dôkaz.',
+    )
+
+    adminBackend.failNext(
+        httpError(503, 'Unavailable'),
+    )
+
+    const confirm = within(dialog).getByRole('button', {
+        name: 'Odstrániť dôkaz',
+    }) as HTMLButtonElement
+
+    await user.click(confirm)
+
+    assert.ok(
+        await within(dialog).findByText(
+            /Odstránenie sa nepodarilo potvrdiť/,
+        ),
+    )
+
+    assert.equal(confirm.disabled, true)
+
+    await user.click(confirm)
+
+    assert.equal(
+        adminBackend.calls.filter(
+            call => call === 'delete evidence 21',
+        ).length,
+        1,
+    )
+
+    assert.ok(
+        within(dialog).getByRole('button', {
+            name: 'Skontrolovať dôkazy',
+        }),
+    )
+})
+
+test('a missing evidence response offers refreshing the current list', async () => {
+    const { user, adminBackend } = openEvidence(
+        redaktor(),
+        [
+            promiseDetail({
+                evidence: [testEvidence()],
+            }),
+        ],
+    )
+
+    const dialog = await openDeleteDialog(user)
+
+    await user.type(
+        within(dialog).getByLabelText(
+            'Dôvod odstránenia',
+        ),
+        'Dôkaz už nie je aktuálny.',
+    )
+
+    adminBackend.failNext(
+        httpError(404, 'Dôkaz sa nenašiel'),
+    )
+
+    await user.click(
+        within(dialog).getByRole('button', {
+            name: 'Odstrániť dôkaz',
+        }),
+    )
+
+    assert.ok(
+        await within(dialog).findByText(
+            'Dôkaz sa nenašiel',
+        ),
+    )
+
+    assert.ok(
+        within(dialog).getByRole('button', {
+            name: 'Skontrolovať dôkazy',
         }),
     )
 })

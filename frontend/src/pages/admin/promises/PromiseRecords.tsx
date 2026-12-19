@@ -7,6 +7,7 @@ import { VerdictBadge } from '../../../components/ui/VerdictBadge'
 import { verdictStates } from '../../../constants/promiseStates'
 import { formatDateTime } from '../../../lib/dates'
 import { safeDocumentUrl } from '../documents/documentUtils'
+import type { ReactNode } from 'react'
 
 const evidenceRoles = { zdroj: 'Zdroj sľubu', podklad: 'Podklad verdiktu' } as const
 
@@ -56,32 +57,63 @@ function Empty({ children }: { children: string }) {
   return <p className="text-[15px] text-muted">{children}</p>
 }
 
-/** Evidence of a promise (read-only here; adding and removing comes with the evidence screens). */
-export function EvidenceList({ items }: { items: readonly EvidenceAdmin[] }) {
-  if (items.length === 0) return <Empty>Zatiaľ bez dôkazov.</Empty>
-  return (
-    <ul className="flex flex-col gap-4">
-      {items.map(item => (
-        <li key={item.id} className="rounded-2xl bg-paper p-4">
-          <p className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-muted">
-            {evidenceRoles[item.role]}
-            {item.page && <span>· strana {item.page}</span>}
-            {item.ai_generated && <AiNote />}
-          </p>
-          <p className="mt-1 text-[15px] font-semibold">
-            <DocumentLink document={item.document} />
-          </p>
-          {item.quote && <blockquote className="mt-2 border-l-2 border-brand/40 pl-3 text-[15px] italic">„{item.quote}“</blockquote>}
-          {item.vote && (
-            <p className="mt-2 text-sm text-muted">
-              Hlasovanie: {item.vote.faza} – {item.vote.vysledok}. Za strana {item.vote.strana_za} z {item.vote.clenov_strany}, spolu za {item.vote.celkom_za} z{' '}
-              {item.vote.pritomnych} prítomných.
-            </p>
-          )}
-        </li>
-      ))}
-    </ul>
-  )
+/** Evidence of a promise, with optional editorial actions. */
+export function EvidenceList({
+                                 items,
+                                 renderAction,
+                             }: {
+    items: readonly EvidenceAdmin[]
+    renderAction?: (item: EvidenceAdmin) => ReactNode
+}) {
+    if (items.length === 0) {
+        return <Empty>Zatiaľ bez dôkazov.</Empty>
+    }
+
+    return (
+        <ul className="flex flex-col gap-4">
+            {items.map(item => (
+                <li
+                    key={item.id}
+                    className="rounded-2xl bg-paper p-4"
+                >
+                    <p className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-muted">
+                        {evidenceRoles[item.role]}
+
+                        {item.page && (
+                            <span>
+                                · strana {item.page}
+                            </span>
+                        )}
+
+                        {item.ai_generated && <AiNote />}
+                    </p>
+
+                    <p className="mt-1 text-[15px] font-semibold">
+                        <DocumentLink
+                            document={item.document}
+                        />
+                    </p>
+
+                    {item.quote && (
+                        <blockquote className="mt-2 border-l-2 border-brand/40 pl-3 text-[15px] italic">
+                            „{item.quote}“
+                        </blockquote>
+                    )}
+
+                    {item.vote && (
+                        <p className="mt-2 text-sm text-muted">
+                            Hlasovanie: {item.vote.faza} – {item.vote.vysledok}.
+                            Za strana {item.vote.strana_za} z {item.vote.clenov_strany},
+                            spolu za {item.vote.celkom_za} z{' '}
+                            {item.vote.pritomnych} prítomných.
+                        </p>
+                    )}
+
+                    {renderAction?.(item)}
+                </li>
+            ))}
+        </ul>
+    )
 }
 
 /** Every verdict version, drafts included (newest first). */
