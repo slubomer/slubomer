@@ -143,10 +143,14 @@ export function toAdminPromiseQuery(filters: AdminPromiseFilters): AdminPromiseQ
 export async function loadAdminPromises(api: AdminApi, filters: AdminPromiseFilters, signal: AbortSignal): Promise<Page<PromiseAdminItem>> {
   const query = toAdminPromiseQuery(filters)
   const first = await api.listPromises(query, { signal })
-  if (filters.size !== 'all') return first
+  return filters.size === 'all' ? loadRemainingPages(first, page => api.listPromises({ ...query, page }, { signal })) : first
+}
+
+/** The whole list on one page: after `first`, loads page 2, 3 … until every row is there. */
+export async function loadRemainingPages<T>(first: Page<T>, loadPage: (page: number) => Promise<Page<T>>): Promise<Page<T>> {
   const items = [...first.items]
   for (let page = 2; items.length < first.total; page++) {
-    const next = await api.listPromises({ ...query, page }, { signal })
+    const next = await loadPage(page)
     if (next.items.length === 0) break // the list got shorter meanwhile
     items.push(...next.items)
   }

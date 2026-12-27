@@ -79,7 +79,8 @@ export function DataTable<T>({
                 key={column.key}
                 role="columnheader"
                 scope="col"
-                className={cx('px-5 py-4 text-sm font-semibold text-muted lg:first:pl-6 lg:last:pr-6', column.alignEnd && 'text-right', column.className)}
+                // A column name stays on one line ("Stav verdiktu"); the cells below may wrap.
+                className={cx('px-5 py-4 text-sm font-semibold whitespace-nowrap text-muted lg:first:pl-6 lg:last:pr-6', column.alignEnd && 'text-right', column.className)}
               >
                 {column.header}
               </th>

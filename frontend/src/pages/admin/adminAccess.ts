@@ -29,6 +29,15 @@ export function canCommentPromises(user: AuthUser): boolean {
   return canAccess(user, VERIFIER_ROLES)
 }
 
+/**
+ * May this user verify verdicts? Only the political scientist, not even the admin (the backend
+ * answers 403): otherwise the web would say "overený politológom" about a verdict no political
+ * scientist has seen.
+ */
+export function canVerifyVerdicts(user: AuthUser): boolean {
+  return user.role === 'overovatel'
+}
+
 /** May this user edit or delete this comment? Only its author, or an admin. */
 export function canChangeComment(user: AuthUser, comment: { author_id: number | null }): boolean {
   return user.role === 'admin' || (comment.author_id !== null && comment.author_id === user.id)
@@ -43,6 +52,7 @@ export const adminViewRoles: Record<Exclude<AdminView, 'login'>, readonly UserRo
   account: 'all',
   totp: 'all',
   promises: EDITORIAL_ROLES,
+  verdicts: EDITORIAL_ROLES,
   documents: EDITORIAL_ROLES,
   glossary: EDITORIAL_ROLES,
   audit: EDITORIAL_ROLES,

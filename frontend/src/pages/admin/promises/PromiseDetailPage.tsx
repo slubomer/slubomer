@@ -198,7 +198,7 @@ export function PromiseDetailPage({ id }: { id: number }) {
                   </div>
 
                   <div className="flex flex-col gap-4">
-                    <AdminCard title={`Dôkazy (${data.evidence.length})`}>
+                    <AdminCard title="Dôkazy" count={data.evidence.length}>
                       <EvidenceList items={data.evidence} />
                     </AdminCard>
                     <AdminCard title="Verdikty">

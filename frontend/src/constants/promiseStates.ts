@@ -10,9 +10,12 @@ export const promiseStates: Record<PromiseState, { label: string; tone: BadgeTon
 
 export const promiseStateList = (Object.keys(promiseStates) as PromiseState[]).map(key => ({ key, ...promiseStates[key] }))
 
-/** Review states of a verdict version (backend `VerdictState`). */
+/**
+ * Review states of a verdict version (backend `VerdictState`). "Návrh verdiktu", not just "Návrh":
+ * a promise has a draft state too, and an approved promise can have a draft verdict.
+ */
 export const verdictStates: Record<VerdictState, { label: string; tone: BadgeTone }> = {
-  navrh: { label: 'Návrh', tone: 'warning' },
+  navrh: { label: 'Návrh verdiktu', tone: 'warning' },
   vrateny: { label: 'Vrátený', tone: 'danger' },
   publikovany: { label: 'Zverejnený', tone: 'brand' },
   nahradeny: { label: 'Nahradený', tone: 'neutral' },
