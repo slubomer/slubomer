@@ -1,4 +1,4 @@
-import { BookOpenIcon, CircleStackIcon, ClockIcon, Cog6ToothIcon, DocumentTextIcon, Squares2X2Icon } from '@heroicons/react/20/solid'
+import { BookOpenIcon, CheckBadgeIcon, CircleStackIcon, ClockIcon, Cog6ToothIcon, DocumentTextIcon, Squares2X2Icon } from '@heroicons/react/20/solid'
 import type { AuthUser } from '../../api/auth'
 import type { HeroIcon } from '../../constants/verdicts'
 import type { AdminView } from '../../nav'
@@ -17,9 +17,10 @@ export type AdminSection = {
 /*
  * The main navigation of the admin area, in order (Figma: 03 REDAKCIA, 04 POLITOLÓG, 05 ADMIN).
  * Who sees what comes from `adminViewRoles` – the same groups the backend uses:
- * - redaktor and overovatel (political scientist): promises, documents, glossary, audit log
+ * - redaktor and overovatel (political scientist): promises, verdicts, documents, glossary, audit log
+ *   (only the political scientist verifies verdicts, the others see the list read-only)
  * - admin: everything, plus Správa systému (user accounts)
- * Sections the backend has no API for yet (Na overenie, Námietky, AI runs) are left out.
+ * Sections the backend has no API for yet (Námietky, AI runs) are left out.
  */
 export const adminSections: readonly AdminSection[] = [
   { view: 'home', label: 'Prehľad', description: 'Začiatok práce v redakcii.', icon: Squares2X2Icon, tone: 'bg-mint text-brand' },
@@ -29,6 +30,13 @@ export const adminSections: readonly AdminSection[] = [
     description: 'Návrhy z volebných programov, ich schválenie, dôkazy a komentáre politológov.',
     icon: DocumentTextIcon,
     tone: 'bg-sky-soft text-sky-ink',
+  },
+  {
+    view: 'verdicts',
+    label: 'Na overenie',
+    description: 'Verdikty od AI, ktoré politológ potvrdí alebo opraví.',
+    icon: CheckBadgeIcon,
+    tone: 'bg-mint text-brand',
   },
   { view: 'documents', label: 'Dokumenty', description: 'Volebné programy a ďalšie zdroje, z ktorých citujeme.', icon: CircleStackIcon, tone: 'bg-leaf-soft text-leaf-ink' },
   { view: 'glossary', label: 'Slovník pojmov', description: 'Pojmy, ktoré pomáhajú porozumieť sľubom.', icon: BookOpenIcon, tone: 'bg-sun-soft text-sun-ink' },
