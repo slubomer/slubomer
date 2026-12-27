@@ -3,15 +3,15 @@ import { StatePanel } from '../../../components/ui/StatePanel'
 import { navigate } from '../../../nav'
 import { adminPromisesListLocation } from './promiseRoutes'
 
-/** A promise id that does not exist (deleted, mistyped address). */
-export function PromiseNotFound() {
+/** A promise id that does not exist (deleted, mistyped address). The button leads back to the section's list. */
+export function PromiseNotFound({ listLabel = 'Na zoznam sľubov', listLocation = adminPromisesListLocation }: { listLabel?: string; listLocation?: () => string }) {
   return (
     <StatePanel
       icon={<DocumentMagnifyingGlassIcon />}
       iconTone="bg-sun-soft text-sun-ink"
       title="Sľub sa nenašiel"
       message="Adresa nevedie na žiadny sľub. Možno je preklep v čísle sľubu."
-      action={{ label: 'Na zoznam sľubov', onClick: () => navigate(adminPromisesListLocation()) }}
+      action={{ label: listLabel, onClick: () => navigate(listLocation()) }}
     />
   )
 }
