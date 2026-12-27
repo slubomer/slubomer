@@ -6,6 +6,8 @@ export type PaginationProps = {
   page: number
   totalPages: number
   onChange: (page: number) => void
+  /** ‹ and › right next to the page numbers, all centred (admin lists); by default they sit at the far edges. */
+  centered?: boolean
   className?: string
 }
 
@@ -13,10 +15,10 @@ const arrow =
   'flex size-11 items-center justify-center rounded-2xl bg-white text-ink ring-1 ring-line transition enabled:hover:ring-brand/40 enabled:active:scale-95 disabled:cursor-not-allowed disabled:opacity-35'
 
 /** Figma: Paginator on the Sľuby screen – ‹ 1 … 4 5 6 … 10 ›. */
-export function Pagination({ page, totalPages, onChange, className }: PaginationProps) {
+export function Pagination({ page, totalPages, onChange, centered = false, className }: PaginationProps) {
   if (totalPages <= 1) return null
   return (
-    <nav aria-label="Stránkovanie" className={cx('flex items-center justify-between gap-2', className)}>
+    <nav aria-label="Stránkovanie" className={cx('flex items-center gap-2', centered ? 'justify-center sm:gap-3' : 'justify-between', className)}>
       <button type="button" className={arrow} onClick={() => onChange(page - 1)} disabled={page <= 1} aria-label="Predchádzajúca strana">
         <ChevronLeftIcon className="size-5" />
       </button>

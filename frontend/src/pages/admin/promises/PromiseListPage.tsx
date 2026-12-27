@@ -183,7 +183,7 @@ export function PromiseListPage({ searchDelayMs = 300 }: { searchDelayMs?: numbe
                 stackOnMobile
                 busy={results.status === 'loading'}
               />
-              <Pagination page={Math.min(filters.page, pages)} totalPages={pages} onChange={goToPage} className="mt-6" />
+              <Pagination page={Math.min(filters.page, pages)} totalPages={pages} onChange={goToPage} centered className="mt-6" />
             </>
           )}
         </AdminResource>

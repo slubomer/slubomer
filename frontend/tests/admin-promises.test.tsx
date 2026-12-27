@@ -301,7 +301,7 @@ test('the detail shows the data and source; approving needs a quote, page and do
   const approve = screen.getByRole('button', { name: 'Schváliť' }) as HTMLButtonElement
   assert.equal(approve.disabled, true)
   assert.ok(screen.getByText('Pred schválením doplň: doslovná citácia, strana, dokument.'))
-  assert.ok(within(screen.getByRole('region', { name: 'Dôkazy (0)' })).getByText('Zatiaľ bez dôkazov.'))
+  assert.ok(within(screen.getByRole('region', { name: 'Dôkazy: 0' })).getByText('Zatiaľ bez dôkazov.'))
   assert.ok(await within(screen.getByRole('region', { name: 'História zmien' })).findByText('Zatiaľ bez zmien.'))
 })
 
