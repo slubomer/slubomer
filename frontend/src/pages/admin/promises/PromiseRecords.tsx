@@ -1,11 +1,10 @@
 import { ArrowTopRightOnSquareIcon, SparklesIcon } from '@heroicons/react/20/solid'
 import type { EvidenceAdmin, VerdictAdmin } from '../../../api/admin'
 import type { DocumentOut } from '../../../api/types'
-import { toVerdictKey } from '../../../api/verdicts'
 import { Badge } from '../../../components/ui/Badge'
-import { VerdictBadge } from '../../../components/ui/VerdictBadge'
 import { verdictStates } from '../../../constants/promiseStates'
 import { formatDateTime } from '../../../lib/dates'
+import { VerdictAuthorship, VerdictValueBadge } from '../verdicts/VerdictLabels'
 
 const evidenceRoles = { zdroj: 'Zdroj sľubu', podklad: 'Podklad verdiktu' } as const
 
@@ -62,26 +61,25 @@ export function EvidenceList({ items }: { items: readonly EvidenceAdmin[] }) {
   )
 }
 
-/** Every verdict version, drafts included (newest first). */
+/** Every verdict version, drafts included (newest first), with who stands behind each one. */
 export function VerdictList({ items }: { items: readonly VerdictAdmin[] }) {
   if (items.length === 0) return <Empty>Zatiaľ bez verdiktu.</Empty>
   return (
     <ol className="flex flex-col gap-4">
       {items.map(item => {
-        const key = toVerdictKey(item.value)
         const state = verdictStates[item.state]
         return (
           <li key={item.id} className="rounded-2xl bg-paper p-4">
             <div className="flex flex-wrap items-center gap-2">
-              {key ? <VerdictBadge verdict={key} size="sm" /> : <Badge tone="neutral">Nedostatok informácií</Badge>}
+              <VerdictValueBadge value={item.value} />
               <Badge tone={state.tone}>{state.label}</Badge>
-              <span className="text-[13px] text-muted">verzia {item.version}</span>
-              {item.ai_generated && <AiNote />}
+              <span className="ml-auto text-[13px] text-muted">verzia {item.version}</span>
             </div>
+            <VerdictAuthorship verdict={item} className="mt-2" />
             <p className="mt-2 text-[15px]">{item.explanation}</p>
             <p className="mt-2 text-[13px] text-muted">
               {formatDateTime(item.created_at)}
-              {item.confidence !== null && ` · istota AI ${Math.round(item.confidence * 100)} %`}
+              {item.published_at && ` · zverejnený ${formatDateTime(item.published_at)}`}
               {item.reviewer_role && ` · posúdil: ${item.reviewer_role}`}
             </p>
             {item.review_reason && (

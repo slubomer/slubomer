@@ -44,6 +44,7 @@
   --color-leaf-ink: #11704b;
   --color-sky-ink: #1f5fd1;
   --color-coral-ink: #b8321f;
+  --color-lilac-ink: #6d3fd4; /* text on lilac-soft (≥ 4.5:1; the lilac accent is 3.9:1) */
   --color-sun-ink: #b26a00; /* icons on sun-soft (≥ 3:1) */
   --color-sun-deep: #8a5a00; /* text on sun-soft (Figma glossary link, ≥ 4.5:1) */
 
