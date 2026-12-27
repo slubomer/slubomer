@@ -62,6 +62,8 @@ export type VerdictAdmin = {
   state: VerdictState
   confidence: number | null
   ai_generated: boolean
+  /** Verified by a political scientist ("overený politológom"); the text may still be the AI's. */
+  verified: boolean
   reviewer_role: string | null
   review_reason: string | null
   created_at: string
@@ -115,6 +117,43 @@ export type PromiseCreateInput = {
 /** `PromiseUpdate`: only the sent fields change. Changing a filled-in quote or page needs `reason`. */
 export type PromiseUpdateInput = Partial<PromiseCreateInput> & { reason?: string }
 
+
+// --- Verdict verification (schemas/verdict.py) ------------------------------------
+
+/** One row of `GET /admin/verdicts`: the current verdict (published or draft) of a promise. */
+export type VerdictQueueItem = {
+  id: number
+  version: number
+  value: ApiVerdictValue
+  explanation: string
+  state: VerdictState
+  confidence: number | null
+  ai_generated: boolean
+  verified: boolean
+  reviewer_role: string | null
+  published_at: string | null
+  promise: { id: number; slug: string; title: string; subject: SubjectOut }
+}
+
+/** `oldest` = oldest first, `confidence` = the least certain AI verdicts first. */
+export type VerdictQueueSort = 'oldest' | 'confidence'
+
+/** The states `GET /admin/verdicts` lists: only current verdicts. */
+export type CurrentVerdictState = Extract<VerdictState, 'publikovany' | 'navrh'>
+
+/** Query of `GET /admin/verdicts`. */
+export type AdminVerdictQuery = {
+  verified?: boolean
+  value?: ApiVerdictValue
+  state?: CurrentVerdictState
+  subject?: string
+  sort?: VerdictQueueSort
+  page?: number
+  page_size?: number
+}
+
+/** `VerifyRequest`: the reason is required; send `value` or `explanation` only to correct them. */
+export type VerifyVerdictInput = { reason: string; value?: ApiVerdictValue; explanation?: string }
 
 // --- Promise import (schemas/promise_import.py) ------------------
 
@@ -253,6 +292,16 @@ export function createAdminApi(client: ApiClient = createSessionClient()) {
      */
     latestChangeBy: (actorId: number, options?: CallOptions) =>
       client.get<Page<AuditEntry>>('/admin/audit', { ...options, query: { actor_id: actorId, page_size: 1 } }),
+
+    /** `GET /admin/verdicts` – current verdicts for the political scientist. Editor and political scientist. */
+    listVerdicts: (query: AdminVerdictQuery, options?: CallOptions) => client.get<Page<VerdictQueueItem>>('/admin/verdicts', { ...options, query }),
+
+    /**
+     * `POST /admin/verdicts/{id}/verify` – a new published version "overený politológom". Political scientist
+     * only (an admin gets 403). 409 for an old version, or one already verified without a change; 422 without
+     * evidence from a published document (except `nesplnene`).
+     */
+    verifyVerdict: (id: number, input: VerifyVerdictInput) => client.post<PromiseAdminDetail>(`/admin/verdicts/${id}/verify`, input),
 
     /** `GET /admin/documents` – sources to quote from, newest first. */
     listDocuments: (options?: CallOptions) => client.get<DocumentOut[]>('/admin/documents', options),

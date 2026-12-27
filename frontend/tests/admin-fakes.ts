@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict'
 import { waitFor } from '@testing-library/react'
-import type { AdminApi, AuditEntry, CategoryAdmin, PromiseAdminDetail, PromiseAdminItem, PromiseUpdateInput, TeamMember } from '../src/api/admin.ts'
+import type { AdminApi, AuditEntry, CategoryAdmin, EvidenceAdmin, PromiseAdminDetail, PromiseAdminItem, PromiseUpdateInput, TeamMember, VerdictAdmin, VerdictQueueItem } from '../src/api/admin.ts'
 import { authDetails, type AuthApi, type AuthUser } from '../src/api/auth.ts'
 import { ApiError, httpErrorMessage } from '../src/api/errors.ts'
 import type { DocumentOut, SubjectWithCount } from '../src/api/types.ts'
@@ -180,6 +180,73 @@ export function samplePromises(): PromiseAdminDetail[] {
       quote: 'Každý úkon vybavíte cez internet.',
       page: 4,
       document: documents[1],
+    }),
+  ]
+}
+
+/** A verdict version as the admin detail returns it: by default a published AI verdict nobody verified yet. */
+export function verdict(extra: Partial<VerdictAdmin> = {}): VerdictAdmin {
+  return {
+    id: 100,
+    version: 1,
+    value: 'splnene',
+    explanation: 'Zákon prijali a platí.',
+    state: 'publikovany',
+    confidence: 0.8,
+    ai_generated: true,
+    verified: false,
+    reviewer_role: null,
+    review_reason: null,
+    created_at: '2026-12-01T09:00:00Z',
+    published_at: '2026-12-01T09:00:00Z',
+    ...extra,
+  }
+}
+
+const lawEvidence: EvidenceAdmin = {
+  id: 500,
+  role: 'podklad',
+  page: null,
+  quote: null,
+  vote: null,
+  ai_generated: true,
+  document: { id: 20, kind: 'zakon', title: 'Zákon č. 123/2026 Z. z.', url: 'https://example.sk/zakon', published_at: '2026-03-01' },
+}
+
+/**
+ * Promises with verdicts for the verification screens:
+ * 1 an approved promise with a published AI verdict and evidence from a law (can be verified),
+ * 2 a draft promise whose AI verdict is a draft without evidence (can't be verified as it is),
+ * 3 an approved promise whose verdict a political scientist already verified, plus a newer AI draft.
+ */
+export function verdictPromises(): PromiseAdminDetail[] {
+  return [
+    promiseDetail({
+      id: 1,
+      state: 'schvaleny',
+      quote: 'Zachováme nemocnicu v každom okrese.',
+      page: 7,
+      document: documents[0],
+      evidence: [lawEvidence],
+      verdicts: [verdict({ id: 101, confidence: 0.55 }), verdict({ id: 100, version: 0, state: 'nahradeny', value: 'nesplnene', explanation: 'Zatiaľ nič.' })],
+    }),
+    promiseDetail({
+      id: 2,
+      slug: 'nizsie-dane',
+      title: 'Nižšie dane pre živnostníkov',
+      verdicts: [verdict({ id: 201, value: 'nedostatok_informacii', state: 'navrh', published_at: null, confidence: 0.3, explanation: 'Nenašli sa údaje.' })],
+    }),
+    promiseDetail({
+      id: 3,
+      slug: 'digitalny-urad',
+      title: 'Digitálny úrad',
+      state: 'schvaleny',
+      subject: { slug: 'ps', name: 'Progresívne Slovensko', short_name: 'PS' },
+      evidence: [{ ...lawEvidence, id: 501 }],
+      verdicts: [
+        verdict({ id: 302, version: 3, value: 'ciastocne', state: 'navrh', published_at: null, confidence: 0.9, explanation: 'Časť služieb je online.' }),
+        verdict({ id: 301, version: 2, verified: true, ai_generated: false, confidence: null, reviewer_role: 'politológ', review_reason: 'Overené v zbierke zákonov.' }),
+      ],
     }),
   ]
 }
@@ -420,6 +487,74 @@ export function fakeAdminApi(backend: FakeBackend, team: TeamMember[] = [], prom
         ? [{ id: 1000 + actorId, actor: { id: person.id, name: person.name }, action: 'create', entity: 'promise_comment', entity_id: 1, before: null, after: {}, reason: null, created_at: '2026-12-01T10:00:00Z' }]
         : []
       return { items, total: items.length, page: 1, page_size: 1 }
+    },
+    // Like verdict_service.queue: the current verdicts (published or draft) with the filters and the sort order.
+    listVerdicts: async query => {
+      allow(`verdicts?${new URLSearchParams(Object.entries(query).filter(([, value]) => value !== undefined).map(([key, value]) => [key, String(value)])).toString()}`, editorial)
+      const rows = promises.flatMap(promise =>
+        promise.verdicts
+          .filter(item => item.state === 'publikovany' || item.state === 'navrh')
+          .map((item): VerdictQueueItem => ({
+            id: item.id,
+            version: item.version,
+            value: item.value,
+            explanation: item.explanation,
+            state: item.state,
+            confidence: item.confidence,
+            ai_generated: item.ai_generated,
+            verified: item.verified,
+            reviewer_role: item.reviewer_role,
+            published_at: item.published_at,
+            promise: { id: promise.id, slug: promise.slug, title: promise.title, subject: promise.subject },
+          })),
+      )
+      const found = rows
+        .filter(
+          row =>
+            (query.verified === undefined || row.verified === query.verified) &&
+            (!query.value || row.value === query.value) &&
+            (!query.state || row.state === query.state) &&
+            (!query.subject || row.promise.subject.slug === query.subject),
+        )
+        .sort((a, b) => (query.sort === 'confidence' ? (a.confidence ?? 2) - (b.confidence ?? 2) : 0) || a.id - b.id)
+      const page = query.page ?? 1
+      const size = query.page_size ?? 50
+      return { items: found.slice((page - 1) * size, page * size), total: found.length, page, page_size: size }
+    },
+    // Like verdict_service.verify, with its Slovak texts.
+    verifyVerdict: async (id, input) => {
+      allow(`verify ${id}`, verifier)
+      if (backend.account.role !== 'overovatel') throw httpError(403, 'Overiť verdikt môže len politológ (overovateľ)')
+      if (input.reason.trim().length < 3) throw invalid('reason')
+      const promise = promises.find(item => item.verdicts.some(version => version.id === id))
+      const current = promise?.verdicts.find(version => version.id === id)
+      if (!promise || !current) throw httpError(404, 'Verdikt sa nenašiel')
+      if (current.state !== 'publikovany' && current.state !== 'navrh') throw httpError(409, 'Overiť sa dá len aktuálny verdikt (publikovaný alebo návrh)')
+      const value = input.value ?? current.value
+      const explanation = input.explanation ?? current.explanation
+      const changed = value !== current.value || explanation !== current.explanation
+      if (current.verified && !changed) throw httpError(409, 'Verdikt už je overený politológom')
+      const supporting = promise.evidence.filter(item => item.role === 'podklad')
+      if (value === 'nedostatok_informacii') throw httpError(422, `Hodnota '${value}' sa nikdy nepublikuje`)
+      if (value !== 'nesplnene' && supporting.length === 0) throw httpError(422, 'Verdikt potrebuje aspoň jeden dôkaz')
+      if (value !== 'nesplnene' && !supporting.some(item => item.document.kind !== 'web'))
+        throw httpError(422, 'Overenie potrebuje dôkaz z publikovaného dokumentu (zákon, uznesenie, zmluva, hlasovanie); článok z médií nestačí')
+      for (const version of promise.verdicts) if (version.state === 'publikovany' || version.state === 'navrh') version.state = 'nahradeny'
+      promise.verdicts.unshift({
+        id: Math.max(...promises.flatMap(item => item.verdicts.map(version => version.id))) + 1,
+        version: Math.max(...promise.verdicts.map(version => version.version)) + 1,
+        value,
+        explanation,
+        state: 'publikovany',
+        confidence: changed ? null : current.confidence,
+        ai_generated: current.ai_generated && !changed,
+        verified: true,
+        reviewer_role: 'politológ',
+        review_reason: input.reason.trim(),
+        created_at: '2026-12-12T13:00:00Z',
+        published_at: '2026-12-12T13:00:00Z',
+      })
+      return structuredClone(promise)
     },
     listDocuments: async () => {
       allow('documents', editorial)
