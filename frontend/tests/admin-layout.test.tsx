@@ -41,6 +41,7 @@ afterEach(cleanup)
 test('admin section routes and who may open them', () => {
   assert.equal(adminView('#/admin/sluby'), 'promises')
   assert.equal(adminView('#/admin/dokumenty'), 'documents')
+  assert.equal(adminView('#/admin/kategorie'), 'categories')
   assert.equal(adminView('#/admin/slovnik'), 'glossary')
   assert.equal(adminView('#/admin/audit'), 'audit')
   assert.equal(adminView('#/admin/sprava'), 'system')
@@ -51,7 +52,7 @@ test('admin section routes and who may open them', () => {
   assert.equal(adminHref('login', 'system'), '#/admin/prihlasenie?spat=system')
 
   // The same groups as the backend: editorial data for redaktor and overovatel, users for the admin.
-  for (const view of ['promises', 'verdicts', 'documents', 'glossary', 'audit'] as const) {
+  for (const view of ['promises', 'verdicts', 'documents', 'categories', 'glossary', 'audit'] as const) {
     assert.equal(canAccess(politolog(), adminViewRoles[view]), true, view)
     assert.equal(canAccess(redaktor(), adminViewRoles[view]), true, view)
   }
@@ -69,11 +70,11 @@ test('Slovak plural of accounts', () => {
 test('each account type sees only its sections in the navigation and the quick links', async () => {
   openAs(politolog({ totp_enabled: true }), '#/admin')
   await screen.findByRole('heading', { level: 1, name: 'Vitaj, Jana' })
-  const editorial = ['Prehľad', 'Sľuby', 'Na overenie', 'Dokumenty', 'Slovník pojmov', 'Auditná stopa']
+  const editorial = ['Prehľad', 'Sľuby', 'Na overenie', 'Dokumenty', 'Kategórie', 'Slovník pojmov', 'Auditná stopa']
   assert.deepEqual(navLinks(), editorial)
   assert.equal(screen.getByRole('link', { name: 'Prehľad' }).getAttribute('aria-current'), 'page')
   const quickLinks = within(screen.getByRole('main')).getAllByRole('link').map(link => link.querySelector('.font-bold')?.textContent)
-  assert.deepEqual(quickLinks, ['Sľuby', 'Na overenie', 'Dokumenty', 'Slovník pojmov', 'Auditná stopa', 'Môj účet'])
+  assert.deepEqual(quickLinks, ['Sľuby', 'Na overenie', 'Dokumenty', 'Kategórie', 'Slovník pojmov', 'Auditná stopa', 'Môj účet'])
   assert.ok(screen.getByRole('link', { name: 'Môj účet: Jana, Politológ' }), 'The account in the sidebar')
 
   cleanup()

@@ -93,7 +93,7 @@ export function listLocation(): string {
 /*
  * Editorial admin area (`#/admin/…`). Not in the public navigation: the team opens it directly.
  */
-export type AdminView = 'home' | 'login' | 'account' | 'totp' | 'promises' | 'verdicts' | 'documents' | 'glossary' | 'audit' | 'system'
+export type AdminView = 'home' | 'login' | 'account' | 'totp' | 'promises' | 'verdicts' | 'documents' | 'categories' | 'glossary' | 'audit' | 'system'
 
 const adminPaths: Record<AdminView, string> = {
   home: '/admin',
@@ -103,6 +103,7 @@ const adminPaths: Record<AdminView, string> = {
   promises: '/admin/sluby',
   verdicts: '/admin/overovanie',
   documents: '/admin/dokumenty',
+  categories: '/admin/kategorie',
   glossary: '/admin/slovnik',
   audit: '/admin/audit',
   system: '/admin/sprava',

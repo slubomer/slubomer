@@ -9,6 +9,8 @@ import { adminView, navigate, type AdminView } from '../../nav'
 import { AccountPage } from './AccountPage'
 import { adminRedirect, adminViewRoles, canAccess } from './adminAccess'
 import { AdminApiContext } from './adminApiContext'
+import { CategoriesSection } from './categories/CategoriesSection'
+import { GlossarySection } from './glossary/GlossarySection'
 import { AdminHomePage } from './AdminHomePage'
 import { AdminLayout } from './AdminLayout'
 import { AdminLoginPage } from './AdminLoginPage'
@@ -86,8 +88,11 @@ function RequireAccess({ view }: { view: Exclude<AdminView, 'login'> }) {
       return <PromisesSection />
     case 'verdicts':
       return <VerdictsSection />
-    case 'documents':
+    case 'categories':
+      return <CategoriesSection />
     case 'glossary':
+      return <GlossarySection />
+    case 'documents':
     case 'audit':
       return <SectionPage view={view} />
     case 'home':
