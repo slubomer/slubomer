@@ -79,6 +79,22 @@ export function promisesRoute(hash: string): PromisesRoute {
   return sub === 'namietka' ? { view: 'feedback', slug: decoded } : { view: 'detail', slug: decoded }
 }
 
+/** Link to one term of the public glossary: `#/slovnik/<slug>` opens the list with its explanation. */
+export function glossaryTermHref(slug: string): string {
+  return `${pageHref('glossary')}/${encodeURIComponent(slug)}`
+}
+
+/** The term a `#/slovnik/<slug>` hash opens, or null for the list (and for anything deeper or broken). */
+export function glossarySlugFromHash(hash: string): string | null {
+  const [, section, slug, ...rest] = hashPath(hash).split('/')
+  if (section !== 'slovnik' || !slug || rest.length > 0) return null
+  try {
+    return decodeURIComponent(slug)
+  } catch {
+    return null
+  }
+}
+
 // The last list URL (with its filters), so "Späť" from a detail returns to the same list.
 let lastListHref: string | null = null
 

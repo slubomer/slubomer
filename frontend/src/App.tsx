@@ -2,6 +2,7 @@ import { lazy, Suspense, useSyncExternalStore } from 'react'
 import { Layout } from './components/Layout'
 import { PageHeader } from './components/ui/PageHeader'
 import { isAdminHash, pageFromHash, pageLabel, type Page } from './nav'
+import { GlossaryPage } from './pages/GlossaryPage'
 import { HomePage } from './pages/HomePage'
 import { HowItWorksPage } from './pages/HowItWorksPage'
 import { PromisesRoutes } from './pages/PromisesRoutes'
@@ -31,6 +32,8 @@ export function PageView({ page }: { page: Page }) {
                 <PromisesRoutes />
             ) : page === 'how' ? (
                 <HowItWorksPage />
+            ) : page === 'glossary' ? (
+                <GlossaryPage />
             ) : (
                 <>
                     <PageHeader title={pageLabel(page)} />
