@@ -57,3 +57,9 @@ test('footer links to methodology and open data', () => {
   assert.match(html, /href="#\/ako-to-funguje"/)
   assert.match(html, /href="#\/otvorene-data" aria-current="page"/)
 })
+
+test('every page carries the copyright with the current year', () => {
+  const html = renderToStaticMarkup(<PageView page="glossary" />)
+  const notice = `© ${new Date().getFullYear()} Sľubomer. Všetky práva vyhradené.`
+  assert.equal(html.split(notice).length - 1, 2, 'once in the desktop footer, once at the end of the page on phones')
+})
