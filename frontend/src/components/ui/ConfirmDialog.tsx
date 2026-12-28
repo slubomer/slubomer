@@ -10,6 +10,8 @@ export type ConfirmDialogProps = {
   /** What will happen, in one or two sentences. */
   message: ReactNode
   confirmLabel: string
+  /** `danger`: a red confirm button, for deleting something. */
+  confirmVariant?: 'primary' | 'danger'
   cancelLabel?: string
   /** Called on confirm (also on Enter in a field); the dialog stays open while `busy`. */
   onConfirm: () => void
@@ -25,7 +27,7 @@ export type ConfirmDialogProps = {
  * a dialog centred on every screen over a full-screen blurred backdrop. Focus starts on a field marked
  * `data-autofocus`, otherwise on "Zrušiť" – never on the action itself.
  */
-export function ConfirmDialog({ open, onClose, title, message, confirmLabel, cancelLabel = 'Zrušiť', onConfirm, busy = false, error, children }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, onClose, title, message, confirmLabel, confirmVariant = 'primary', cancelLabel = 'Zrušiť', onConfirm, busy = false, error, children }: ConfirmDialogProps) {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (!busy) onConfirm()
@@ -44,7 +46,7 @@ export function ConfirmDialog({ open, onClose, title, message, confirmLabel, can
           <Button variant="outline" size="sm" onClick={onClose} disabled={busy} data-autofocus>
             {cancelLabel}
           </Button>
-          <Button type="submit" size="sm" loading={busy}>
+          <Button type="submit" size="sm" variant={confirmVariant} loading={busy}>
             {confirmLabel}
           </Button>
         </div>

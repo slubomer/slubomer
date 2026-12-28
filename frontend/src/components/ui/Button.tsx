@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { cx } from '../../lib/cx'
 import { Spinner } from './Spinner'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'inverse'
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'inverse' | 'danger'
 export type ButtonSize = 'sm' | 'md'
 
 export type ButtonProps = Omit<ComponentProps<'button'>, 'children'> & {
@@ -24,6 +24,8 @@ const variants: Record<ButtonVariant, string> = {
   outline: 'bg-white text-ink ring-1 ring-line',
   ghost: 'text-brand underline-offset-4',
   inverse: 'bg-white text-brand',
+  /** Deleting something for good (white on coral-ink, ≥ 4.5:1). */
+  danger: 'bg-coral-ink text-white',
 }
 
 // Hover = the border effect used across the app (filter chips, cards): a soft brand ring.
@@ -34,6 +36,7 @@ const buttonHover: Record<ButtonVariant, string> = {
   outline: 'enabled:hover:ring-brand/40',
   ghost: 'enabled:hover:underline',
   inverse: 'enabled:hover:ring-2 enabled:hover:ring-white/50',
+  danger: 'enabled:hover:ring-2 enabled:hover:ring-coral/50',
 }
 
 const linkHover: Record<ButtonVariant, string> = {
@@ -42,6 +45,7 @@ const linkHover: Record<ButtonVariant, string> = {
   outline: 'hover:ring-brand/40',
   ghost: 'hover:underline',
   inverse: 'hover:ring-2 hover:ring-white/50',
+  danger: 'hover:ring-2 hover:ring-coral/50',
 }
 
 const sizes: Record<ButtonSize, string> = {
