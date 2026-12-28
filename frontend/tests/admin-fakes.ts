@@ -4,7 +4,19 @@
  */
 import assert from 'node:assert/strict'
 import { waitFor } from '@testing-library/react'
-import type { AdminApi, AuditEntry, CategoryAdmin, EvidenceAdmin, PromiseAdminDetail, PromiseAdminItem, PromiseUpdateInput, TeamMember, VerdictAdmin, VerdictQueueItem } from '../src/api/admin.ts'
+import type {
+  AdminApi,
+  AuditEntry,
+  CategoryAdmin,
+  EvidenceAdmin,
+  GlossaryTermAdmin,
+  PromiseAdminDetail,
+  PromiseAdminItem,
+  PromiseUpdateInput,
+  TeamMember,
+  VerdictAdmin,
+  VerdictQueueItem,
+} from '../src/api/admin.ts'
 import { authDetails, type AuthApi, type AuthUser } from '../src/api/auth.ts'
 import { ApiError, httpErrorMessage } from '../src/api/errors.ts'
 import type { DocumentOut, SubjectWithCount } from '../src/api/types.ts'
@@ -123,6 +135,44 @@ export const categories: CategoryAdmin[] = [
   { id: 1, slug: 'zdravotnictvo', label: 'Zdravotníctvo', tagline: 'Nemocnice a lekári' },
   { id: 2, slug: 'dane', label: 'Dane', tagline: 'Dane a odvody' },
 ]
+
+/** Glossary terms: one with stems, an abbreviation (no stems) and one with every field. */
+export function sampleGlossary(): GlossaryTermAdmin[] {
+  return [
+    {
+      id: 1,
+      slug: 'dlhova-brzda',
+      name: 'Dlhová brzda',
+      short: 'Zákon, ktorý obmedzuje, koľko si štát môže požičať.',
+      long: null,
+      example: null,
+      wiki_url: null,
+      source_name: null,
+      stems: ['dlhov\\p{L}*\\s+brzd'],
+    },
+    { id: 2, slug: 'dph', name: 'DPH', short: 'Daň z pridanej hodnoty, ktorú platíme pri nákupe.', long: null, example: null, wiki_url: null, source_name: null, stems: [] },
+    {
+      id: 3,
+      slug: 'statny-rozpocet',
+      name: 'Štátny rozpočet',
+      short: 'Plán príjmov a výdavkov štátu na jeden rok.',
+      long: 'Schvaľuje ho parlament ako zákon.',
+      example: 'Rozpočet na rok 2027 počíta so schodkom.',
+      wiki_url: 'https://sk.wikipedia.org/wiki/%C5%A0t%C3%A1tny_rozpo%C4%8Det',
+      source_name: 'Wikipédia: Štátny rozpočet',
+      stems: ['rozpoč'],
+    },
+  ]
+}
+
+/** Close enough to app.core.text.slugify for the fakes: no diacritics, lower case, words joined by "-". */
+const slugify = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
 
 export const documents: DocumentOut[] = [
   { id: 10, kind: 'program', title: 'Volebný program SMER-SD 2023', url: 'https://example.sk/smer.pdf', published_at: '2023-08-01' },
@@ -272,8 +322,16 @@ const invalid = (field: string) => new ApiError('Údaje nie sú platné.', { kin
  * promise_admin_service.py with their Slovak texts. `calls` lists the requests, `failNext` makes
  * the next call fail, `promises` and `audit` are the "database".
  */
-export function fakeAdminApi(backend: FakeBackend, team: TeamMember[] = [], promises: PromiseAdminDetail[] = samplePromises()) {
+export function fakeAdminApi(
+  backend: FakeBackend,
+  team: TeamMember[] = [],
+  promises: PromiseAdminDetail[] = samplePromises(),
+  glossary: GlossaryTermAdmin[] = sampleGlossary(),
+) {
   const calls: string[] = []
+  /** Copies, so a test that adds or renames one doesn't change the next test's data. */
+  const categoryRows: CategoryAdmin[] = categories.map(category => ({ ...category }))
+  const bySkName = <T,>(rows: T[], name: (row: T) => string) => [...rows].sort((a, b) => name(a).localeCompare(name(b), 'sk'))
   const failures: ApiError[] = []
   const audit: AuditEntry[] = []
   /** Passwords set by the admin, and the accounts whose sessions were ended (by id). */
@@ -562,7 +620,52 @@ export function fakeAdminApi(backend: FakeBackend, team: TeamMember[] = [], prom
     },
     listCategories: async () => {
       allow('categories', editorial)
-      return categories
+      return bySkName(categoryRows, category => category.label)
+    },
+    // catalog_service.create_category / update_category
+    createCategory: async input => {
+      allow('create-category', editor)
+      const slug = slugify(input.label)
+      if (categoryRows.some(category => category.slug === slug)) throw httpError(409, `Kategória '${slug}' už existuje`)
+      const category: CategoryAdmin = { id: Math.max(0, ...categoryRows.map(item => item.id)) + 1, slug, label: input.label.trim(), tagline: input.tagline }
+      categoryRows.push(category)
+      return category
+    },
+    updateCategory: async (id, input) => {
+      allow(`update-category:${id}`, editor)
+      const category = categoryRows.find(item => item.id === id)
+      if (!category) throw httpError(404, 'Kategória sa nenašla')
+      if ('label' in input && !input.label) throw invalid('label')
+      Object.assign(category, input)
+      return { ...category }
+    },
+    // glossary_service: the whole editorial team may change the glossary
+    listGlossaryTerms: async () => {
+      allow('glossary', editorial)
+      return bySkName(glossary, term => term.name)
+    },
+    createGlossaryTerm: async input => {
+      allow('create-term', editorial)
+      const slug = slugify(input.name)
+      if (glossary.some(term => term.slug === slug)) throw httpError(409, `Pojem '${slug}' už v slovníku je`)
+      const term: GlossaryTermAdmin = { id: Math.max(0, ...glossary.map(item => item.id)) + 1, slug, ...input }
+      glossary.push(term)
+      return term
+    },
+    updateGlossaryTerm: async (id, input) => {
+      allow(`update-term:${id}`, editorial)
+      const term = glossary.find(item => item.id === id)
+      if (!term) throw httpError(404, 'Pojem sa nenašiel')
+      for (const field of ['name', 'short', 'stems'] as const) if (field in input && input[field] == null) throw httpError(422, `Pole '${field}' nemôže byť prázdne`)
+      Object.assign(term, input)
+      return { ...term }
+    },
+    deleteGlossaryTerm: async (id, reason) => {
+      allow(`delete-term:${id}`, editorial)
+      if (reason.length < 3 || reason.length > 1000) throw invalid('reason')
+      const index = glossary.findIndex(item => item.id === id)
+      if (index < 0) throw httpError(404, 'Pojem sa nenašiel')
+      glossary.splice(index, 1)
     },
     // Public in the backend; it still goes through `calls` and `failNext`.
     listSubjects: async () => {
@@ -572,5 +675,5 @@ export function fakeAdminApi(backend: FakeBackend, team: TeamMember[] = [], prom
       return subjects
     },
   }
-  return { api, calls, audit, promises, team, passwords, loggedOut, failNext: (error: ApiError) => failures.push(error) }
+  return { api, calls, audit, promises, team, passwords, loggedOut, categories: categoryRows, glossary, failNext: (error: ApiError) => failures.push(error) }
 }

@@ -7,7 +7,7 @@
  */
 import type { AuthUser, UserRole } from './auth'
 import { createSessionClient, type ApiClient, type RequestOptions } from './client'
-import type { ApiVerdictValue, CategoryOut, DocumentOut, EvidenceRole, Page, PromiseType, SubjectOut, SubjectWithCount, VoteOut } from './types'
+import type { ApiVerdictValue, CategoryOut, DocumentOut, EvidenceRole, GlossaryTermOut, Page, PromiseType, SubjectOut, SubjectWithCount, VoteOut } from './types'
 
 type CallOptions = Pick<RequestOptions, 'signal' | 'timeoutMs'>
 
@@ -216,6 +216,28 @@ export type PromiseImportResult = {
 /** `CategoryAdminOut` (`GET /admin/categories`). */
 export type CategoryAdmin = CategoryOut & { id: number }
 
+/** `CategoryCreate` / `CategoryUpdate`: the slug comes from the first name and never changes. */
+export type CategoryInput = { label: string; tagline: string | null }
+
+// --- Glossary (schemas/admin.py) -------------------------------------------------
+
+/** `GlossaryTermAdminOut` (`GET /admin/glossary`). */
+export type GlossaryTermAdmin = GlossaryTermOut & { id: number }
+
+/**
+ * `GlossaryTermCreate` / `GlossaryTermUpdate`. `stems` are regex sources the public promise page
+ * uses to highlight the term (see `glossaryStems.ts`); empty = only the exact name (abbreviations).
+ */
+export type GlossaryTermInput = {
+  name: string
+  short: string
+  long: string | null
+  example: string | null
+  wiki_url: string | null
+  source_name: string | null
+  stems: string[]
+}
+
 // --- Audit log (schemas/audit.py) -------------------------------------------------
 
 export type AuditEntry = {
@@ -306,8 +328,26 @@ export function createAdminApi(client: ApiClient = createSessionClient()) {
     /** `GET /admin/documents` – sources to quote from, newest first. */
     listDocuments: (options?: CallOptions) => client.get<DocumentOut[]>('/admin/documents', options),
 
-    /** `GET /admin/categories`. */
+    /** `GET /admin/categories` – sorted by name. Editor and political scientist. */
     listCategories: (options?: CallOptions) => client.get<CategoryAdmin[]>('/admin/categories', options),
+
+    /** `POST /admin/categories` – editor only. 409 when a category with the same slug exists. */
+    createCategory: (input: CategoryInput) => client.post<CategoryAdmin>('/admin/categories', input),
+
+    /** `PATCH /admin/categories/{id}` – name and description; the slug stays. Editor only. (Categories can't be deleted.) */
+    updateCategory: (id: number, input: Partial<CategoryInput>) => client.patch<CategoryAdmin>(`/admin/categories/${id}`, input),
+
+    /** `GET /admin/glossary` – every term, alphabetical. The whole editorial team. */
+    listGlossaryTerms: (options?: CallOptions) => client.get<GlossaryTermAdmin[]>('/admin/glossary', options),
+
+    /** `POST /admin/glossary` – editor and political scientist. 409 when a term with the same slug exists. */
+    createGlossaryTerm: (input: GlossaryTermInput) => client.post<GlossaryTermAdmin>('/admin/glossary', input),
+
+    /** `PATCH /admin/glossary/{id}` – only the sent fields; the slug stays, so links keep working. */
+    updateGlossaryTerm: (id: number, input: Partial<GlossaryTermInput>) => client.patch<GlossaryTermAdmin>(`/admin/glossary/${id}`, input),
+
+    /** `DELETE /admin/glossary/{id}?reason=…` – the reason (3–1000 characters) and the whole term go to the audit log. */
+    deleteGlossaryTerm: (id: number, reason: string) => client.delete<void>(`/admin/glossary/${id}`, { query: { reason } }),
 
     /** `GET /subjects` (public) – the political subjects. */
     listSubjects: (options?: CallOptions) => client.get<SubjectWithCount[]>('/subjects', options),

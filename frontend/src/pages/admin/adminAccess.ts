@@ -38,6 +38,16 @@ export function canVerifyVerdicts(user: AuthUser): boolean {
   return user.role === 'overovatel'
 }
 
+/** May this user add and rename categories? Only the editor (the political scientist only reads them). */
+export function canEditCategories(user: AuthUser): boolean {
+  return canAccess(user, EDITOR_ROLES)
+}
+
+/** May this user add, edit and delete glossary terms? The whole editorial team (`EditorialUser` in admin_catalog.py). */
+export function canEditGlossary(user: AuthUser): boolean {
+  return canAccess(user, EDITORIAL_ROLES)
+}
+
 /** May this user edit or delete this comment? Only its author, or an admin. */
 export function canChangeComment(user: AuthUser, comment: { author_id: number | null }): boolean {
   return user.role === 'admin' || (comment.author_id !== null && comment.author_id === user.id)
@@ -54,6 +64,7 @@ export const adminViewRoles: Record<Exclude<AdminView, 'login'>, readonly UserRo
   promises: EDITORIAL_ROLES,
   verdicts: EDITORIAL_ROLES,
   documents: EDITORIAL_ROLES,
+  categories: EDITORIAL_ROLES,
   glossary: EDITORIAL_ROLES,
   audit: EDITORIAL_ROLES,
   system: [],

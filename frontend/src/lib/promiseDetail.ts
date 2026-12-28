@@ -23,6 +23,20 @@ export function formatDate(value: string | null | undefined): string {
 const escapeRegExp = (text: string) => text.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&')
 
 /**
+ * The pattern that finds a glossary term in a text (see `termsInTexts`), or null when its stems
+ * are broken – a broken stem from the API must not break the page.
+ */
+export function termPattern(term: Pick<GlossaryTermOut, 'name' | 'stems'>): RegExp | null {
+  try {
+    return term.stems.length > 0
+      ? new RegExp(`(?<!\\p{L})(?:${term.stems.join('|')})\\p{L}*`, 'iu')
+      : new RegExp(`(?<![\\p{L}\\d])${escapeRegExp(term.name.replace(/\s*\(.*?\)/g, ''))}(?![\\p{L}\\d])`, 'u')
+  } catch {
+    return null
+  }
+}
+
+/**
  * Glossary terms that appear in the given texts, in order of first appearance.
  * Each term's `stems` are word starts (regex sources) that also match inflected forms,
  * as in the Figma prototype (e.g. "rozpoč" → rozpočet, rozpočte…). A term without stems
@@ -33,15 +47,8 @@ export function termsInTexts(terms: GlossaryTermOut[], ...texts: (string | null 
   const text = texts.filter(Boolean).join(' \n ')
   const found: { term: GlossaryTermOut; index: number }[] = []
   for (const term of terms) {
-    let pattern: RegExp
-    try {
-      pattern =
-        term.stems.length > 0
-          ? new RegExp(`(?<!\\p{L})(?:${term.stems.join('|')})\\p{L}*`, 'iu')
-          : new RegExp(`(?<![\\p{L}\\d])${escapeRegExp(term.name.replace(/\s*\(.*?\)/g, ''))}(?![\\p{L}\\d])`, 'u')
-    } catch {
-      continue // a broken stem from the API must not break the page
-    }
+    const pattern = termPattern(term)
+    if (!pattern) continue
     const match = pattern.exec(text)
     if (match) found.push({ term, index: match.index })
   }

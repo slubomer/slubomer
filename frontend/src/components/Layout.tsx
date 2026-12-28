@@ -22,6 +22,11 @@ const tabIcons: Record<TabId, { idle: HeroIcon; active: HeroIcon }> = {
   glossary: { idle: BookOpenIcon, active: BookOpenSolid },
 }
 
+/** "© 2026 Sľubomer. Všetky práva vyhradené." – the year is the current one. */
+function Copyright({ className }: { className?: string }) {
+  return <p className={cx('text-[13px] text-muted', className)}>© {new Date().getFullYear()} Sľubomer. Všetky práva vyhradené.</p>
+}
+
 function HomeLink({ size }: { size: 'sm' | 'md' }) {
   return (
     <a href={pageHref('home')} aria-label="Sľubomer – prejsť na prehľad" className="inline-flex rounded-md">
@@ -108,9 +113,12 @@ export function Layout({ current, children }: { current: Page; children: ReactNo
           </a>
         </header>
 
-        <main id="main-content" className="flex-1 pb-[calc(104px+env(safe-area-inset-bottom))] lg:pb-16">
+        <main id="main-content" className="flex-1 pb-8 lg:pb-16">
           {children}
         </main>
+
+        {/* Phones: the copyright at the end of the page, above the tab bar (the desktop footer has it). */}
+        <Copyright className="px-5 pb-[calc(104px+env(safe-area-inset-bottom))] text-center lg:hidden" />
 
         {/* Figma DesktopFooter – desktop only; on mobile the tab bar and header pill cover these links. */}
         <footer className="hidden h-[152px] bg-sage lg:block">
@@ -118,6 +126,7 @@ export function Layout({ current, children }: { current: Page; children: ReactNo
             <div>
               <HomeLink size="sm" />
               <p className="mt-2 text-sm text-muted">Overovanie politických sľubov.</p>
+              <Copyright className="mt-1" />
             </div>
             <div className="ml-auto flex items-center gap-2">
               <a href={pageHref('how')} className="flex h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-ink">

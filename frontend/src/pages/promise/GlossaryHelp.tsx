@@ -1,7 +1,7 @@
 import { ArrowRightIcon, BookOpenIcon } from '@heroicons/react/20/solid'
 import type { GlossaryTermOut } from '../../api/types'
 import { cx } from '../../lib/cx'
-import { pageHref } from '../../nav'
+import { glossaryTermHref, pageHref } from '../../nav'
 
 /** Figma Detail: "Nerozumieš nejakému slovu?" – glossary terms found in this promise. */
 export function GlossaryHelp({ terms, className }: { terms: GlossaryTermOut[]; className?: string }) {
@@ -19,7 +19,7 @@ export function GlossaryHelp({ terms, className }: { terms: GlossaryTermOut[]; c
           {terms.map(term => (
             <li key={term.slug}>
               <a
-                href={`${pageHref('glossary')}/${encodeURIComponent(term.slug)}`}
+                href={glossaryTermHref(term.slug)}
                 title={term.short}
                 className="inline-flex h-10 items-center rounded-full bg-white px-4 text-sm font-semibold text-ink shadow-sm ring-1 ring-transparent transition hover:ring-brand/40"
               >

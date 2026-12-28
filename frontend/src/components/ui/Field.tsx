@@ -8,8 +8,8 @@ export type FieldLabelProps = {
   label: string
   /** Keeps the label for screen readers only. */
   hideLabel?: boolean
-  /** Shows "nepovinné" next to the label (Figma form pattern). */
-  optional?: boolean
+  /** Shows "nepovinné" next to the label (Figma form pattern); `'end'` puts it at the right edge. */
+  optional?: boolean | 'end'
   hint?: string
   /** Error message; also marks the control aria-invalid. */
   error?: string
@@ -58,7 +58,10 @@ export function Field({ label, hideLabel = false, optional = false, hint, error,
 
   return (
     <div className={className}>
-      <label htmlFor={controlId} className={cx('mb-2 flex items-baseline gap-2 text-[15px] font-semibold text-ink', hideLabel && 'sr-only')}>
+      <label
+        htmlFor={controlId}
+        className={cx('mb-2 flex items-baseline gap-2 text-[15px] font-semibold text-ink', optional === 'end' && 'justify-between', hideLabel && 'sr-only')}
+      >
         {label}
         {optional && <span className="text-[13px] font-normal text-muted">nepovinné</span>}
       </label>
