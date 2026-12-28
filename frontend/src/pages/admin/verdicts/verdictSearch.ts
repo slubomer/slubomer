@@ -1,6 +1,7 @@
 import type { VerdictQueueItem } from '../../../api/admin'
 import { verdictStates } from '../../../constants/promiseStates'
 import { formatDateTime } from '../../../lib/dates'
+import { cleanSearchQuery, foldText } from '../../../lib/search'
 import { verdictValueLabel } from './VerdictLabels'
 
 /*
@@ -12,18 +13,8 @@ import { verdictValueLabel } from './VerdictLabels'
  * `&`, `#` or `=` in it can't add or change other filters.
  */
 
-/** The longest query (field and URL): a crafted link can't make the browser match thousands of words. */
-export const SEARCH_MAX_LENGTH = 200
-
-/** The query as the list uses it: trimmed and cut to `SEARCH_MAX_LENGTH`. */
-export function cleanSearchQuery(text: string): string {
-  return text.trim().slice(0, SEARCH_MAX_LENGTH).trim()
-}
-
-/** Lower case without diacritics, so "ciastocne" finds "Čiastočne splnený". */
-export function foldText(text: string): string {
-  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
-}
+// The query limits and folding are shared with the other admin searches (lib/search.ts).
+export { cleanSearchQuery, foldText, SEARCH_MAX_LENGTH } from '../../../lib/search'
 
 /** Everything a row shows (and the raw values behind it), as one searchable text. */
 export function verdictSearchText(item: VerdictQueueItem): string {
